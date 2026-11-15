@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Graph Craft Relate",
+  "productName": "Graph-Craft-Relate",
   "version": "0.1.0",
   "identifier": "ai.graphcraft.relate",
   "build": {
