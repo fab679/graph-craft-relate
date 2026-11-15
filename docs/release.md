@@ -106,6 +106,28 @@ public releases repo or object storage, add the upload step and point
 Or tag `relate-skills-v0.1.0`; `.github/workflows/publish-skills.yml` publishes
 with `NPM_TOKEN`.
 
+## Publish the signed feed
+
+The release workflow leaves a draft release with installers and `latest.json`.
+To serve it from the public Pages channel:
+
+```bash
+gh release download v0.1.0 -R fab679/graph-craft-relate -D ./release-assets
+node scripts/stage-update.mjs \
+  --site ../graph-craft-relate-site/graph-craft-relate \
+  --release ./release-assets \
+  --base-url https://fab679.github.io/graph-craft-relate/updates
+cd ../graph-craft-relate-site
+git add graph-craft-relate/updates
+git commit -m "Release v0.1.0"
+git push
+```
+
+`stage-update.mjs` copies installers/signatures and rewrites every manifest URL
+to the public Pages base. Review the diff before pushing. For production
+volume, use a public releases repo or object storage instead of Pages; the
+manifest contract is the same.
+
 ## Verify before announcing
 
 - [ ] Clean install on Linux AppImage, Debian, Fedora, Arch, macOS, Windows.
