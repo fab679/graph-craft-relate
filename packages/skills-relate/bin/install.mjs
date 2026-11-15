@@ -213,7 +213,14 @@ if (mcpReady && !onlyTarget && !noMcp) {
 }
 if (!onlyTarget && hasCmd("muse")) {
   console.log("\nInstalling Muse skills…");
-  for (const name of skills) run("muse", ["skills", "install", join(dest, name), "--scope", "user"]);
+  for (const name of skills) {
+    if (dry) { console.log(`  would install ${name}`); continue; }
+    try {
+      execFileSync("muse", ["skills", "install", join(dest, name), "--scope", "user"], { stdio: "inherit" });
+    } catch {
+      console.log(`  ${name}: already installed or not accepted; leaving as-is`);
+    }
+  }
 }
 
 console.log("\nRestart agent hosts so they reload the skills and MCP.");
