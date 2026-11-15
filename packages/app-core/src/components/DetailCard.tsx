@@ -65,8 +65,19 @@ export function DetailCard(p: {
   const { insp, edgeSel } = p;
   if (!insp && !edgeSel) return null;
 
+  // Keep an anchored card out of the legend's column on wide screens.
+  const at = p.at;
+  const left = at
+    ? window.innerWidth > 1150
+      ? Math.max(16, Math.min(at.x, window.innerWidth - 412 - 380 - 16))
+      : at.x
+    : undefined;
   return (
-    <div className="detail-card" style={p.at ? { left: p.at.x, top: p.at.y, right: "auto", bottom: "auto" } : undefined}>
+    <div
+      className="detail-card"
+      data-anchored={at ? "true" : undefined}
+      style={at ? { left, top: at.y, right: "auto", bottom: "auto" } : undefined}
+    >
       {edgeSel ? (
         <>
           <div className="tabs">

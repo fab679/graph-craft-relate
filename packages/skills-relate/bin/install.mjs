@@ -110,6 +110,11 @@ if (!noMcp && !onlyTarget && existsSync(mcpFile)) {
 const win = process.platform === "win32";
 const home = homedir();
 const mcpName = "graph-craft-canvas";
+const codeUser = win
+  ? join(process.env.APPDATA || join(home, "AppData", "Roaming"), "Code", "User")
+  : process.platform === "darwin"
+    ? join(home, "Library", "Application Support", "Code", "User")
+    : join(home, ".config", "Code", "User");
 const isDir = (p) => { try { return statSync(p).isDirectory(); } catch { return false; } };
 const hasCmd = (c) => {
   try {
@@ -161,11 +166,6 @@ function configureAgents() {
   if (isDir(join(home, ".config", "opencode"))) {
     upsert(join(home, ".config", "opencode", "opencode.json"), ["mcp", "servers", mcpName], localEntry);
   }
-  const codeUser = win
-    ? join(process.env.APPDATA || join(home, "AppData", "Roaming"), "Code", "User")
-    : process.platform === "darwin"
-      ? join(home, "Library", "Application Support", "Code", "User")
-      : join(home, ".config", "Code", "User");
   if (isDir(codeUser)) {
     upsert(join(codeUser, "mcp.json"), ["servers", mcpName], { type: "stdio", ...jsonEntry });
   }
@@ -196,8 +196,8 @@ function detectExtras() {
     { name: "Crush", dir: join(home, ".config", "crush"), file: "crush.json", key: "mcp" },
     { name: "Continue", dir: join(home, ".continue"), file: "config.json", key: "mcpServers" },
     { name: "Zed", dir: join(home, ".config", "zed"), file: "settings.json", key: "context_servers" },
-    { name: "Cline", dir: join(home, ".config", "Code", "User", "globalStorage", "saoudrizwan.claude-dev"), file: "settings.json", key: "mcpServers" },
-    { name: "Roo Code", dir: join(home, ".config", "Code", "User", "globalStorage", "rooveterinaryinc.roo-cline"), file: "settings.json", key: "mcpServers" },
+    { name: "Cline", dir: join(codeUser, "globalStorage", "saoudrizwan.claude-dev"), file: "settings.json", key: "mcpServers" },
+    { name: "Roo Code", dir: join(codeUser, "globalStorage", "rooveterinaryinc.roo-cline"), file: "settings.json", key: "mcpServers" },
   ].filter((h) => isDir(h.dir));
   if (!extras.length) return;
   console.log("\nOther MCP-capable tools detected (not auto-configured):");
