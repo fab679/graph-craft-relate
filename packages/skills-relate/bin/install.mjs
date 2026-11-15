@@ -211,6 +211,10 @@ if (mcpReady && !onlyTarget && !noMcp) {
   configureAgents();
   detectExtras();
 }
+if (!onlyTarget && hasCmd("muse")) {
+  console.log("\nInstalling Muse skills…");
+  for (const name of skills) run("muse", ["skills", "install", join(dest, name), "--scope", "user"]);
+}
 
 console.log("\nRestart agent hosts so they reload the skills and MCP.");
 console.log("Muse skills: muse skills install ~/.agents/skills/<skill> --scope user");
