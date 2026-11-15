@@ -5,7 +5,7 @@ Search a graph without writing a query, shape it on a live canvas, analyze it,
 and share the same surface with an agent through the canvas MCP.
 
 Private beta. Source is private; signed builds and the install page are
-published separately.
+published separately at <https://fab679.github.io/graph-craft-relate/>.
 
 ## What is here
 
