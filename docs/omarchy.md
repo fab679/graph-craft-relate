@@ -39,8 +39,9 @@ No Omarchy files are modified. The app only reads them.
 - The setting is global (not per project).
 - The option is hidden when `~/.config/omarchy` is absent or `omarchy` cannot
   report a theme.
-- Theme changes apply on the next check/app launch; the app does not run a
-  background watcher or install an Omarchy hook.
+- While follow mode is enabled, the app re-reads the current theme every 30
+  seconds, so an Omarchy theme switch is picked up without a restart. It does
+  not modify Omarchy or install a hook.
 
 ## Test
 
