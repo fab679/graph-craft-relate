@@ -10,6 +10,11 @@ import {
 
 export type AccentChoice = Accent | "omarchy";
 
+const THEME_EVENT = "graphcraft-theme-changed";
+const notifyTheme = () => {
+  if (typeof window !== "undefined") window.dispatchEvent(new Event(THEME_EVENT));
+};
+
 export function useTheme(storage: Storage, omarchy?: OmarchyApi) {
   const om = useSyncExternalStore(subscribeOmarchy, getOmarchySnapshot, getOmarchySnapshot);
   const [themeChoice, setThemeChoice] = useState<ThemeChoice>("system");
@@ -36,6 +41,18 @@ export function useTheme(storage: Storage, omarchy?: OmarchyApi) {
     if (p && p in PANEL_TITLES) setPanel(p as Panel);
   }, [storage]);
   useEffect(() => {
+    const reload = () => {
+      const explicit = storage.loadRaw("omarchy-follow");
+      setFollow(explicit != null ? explicit !== "0" : storage.loadRaw("theme") == null && storage.loadRaw("accent") == null);
+      const t = storage.loadRaw("theme");
+      if (t === "light" || t === "dark" || t === "system") setThemeChoice(t);
+      const a = storage.loadRaw("accent");
+      if (a === "indigo" || a === "forest" || a === "sunset") setAccent(a);
+    };
+    window.addEventListener(THEME_EVENT, reload);
+    return () => window.removeEventListener(THEME_EVENT, reload);
+  }, [storage]);
+  useEffect(() => {
     const mq = matchMedia("(prefers-color-scheme: dark)");
     const follow = () => setSystemDark(mq.matches);
     follow();
@@ -60,6 +77,7 @@ export function useTheme(storage: Storage, omarchy?: OmarchyApi) {
   const setFollowOmarchy = useCallback((on: boolean) => {
     storage.saveRaw("omarchy-follow", on ? "1" : "0");
     setFollow(on);
+    notifyTheme();
   }, [storage]);
 
   const cycleTheme = useCallback(() => {
@@ -67,6 +85,7 @@ export function useTheme(storage: Storage, omarchy?: OmarchyApi) {
     setThemeChoice((c) => {
       const next = THEME_ORDER[(THEME_ORDER.indexOf(c) + 1) % THEME_ORDER.length] ?? "system";
       storage.saveRaw("theme", next);
+      notifyTheme();
       return next;
     });
   }, [followOmarchy, setFollowOmarchy, storage]);
@@ -75,6 +94,7 @@ export function useTheme(storage: Storage, omarchy?: OmarchyApi) {
     setAccent((a) => {
       const next = ACCENT_ORDER[(ACCENT_ORDER.indexOf(a) + 1) % ACCENT_ORDER.length] ?? "indigo";
       storage.saveRaw("accent", next);
+      notifyTheme();
       return next;
     });
   }, [followOmarchy, setFollowOmarchy, storage]);
@@ -84,11 +104,13 @@ export function useTheme(storage: Storage, omarchy?: OmarchyApi) {
     if (followOmarchy) setFollowOmarchy(false);
     storage.saveRaw("accent", a);
     setAccent(a);
+    notifyTheme();
   }, [followOmarchy, setFollowOmarchy, storage]);
   const setTheme = useCallback((t: ThemeChoice) => {
     if (followOmarchy) setFollowOmarchy(false);
     storage.saveRaw("theme", t);
     setThemeChoice(t);
+    notifyTheme();
   }, [followOmarchy, setFollowOmarchy, storage]);
 
   return {
