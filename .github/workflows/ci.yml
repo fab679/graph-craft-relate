@@ -20,7 +20,7 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter @graph-craft/canvas-mcp run build
+      - run: pnpm --filter graph-craft-canvas-mcp run build
       - run: npm run typecheck --workspaces --if-present
       - run: npm run test --workspaces --if-present
       - run: npm run build
