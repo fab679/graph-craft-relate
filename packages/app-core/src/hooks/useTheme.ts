@@ -22,9 +22,8 @@ export function useTheme(storage: Storage, omarchy?: OmarchyApi) {
   const [accent, setAccent] = useState<Accent>("indigo");
   const [followOmarchy, setFollow] = useState<boolean>(() => {
     const explicit = storage.loadRaw("omarchy-follow");
-    if (explicit != null) return explicit !== "0";
-    // New installs follow Omarchy; anyone who already chose a theme/accent keeps it.
-    return storage.loadRaw("theme") == null && storage.loadRaw("accent") == null;
+    // Omarchy users follow their desktop by default; the Settings toggle opts out.
+    return explicit != null ? explicit !== "0" : true;
   });
   const [panel, setPanel] = useState<Panel>(null);
 
@@ -43,7 +42,7 @@ export function useTheme(storage: Storage, omarchy?: OmarchyApi) {
   useEffect(() => {
     const reload = () => {
       const explicit = storage.loadRaw("omarchy-follow");
-      setFollow(explicit != null ? explicit !== "0" : storage.loadRaw("theme") == null && storage.loadRaw("accent") == null);
+      setFollow(explicit != null ? explicit !== "0" : true);
       const t = storage.loadRaw("theme");
       if (t === "light" || t === "dark" || t === "system") setThemeChoice(t);
       const a = storage.loadRaw("accent");
