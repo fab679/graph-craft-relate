@@ -1,0 +1,4 @@
+# Fetched sidecars (see fetch-binaries.sh) + Rust build output.
+/binaries/
+/target/
+/gen/

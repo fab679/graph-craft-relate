@@ -1,0 +1,27 @@
+name: publish-relate-skills
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "relate-skills-v*"
+
+permissions:
+  contents: read
+
+jobs:
+  npm:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+      - name: Build and publish
+        working-directory: packages/skills-relate
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          node build.mjs
+          npm publish --access public

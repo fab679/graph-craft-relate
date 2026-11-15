@@ -1,0 +1,41 @@
+/* Hallmark scaffold tokens (Cobalt, app scope), bridged onto the app's own
+ * themed tokens. The scaffold's light paper/ink are intentionally NOT
+ * carried: this page renders inside the host app's dark/light/accent
+ * system (styles.css), and Cobalt lends register, not paper. */
+:root {
+  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
+  --text-xs: 0.75rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.2rem; --text-xl: 1.44rem; --text-2xl: 1.728rem; --text-3xl: 2.074rem;
+  --text-display-s: 1.44rem; --text-display: 1.728rem; --text-section: 1.2rem; --text-title: 1rem; --text-lead: 1rem;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
+  --container: 76rem; --gutter: 64px; --gap-columns: 32px;
+  --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
+  --color-paper: var(--bg); --color-paper-2: var(--panel);
+  --color-paper-3: color-mix(in oklch, var(--panel) 72%, var(--bg));
+  --color-ink: var(--fg);
+  --color-ink-2: color-mix(in oklch, var(--fg) 74%, var(--mut));
+  --color-muted: var(--mut);
+  --color-rule: var(--line);
+  --color-rule-2: color-mix(in oklch, var(--line) 55%, var(--fg));
+  --color-accent: var(--acc); --color-accent-ink: var(--acc-ink); --color-focus: var(--acc);
+  --color-accent-wash: color-mix(in oklch, var(--acc) 13%, var(--bg));
+  --color-accent-soft: color-mix(in oklch, var(--acc) 16%, transparent);
+  --color-accent-edge: color-mix(in oklch, var(--acc) 60%, black);
+  --color-error: oklch(72% 0.17 27); --color-success: oklch(72% 0.14 150);
+  --color-danger: var(--color-error);
+  --swatch-indigo: oklch(62% 0.19 278); --swatch-forest: oklch(70% 0.19 150); --swatch-sunset: oklch(72% 0.17 55);
+  --color-edge-hi: rgba(255, 255, 255, 0.25);
+  --font-display: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-body: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-outlier: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+  --radius-card: 8px; --radius-input: 6px; --radius-pill: 999px;
+  --cut: 8px; --cut-l: 16px; --rule-hair: 1px;
+  --shadow-card: 0 1px 2px oklch(20% 0.01 250 / 0.05);
+  --shadow-key: 0 3px 0 0 color-mix(in oklch, var(--panel) 58%, black), 0 6px 8px -4px oklch(20% 0.01 250 / 0.28);
+  --shadow-key-accent: 0 3px 0 0 var(--color-accent-edge), 0 6px 8px -4px oklch(20% 0.01 250 / 0.4);
+  --shadow-key-press: inset 0 1px 2px oklch(20% 0.01 250 / 0.2);
+  --tracking-display: -0.028em; --display-weight: 600;
+}
+:root[data-theme="light"] { --color-error: oklch(52% 0.19 27); --color-success: oklch(50% 0.12 150); }
+@media (max-width: 60rem) { :root { --gutter: 24px; --gap-columns: 16px; } }
+@media (max-width: 40rem) { :root { --gutter: 16px; } }

@@ -1,0 +1,119 @@
+# Release
+
+Relate ships from its own **private** source repository. Binaries and the
+signed updater manifest can be published to a public release channel; the
+source stays private.
+
+## One-time setup
+
+### 1. Updater keypair
+
+```bash
+cd apps/graph-craft-relate
+pnpm exec tauri signer generate -w ~/.config/graph-craft/relate-updater.key
+# Public key: ~/.config/graph-craft/relate-updater.key.pub
+```
+
+Put the **public** key in `src-tauri/tauri.conf.json` under
+`plugins.updater.pubkey`. Never commit the private key.
+
+GitHub repository secrets:
+
+| Secret | Value |
+|---|---|
+| `TAURI_SIGNING_PRIVATE_KEY` | contents of `relate-updater.key` |
+| `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` | the key password |
+| `NPM_TOKEN` | npm automation token for `graph-craft-relate-skills` |
+
+### 2. Release channel
+
+The default endpoint is:
+
+```
+https://fab679.github.io/graph-craft-relate/updates/latest.json
+```
+
+For production, choose one:
+
+- **Public releases repository** (recommended): private source repo builds;
+  a public `graph-craft-relate-releases` repo holds signed installers and
+  `latest.json`. The workflow needs a token with access to that repo.
+- **Object storage/CDN** (S3, R2, Cloudflare): upload signed artifacts and
+  `latest.json`; use an HTTPS endpoint.
+- **GitHub Pages**: fine for small beta bundles; respect Pages size limits and
+  keep the manifest public.
+
+Never put a GitHub token in the app to read private release assets.
+
+### 3. Code signing
+
+| OS | Required for production |
+|---|---|
+| macOS | Developer ID certificate + notarization (`APPLE_CERTIFICATE`, `APPLE_CERTIFICATE_PASSWORD`, `APPLE_ID`, `APPLE_TEAM_ID`, `APPLE_APP_SPECIFIC_PASSWORD`) |
+| Windows | Code-signing certificate (`WINDOWS_CERTIFICATE`, `WINDOWS_CERTIFICATE_PASSWORD`) or Azure Trusted Signing |
+| Linux | Optional; AppImage/deb/rpm checksums and updater signature |
+
+Beta builds can be unsigned, but macOS Gatekeeper and Windows SmartScreen will
+warn. Document the override in the install notes.
+
+## Versioning
+
+- App version: `apps/graph-craft-relate/src-tauri/tauri.conf.json` and
+  `apps/graph-craft-relate/package.json`.
+- Skills package: `packages/skills-relate/package.json`.
+- Tag: `v<version>` (e.g. `v0.1.0`).
+- Update `CHANGELOG.md` before tagging.
+
+## Build locally
+
+```bash
+cd apps/graph-craft-relate
+./src-tauri/fetch-binaries.sh          # pinned Relate sidecar
+pnpm install
+pnpm exec tauri build                   # bundles for the host OS
+```
+
+With signing:
+
+```bash
+export TAURI_SIGNING_PRIVATE_KEY="$(cat ~/.config/graph-craft/relate-updater.key)"
+export TAURI_SIGNING_PRIVATE_KEY_PASSWORD="…"
+pnpm exec tauri build
+```
+
+## CI release workflow
+
+`.github/workflows/release.yml`:
+
+- matrix: Linux x86_64, Linux aarch64, macOS x86_64, macOS aarch64, Windows x64
+- fetches the pinned sidecar per target
+- builds with `--bundles` appropriate to the OS
+- signs updater artifacts
+- uploads installers and `latest.json`
+- keeps a draft GitHub Release for review
+
+The workflow is intentionally a template for the release channel. If you use a
+public releases repo or object storage, add the upload step and point
+`plugins.updater.endpoints` at that public manifest.
+
+## Skills package
+
+```bash
+./scripts/publish-skills.sh --dry-run   # inspect tarball
+./scripts/publish-skills.sh             # requires npm login
+```
+
+Or tag `relate-skills-v0.1.0`; `.github/workflows/publish-skills.yml` publishes
+with `NPM_TOKEN`.
+
+## Verify before announcing
+
+- [ ] Clean install on Linux AppImage, Debian, Fedora, Arch, macOS, Windows.
+- [ ] `SHA256SUMS` matches every uploaded artifact.
+- [ ] Updater manifest has all platform keys and public URLs.
+- [ ] Previous version updates in place and restarts.
+- [ ] `.deb`/`.rpm` install/remove cleanly.
+- [ ] `latest.json` signature verifies against the public key.
+- [ ] `graph-craft-relate-skills` packs and installs from npm.
+- [ ] The GitHub Pages install page matches the release asset names.
+- [ ] No private key, token, `.env`, or personal data in the repo.

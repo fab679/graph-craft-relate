@@ -1,0 +1,87 @@
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: linux-x86_64
+            os: ubuntu-22.04
+            triple: x86_64-unknown-linux-gnu
+            bundles: deb,rpm,appimage
+          - name: linux-aarch64
+            os: ubuntu-24.04-arm
+            triple: aarch64-unknown-linux-gnu
+            bundles: deb,rpm,appimage
+          - name: macos-x86_64
+            os: macos-13
+            triple: x86_64-apple-darwin
+            bundles: dmg
+          - name: macos-aarch64
+            os: macos-14
+            triple: aarch64-apple-darwin
+            bundles: dmg
+          - name: windows-x86_64
+            os: windows-latest
+            triple: x86_64-pc-windows-msvc
+            bundles: nsis,msi
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Linux system deps
+        if: startsWith(matrix.os, 'ubuntu')
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf rpm
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.triple }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: apps/graph-craft-relate/src-tauri
+      - run: pnpm install --frozen-lockfile
+      - run: ./src-tauri/fetch-binaries.sh
+        working-directory: apps/graph-craft-relate
+        env:
+          TARGET_TRIPLE: ${{ matrix.triple }}
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        with:
+          projectPath: apps/graph-craft-relate
+          tagName: v__VERSION__
+          releaseName: "Graph Craft Relate v__VERSION__"
+          releaseBody: |
+            Signed desktop builds for Graph Craft Relate v__VERSION__.
+            See the install notes for platform-specific setup and checksums.
+          releaseDraft: true
+          prerelease: false
+          includeUpdaterJson: true
+          args: --target ${{ matrix.triple }} --bundles ${{ matrix.bundles }}

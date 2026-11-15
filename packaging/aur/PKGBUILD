@@ -1,0 +1,35 @@
+# Maintainer: Graph Craft <maintainer@graphcraft.ai>
+pkgname=graph-craft-relate-bin
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Local-first graph workbench for the embedded Relate database"
+arch=('x86_64' 'aarch64')
+url="https://fab679.github.io/graph-craft-relate/"
+license=('custom')
+depends=('webkit2gtk-4.1' 'gtk3' 'libappindicator-gtk3' 'librsvg' 'fuse2')
+provides=('graph-craft-relate')
+conflicts=('graph-craft-relate')
+options=('!strip')
+source_x86_64=("https://github.com/fab679/graph-craft-relate/releases/download/v${pkgver}/Graph-Craft-Relate_${pkgver}_amd64.AppImage"
+               "graph-craft-relate.desktop"
+               "graph-craft-relate.png")
+source_aarch64=("https://github.com/fab679/graph-craft-relate/releases/download/v${pkgver}/Graph-Craft-Relate_${pkgver}_aarch64.AppImage"
+                "graph-craft-relate.desktop"
+                "graph-craft-relate.png")
+sha256sums_x86_64=('SKIP' 'SKIP' 'SKIP')
+sha256sums_aarch64=('SKIP' 'SKIP' 'SKIP')
+
+package() {
+  local asset
+  if [ "$CARCH" = "x86_64" ]; then
+    asset="Graph-Craft-Relate_${pkgver}_amd64.AppImage"
+  else
+    asset="Graph-Craft-Relate_${pkgver}_aarch64.AppImage"
+  fi
+  install -d "$pkgdir/opt/graph-craft-relate"
+  install -m755 "$srcdir/$asset" "$pkgdir/opt/graph-craft-relate/graph-craft-relate.AppImage"
+  install -d "$pkgdir/usr/bin"
+  ln -s /opt/graph-craft-relate/graph-craft-relate.AppImage "$pkgdir/usr/bin/graph-craft-relate"
+  install -Dm644 "$srcdir/graph-craft-relate.desktop" "$pkgdir/usr/share/applications/graph-craft-relate.desktop"
+  install -Dm644 "$srcdir/graph-craft-relate.png" "$pkgdir/usr/share/icons/hicolor/128x128/apps/graph-craft-relate.png"
+}

@@ -1,0 +1,50 @@
+/* Signed-update notifier: a small, non-blocking production card. */
+.upd-toast {
+  position: fixed;
+  right: 18px;
+  bottom: 84px;
+  z-index: 620;
+  width: min(360px, calc(100vw - 36px));
+  display: grid;
+  gap: 8px;
+  padding: 14px 14px 12px;
+  color: var(--fg, #e8edf6);
+  background: color-mix(in srgb, var(--panel, #151a24) 94%, transparent);
+  border: 1px solid var(--line, #2a3444);
+  border-radius: 10px;
+  box-shadow: 0 18px 50px #0009, inset 0 1px 0 #ffffff10;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  font: 13px/1.45 var(--font-body, system-ui, sans-serif);
+}
+.upd-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.upd-head strong { font-size: 13px; letter-spacing: -0.01em; }
+.upd-x {
+  flex: none; width: 26px; height: 26px; border: 0; border-radius: 6px;
+  background: transparent; color: var(--mut, #94a3b8); font-size: 20px; line-height: 1;
+  cursor: pointer;
+}
+.upd-x:hover { background: var(--line, #2a3444); color: var(--fg, #e8edf6); }
+.upd-notes {
+  margin: 0; max-height: 7.5em; overflow: auto;
+  color: var(--mut, #94a3b8); font-size: 12px; white-space: pre-wrap;
+}
+.upd-bar { height: 4px; overflow: hidden; background: var(--line, #2a3444); border-radius: 99px; }
+.upd-bar span {
+  display: block; height: 100%; min-width: 8%; border-radius: inherit;
+  background: var(--acc, #4c8bf5); transition: width 180ms ease-out;
+}
+.upd-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+.upd-meta { color: var(--mut, #94a3b8); font-size: 12px; font-variant-numeric: tabular-nums; }
+.upd-btn {
+  min-height: 32px; padding: 0 11px; border: 1px solid var(--line, #2a3444);
+  border-radius: 6px; background: var(--field, #1b2230); color: var(--fg, #e8edf6);
+  font: 500 12px/1 var(--font-body, system-ui, sans-serif); cursor: pointer;
+}
+.upd-btn:hover { border-color: var(--acc, #4c8bf5); }
+.upd-btn:focus-visible { outline: 2px solid var(--acc, #4c8bf5); outline-offset: 2px; }
+.upd-primary { background: var(--acc, #4c8bf5); border-color: var(--acc, #4c8bf5); color: var(--acc-ink, #0b0e14); }
+.upd-primary:hover { filter: brightness(1.06); }
+@media (max-width: 640px) {
+  .upd-toast { right: 12px; bottom: 12px; width: calc(100vw - 24px); }
+}

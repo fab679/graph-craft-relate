@@ -1,0 +1,414 @@
+/**
+ * Unsynced work: added nodes/edges, property/facet edits, the save pill,
+ * schema review and the sync itself.
+ */
+import { useEffect, useRef, useState, type Dispatch, type RefObject, type SetStateAction } from "react";
+import type { GroupInput } from "@graph-craft/canvas";
+import type { NewNodePayload } from "../components/NodeCreator";
+import type { CreateNodeInput } from "../canvasCommands";
+import type { ConfirmOptions } from "../ui/ConfirmDialog";
+import type { SceneHistoryEntry } from "./useScene";
+import type { Scene } from "../app/constants";
+import { buildSchemaDraft, edgeKeyOf, parseTypedValue, parseValue, validSchemaName, type EdgeEdit, type GLink, type GNode, type GraphStore, type Inspection, type NodeEdit, type SchemaDraft, type SchemaView, type Storage } from "../store";
+import { EDGE } from "../store";
+
+/** The four draft lists with persistence (split out: the scene hydrates from them). */
+export function useDraftState(storage: Storage) {
+  const [addedNodes, setAddedNodes] = useState<GNode[]>(() => storage.load("draft-nodes", []));
+  const [addedEdges, setAddedEdges] = useState<GLink[]>(() => storage.load("draft-edges", []));
+  const [nodeEdits, setNodeEdits] = useState<Record<string, NodeEdit>>(() => storage.load("draft-nodeedits", {}));
+  const [edgeEdits, setEdgeEdits] = useState<Record<string, EdgeEdit>>(() => storage.load("draft-edgeedits", {}));
+  /** user-picked scalar types for new property keys (key-type-value entry) */
+  const [propTypes, setPropTypes] = useState<Record<string, string>>(() => storage.load("draft-proptypes", {}));
+
+  useEffect(() => storage.save("draft-nodes", addedNodes), [addedNodes, storage]);
+  useEffect(() => storage.save("draft-edges", addedEdges), [addedEdges, storage]);
+  useEffect(() => storage.save("draft-nodeedits", nodeEdits), [nodeEdits, storage]);
+  useEffect(() => storage.save("draft-edgeedits", edgeEdits), [edgeEdits, storage]);
+  useEffect(() => storage.save("draft-proptypes", propTypes), [propTypes, storage]);
+
+  return { addedNodes, setAddedNodes, addedEdges, setAddedEdges, nodeEdits, setNodeEdits, edgeEdits, setEdgeEdits, propTypes, setPropTypes };
+}
+
+export type DraftStateApi = ReturnType<typeof useDraftState>;
+
+export function useDrafts(
+  store: GraphStore,
+  drafts: DraftStateApi,
+  p: {
+    v: SchemaView | null;
+    setV: (v: SchemaView) => void;
+    ids: string[];
+    setIds: Dispatch<SetStateAction<string[]>>;
+    nodes: GNode[];
+    setNodes: Dispatch<SetStateAction<GNode[]>>;
+    links: GLink[];
+    setLinks: Dispatch<SetStateAction<GLink[]>>;
+    commit: (next: string[]) => void;
+    setSel: Dispatch<SetStateAction<Set<string>>>;
+    setSelected: Dispatch<SetStateAction<{ id: string; label: string; type: string } | null>>;
+    setGroups: Dispatch<SetStateAction<GroupInput[]>>;
+    setEnds: Dispatch<SetStateAction<{ from?: string; to?: string }>>;
+    setInsp: Dispatch<SetStateAction<Inspection | null>>;
+    clearAlgo: () => void;
+    setPast: Dispatch<SetStateAction<SceneHistoryEntry[]>>;
+    setFuture: Dispatch<SetStateAction<SceneHistoryEntry[]>>;
+    sceneList: Scene[];
+    saveScenes: (s: Scene[]) => void;
+    setSceneList: Dispatch<SetStateAction<Scene[]>>;
+    setMsg: (m: string) => void;
+    edgeSel: { source: string; target: string; pred: string } | null;
+    askConfirm: (o: ConfirmOptions) => void;
+    pos: RefObject<Map<string, GNode>>;
+  },
+) {
+  const { addedNodes, setAddedNodes, addedEdges, setAddedEdges, nodeEdits, setNodeEdits, edgeEdits, setEdgeEdits, setPropTypes } = drafts;
+  const [newRel, setNewRel] = useState("");
+  const [pendingCreate, setPendingCreate] = useState<{ x: number; y: number; wx: number; wy: number } | null>(null);
+  const [schemaReview, setSchemaReview] = useState<SchemaDraft | null>(null);
+  const clickPos = useRef({ x: 0, y: 0 });
+  const nodeCounter = useRef(addedNodes.length + 1);
+  const syncing = useRef(false);
+  /** callbacks that run after the next SUCCESSFUL sync (e.g. clear/quit after sync) */
+  const afterSync = useRef<(() => void)[]>([]);
+  const flushAfterSync = () => {
+    const q = afterSync.current;
+    afterSync.current = [];
+    for (const fn of q) fn();
+  };
+
+  const addNode = ({ x, y }: { x: number; y: number }) => {
+    if (!p.v || pendingCreate) return;
+    setPendingCreate({ ...clickPos.current, wx: x, wy: y });
+  };
+  /** Create a draft node from structured input (human dialog or agent). */
+  const createDraftNode = (
+    input: CreateNodeInput & { at: { x: number; y: number } },
+  ): { ok: true; node: GNode } | { ok: false; error: string } => {
+    if (!p.v) return { ok: false, error: "Schema not loaded" };
+    const type = (input.type ?? "").trim();
+    if (!validSchemaName(type)) return { ok: false, error: `"${type}" is not a valid type name (letters, digits, underscore)` };
+    const parsed: Record<string, unknown> = {};
+    for (const [key, raw] of Object.entries(input.props ?? {})) {
+      const k = key.trim();
+      if (!k) continue;
+      if (!validSchemaName(k)) return { ok: false, error: `"${k}" is not a valid property name` };
+      parsed[k] = typeof raw === "string" ? parseValue(raw) : raw;
+    }
+    const n = nodeCounter.current++;
+    const finalLabel = (input.label ?? "").trim() || (typeof parsed.name === "string" && parsed.name) || `${type} ${n}`;
+    const id = store.makeTempId(`bloom${Date.now().toString(36)}${n}`);
+    const gnode: GNode = { id, cat: type, props: { ...parsed, name: finalLabel }, x: input.at.x, y: input.at.y };
+    p.pos.current?.set(id, gnode);
+    const rels = (input.rels ?? [])
+      .filter((r) => {
+        if (!r.pred || !r.target || !p.ids.includes(r.target)) return false;
+        const known = p.v!.props.find((x) => x.name === r.pred);
+        // Unknown predicates are new relationship types (schema review on
+        // sync); known non-edge properties are rejected.
+        return !known || known.type === EDGE;
+      })
+      .map((r) => (r.dir === "in" ? { source: r.target, target: id, pred: r.pred } : { source: id, target: r.target, pred: r.pred }));
+    setAddedNodes((a) => [...a, gnode]);
+    if (rels.length) setAddedEdges((e) => [...e, ...rels]);
+    p.commit([...p.ids, id]);
+    p.setSel(new Set([id]));
+    return { ok: true, node: gnode };
+  };
+  const saveCreated = (d: NewNodePayload) => {
+    if (!p.v || !pendingCreate) return;
+    if (!validSchemaName(d.type)) return p.setMsg(`"${d.type}" is not a valid type name (letters, digits, underscore)`);
+    if (!p.v.types.includes(d.type)) p.setMsg(`New type "${d.type}" — it will be created on sync`);
+    const props: Record<string, unknown> = {};
+    const pickedTypes: Record<string, string> = {};
+    let skipped = 0;
+    for (const r of d.props) {
+      const k = r.key.trim();
+      if (!k) continue;
+      if (!validSchemaName(k)) { skipped++; continue; }
+      const t = r.type ?? "";
+      if (t) {
+        const parsed_ = parseTypedValue(r.value, t);
+        if (!parsed_.ok) return p.setMsg(`Cannot add: ${parsed_.error} for "${k}"`);
+        props[k] = parsed_.value;
+        pickedTypes[k] = t;
+      } else {
+        props[k] = parseValue(r.value);
+      }
+    }
+    if (Object.keys(pickedTypes).length) setPropTypes((m) => ({ ...m, ...pickedTypes }));
+    const r = createDraftNode({
+      type: d.type, label: d.label, props, rels: d.rels,
+      at: { x: pendingCreate.wx, y: pendingCreate.wy },
+    });
+    if (!r.ok) return p.setMsg(`Cannot add: ${r.error}`);
+    setPendingCreate(null);
+    p.setMsg(skipped ? `Added ${r.node.props.name} — save to sync (${skipped} invalid property names skipped)` : `Added ${r.node.props.name} — save to sync`);
+  };
+  const connectNodes = (source: string, target: string, predArg?: string): { ok: boolean; error?: string } => {
+    if (!p.v) return { ok: false, error: "Schema not loaded" };
+    if (source === target) { p.setMsg("Cannot link a node to itself"); return { ok: false, error: "Cannot link a node to itself" }; }
+    if (source.startsWith("group:") || target.startsWith("group:")) return { ok: false, error: "Groups cannot be endpoints" };
+    if (!p.ids.includes(source) || !p.ids.includes(target)) return { ok: false, error: "Both nodes must be on the canvas" };
+    const pred = (predArg ?? newRel).trim();
+    if (!pred) {
+      p.setMsg("Name the relationship first, then pick two nodes");
+      document.getElementById("connect-rel-name")?.focus();
+      return { ok: false, error: "Relationship name is required" };
+    }
+    const known = p.v.props.find((x) => x.name === pred);
+    if (!validSchemaName(pred)) { p.setMsg(`"${pred}" is not a valid relationship name`); return { ok: false, error: `"${pred}" is not a valid relationship name` }; }
+    if (known && known.type !== EDGE) { p.setMsg(`"${pred}" is a ${known.type} property, not a relationship`); return { ok: false, error: `"${pred}" is a ${known.type} property, not a relationship` }; }
+    if (p.links.some((l) => l.source === source && l.target === target && l.pred === pred)) { p.setMsg("That relationship already exists"); return { ok: false, error: "That relationship already exists" }; }
+    p.commit(p.ids);
+    setAddedEdges((e) => [...e, { source, target, pred }]);
+    p.setMsg(known ? `Added ${pred} — save to sync` : `New relationship "${pred}" — schema will update on sync`);
+    return { ok: true };
+  };
+
+  const remapIds = (map: Map<string, string>) => {
+    const R = (id: string) => map.get(id) ?? id;
+    const np = new Map<string, GNode>();
+    p.pos.current?.forEach((n, id) => { n.id = R(id); np.set(R(id), n); });
+    if (p.pos.current) { p.pos.current.clear(); np.forEach((n, id) => p.pos.current!.set(id, n)); }
+    p.setNodes((ns) => [...ns]);
+    p.setLinks((ls) => ls.map((l) => ({ ...l, source: R(l.source), target: R(l.target) })));
+    p.setSel((s) => new Set([...s].map(R)));
+    p.setSelected((s) => (s ? { ...s, id: R(s.id) } : s));
+    p.setGroups((gs) => gs.map((g) => ({ ...g, nodeIds: g.nodeIds.map(R) })));
+    p.setEnds((e) => ({ from: e.from && R(e.from), to: e.to && R(e.to) }));
+    p.setInsp(null);
+    p.clearAlgo();
+    // remap history ids; entry drafts stay as-is (sync clears history right after)
+    p.setPast((x) => x.map((e) => ({ ...e, ids: e.ids.map(R) })));
+    p.setFuture((f) => f.map((e) => ({ ...e, ids: e.ids.map(R) })));
+    const scenes = p.sceneList.map((s) => ({ ...s, ids: s.ids.map(R), pos: Object.fromEntries(Object.entries(s.pos).map(([k, v]) => [R(k), v])) }));
+    p.setSceneList(scenes);
+    p.saveScenes(scenes);
+    p.setIds((cur) => cur.map(R));
+  };
+
+  const doSync = async (): Promise<{ ok: boolean; nodes?: number; edges?: number; edits?: number; remap?: Record<string, string>; error?: string; note?: string }> => {
+    if (!p.v) return { ok: false, error: "Schema not loaded" };
+    if (syncing.current) return { ok: false, error: "A sync is already running" };
+    const ln = addedNodes.filter((n) => p.ids.includes(n.id));
+    const le = addedEdges.filter((e) => p.ids.includes(e.source) && p.ids.includes(e.target));
+    const ne = Object.fromEntries(Object.entries(nodeEdits).filter(([id]) => p.ids.includes(id)));
+    const addedKeys = new Set(le.map((e) => edgeKeyOf(e.source, e.target, e.pred)));
+    const newFacets: Record<string, Record<string, any>> = {};
+    const oldEdits: Record<string, EdgeEdit> = {};
+    for (const [k, ed] of Object.entries(edgeEdits)) {
+      if (!p.ids.includes(ed.source) || !p.ids.includes(ed.target)) continue;
+      if (addedKeys.has(k)) newFacets[k] = ed.facets;
+      else oldEdits[k] = ed;
+    }
+    if (!ln.length && !le.length && !Object.keys(ne).length && !Object.keys(oldEdits).length) {
+      p.setMsg("Nothing to sync");
+      flushAfterSync();
+      return { ok: true, nodes: 0, edges: 0, edits: 0, note: "Nothing to sync" };
+    }
+    syncing.current = true;
+    p.setMsg("Syncing…");
+    try {
+      const r = await store.sync({ nodes: ln, edges: le, edgeFacets: newFacets, nodeEdits: ne, edgeEdits: oldEdits });
+      remapIds(new Map(Object.entries(r.remap)));
+      setAddedNodes([]);
+      setAddedEdges([]);
+      setNodeEdits({});
+      setEdgeEdits({});
+      setPropTypes({});
+      store.loadSchema().then(p.setV).catch(() => {});
+      p.setMsg(`Synced ${r.nodes} node${r.nodes === 1 ? "" : "s"}, ${r.edges} edge${r.edges === 1 ? "" : "s"}${r.edits ? `, ${r.edits} edit${r.edits === 1 ? "" : "s"}` : ""}`);
+      // temp ids are real now: pre-sync history would resurrect stale drafts
+      p.setPast([]);
+      p.setFuture([]);
+      flushAfterSync();
+      return { ok: true, nodes: r.nodes, edges: r.edges, edits: r.edits, remap: r.remap };
+    } catch (err) {
+      const error = err instanceof Error ? err.message : "Sync failed";
+      p.setMsg(err instanceof Error ? `Sync failed: ${err.message}` : "Sync failed");
+      return { ok: false, error };
+    } finally {
+      syncing.current = false;
+    }
+  };
+
+  /**
+   * Agent-driven sync. Schema changes are explicit: without `applySchema`
+   * the call stops at a reviewable draft instead of silently altering DDL.
+   */
+  const syncForAgent = async (applySchema = false) => {
+    if (!p.v) return { ok: false, error: "Schema not loaded" };
+    const draft = buildSchemaDraft(p.v, store.schemaCaps, {
+      nodes: p.nodes,
+      newNodes: addedNodes.filter((n) => p.ids.includes(n.id)),
+      newEdges: addedEdges.filter((e) => p.ids.includes(e.source) && p.ids.includes(e.target)),
+      nodeEdits: Object.fromEntries(Object.entries(nodeEdits).filter(([id]) => p.ids.includes(id))),
+      propTypes: drafts.propTypes,
+    });
+    const hasSchemaChanges = !!draft && (draft.types.some((t) => t.on && t.preds.length) || draft.preds.some((x) => x.on));
+    if (draft && hasSchemaChanges) {
+      if (!applySchema) return { ok: false, error: "schema_review_required", schema: draft };
+      p.setMsg("Updating schema...");
+      try {
+        await store.applySchemaDraft(draft);
+        p.setV(await store.loadSchema());
+      } catch (e) {
+        return { ok: false, error: e instanceof Error ? e.message : String(e) };
+      }
+    }
+    return doSync();
+  };
+  /** run sync(), then fn on success (a schema review in between is fine; a
+   * failed or abandoned sync never runs it) */
+  const syncThen = (fn: () => void) => {
+    afterSync.current.push(fn);
+    sync();
+  };
+  const cancelAfterSync = () => {
+    afterSync.current = [];
+  };
+  const applySchemaReview = async (d: SchemaDraft) => {
+    if (!p.v) return;
+    const empty = !d.types.some((t) => t.on && t.preds.length) && !d.preds.some((x) => x.on);
+    if (empty) {
+      setSchemaReview(null);
+      void doSync();
+      return;
+    }
+    p.setMsg("Updating schema…");
+    try {
+      await store.applySchemaDraft(d);
+      setSchemaReview(null);
+      await doSync();
+    } catch (err) {
+      p.setMsg(err instanceof Error ? `Schema update failed: ${err.message}` : "Schema update failed");
+    }
+  };
+  const sync = () => {
+    if (syncing.current) return;
+    const draft = p.v ? buildSchemaDraft(p.v, store.schemaCaps, {
+      nodes: p.nodes,
+      newNodes: addedNodes.filter((n) => p.ids.includes(n.id)),
+      newEdges: addedEdges.filter((e) => p.ids.includes(e.source) && p.ids.includes(e.target)),
+      nodeEdits: Object.fromEntries(Object.entries(nodeEdits).filter(([id]) => p.ids.includes(id))),
+      propTypes: drafts.propTypes,
+    }) : null;
+    if (draft) setSchemaReview(draft);
+    else void doSync();
+  };
+
+  const setNodeProp = (id: string, key: string, val: unknown, type?: string) => {
+    p.commit(p.ids);
+    if (type) setPropTypes((m) => (m[key] === type ? m : { ...m, [key]: type }));
+    if (store.isTempId(id)) {
+      setAddedNodes((a) => a.map((n) => {
+        if (n.id !== id) return n;
+        const next = { ...n, props: { ...n.props, [key]: val } };
+        p.pos.current?.set(id, next);
+        return next;
+      }));
+    } else {
+      setNodeEdits((e) => {
+        const cur = e[id] ?? { set: {}, del: [] as string[] };
+        return { ...e, [id]: { set: { ...cur.set, [key]: val }, del: cur.del.filter((k) => k !== key) } };
+      });
+    }
+  };
+  const delNodeProp = (id: string, key: string) => {
+    p.commit(p.ids);
+    setPropTypes((m) => {
+      if (!(key in m)) return m;
+      const { [key]: _, ...rest } = m;
+      return rest;
+    });
+    if (store.isTempId(id)) {
+      setAddedNodes((a) => a.map((n) => {
+        if (n.id !== id) return n;
+        const props = { ...n.props };
+        delete props[key];
+        const next = { ...n, props };
+        p.pos.current?.set(id, next);
+        return next;
+      }));
+    } else {
+      const orig = p.nodes.find((n) => n.id === id)?.props ?? {};
+      setNodeEdits((e) => {
+        const cur = e[id] ?? { set: {}, del: [] as string[] };
+        const set = { ...cur.set };
+        delete set[key];
+        const del = cur.del.filter((k) => k !== key);
+        if (key in orig) del.push(key);
+        return { ...e, [id]: { set, del } };
+      });
+    }
+  };
+  const curEdgeFacets = (): Record<string, any> | null => {
+    if (!p.edgeSel) return null;
+    const k = edgeKeyOf(p.edgeSel.source, p.edgeSel.target, p.edgeSel.pred);
+    if (edgeEdits[k]) return edgeEdits[k].facets;
+    return p.links.find((x) => x.source === p.edgeSel!.source && x.target === p.edgeSel!.target && x.pred === p.edgeSel!.pred)?.facets ?? {};
+  };
+  const setEdgeFacet = (key: string, val: unknown, type?: string) => {
+    if (!p.edgeSel) return;
+    p.commit(p.ids);
+    if (type) setPropTypes((m) => (m[key] === type ? m : { ...m, [key]: type }));
+    const k = edgeKeyOf(p.edgeSel.source, p.edgeSel.target, p.edgeSel.pred);
+    const base = edgeEdits[k]?.facets ?? curEdgeFacets() ?? {};
+    setEdgeEdits((e) => ({ ...e, [k]: { source: p.edgeSel!.source, target: p.edgeSel!.target, pred: p.edgeSel!.pred, facets: { ...base, [key]: val } } }));
+  };
+  const delEdgeFacet = (key: string) => {
+    if (!p.edgeSel) return;
+    p.commit(p.ids);
+    setPropTypes((m) => {
+      if (!(key in m)) return m;
+      const { [key]: _, ...rest } = m;
+      return rest;
+    });
+    const k = edgeKeyOf(p.edgeSel.source, p.edgeSel.target, p.edgeSel.pred);
+    const base = edgeEdits[k]?.facets ?? curEdgeFacets() ?? {};
+    const facets = { ...base };
+    delete facets[key];
+    setEdgeEdits((e) => ({ ...e, [k]: { source: p.edgeSel!.source, target: p.edgeSel!.target, pred: p.edgeSel!.pred, facets } }));
+  };
+  /** clear draft state without asking (callers show their own confirm first) */
+  const discardDraftNow = () => {
+    const drop = new Set([...addedNodes.map((n) => n.id)]);
+    setAddedNodes([]);
+    setAddedEdges([]);
+    setNodeEdits({});
+    setEdgeEdits({});
+    setPropTypes({});
+    p.commit(p.ids.filter((id) => !drop.has(id)));
+    p.setSel(new Set());
+    p.setMsg("Draft discarded");
+  };
+  const discardDraft = () => {
+    if (!addedNodes.length && !addedEdges.length && !Object.keys(nodeEdits).length && !Object.keys(edgeEdits).length) return;
+    p.askConfirm({
+      title: "Discard unsynced changes?",
+      message: "Added nodes, drawn relationships and property edits that were never synced will be lost.",
+      confirmLabel: "Discard",
+      danger: true,
+      onConfirm: () => discardDraftNow(),
+    });
+  };
+
+  const dirtyCount =
+    addedNodes.filter((n) => p.ids.includes(n.id)).length +
+    addedEdges.filter((e) => p.ids.includes(e.source) && p.ids.includes(e.target)).length +
+    Object.keys(nodeEdits).filter((id) => p.ids.includes(id)).length +
+    Object.keys(edgeEdits).filter((k) => {
+      const e = edgeEdits[k];
+      return p.ids.includes(e.source) && p.ids.includes(e.target);
+    }).length;
+
+  return {
+    newRel, setNewRel, pendingCreate, setPendingCreate, schemaReview, setSchemaReview,
+    clickPos, addNode, saveCreated, createDraftNode, connectNodes, remapIds,
+    sync, doSync, syncForAgent, applySchemaReview, syncThen, cancelAfterSync,
+    setNodeProp, delNodeProp, curEdgeFacets, setEdgeFacet, delEdgeFacet, discardDraft, discardDraftNow, dirtyCount,
+  };
+}
+
+export type DraftsApi = ReturnType<typeof useDrafts>;

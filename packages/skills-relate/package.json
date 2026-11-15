@@ -1,0 +1,47 @@
+{
+  "name": "graph-craft-relate-skills",
+  "version": "0.1.0",
+  "description": "Agent skills for Graph Craft Relate: live canvas MCP, projects/perspectives, analysis, data modeling, Neo4j import, collaboration, and agent memory.",
+  "license": "UNLICENSED",
+  "type": "module",
+  "bin": {
+    "graph-craft-relate-skills": "bin/install.mjs"
+  },
+  "files": [
+    "bin",
+    "skills",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "prepack": "node build.mjs",
+    "pack:dry": "npm pack --dry-run",
+    "publish:dry": "npm publish --dry-run --access public"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fab679/graph-craft-relate.git"
+  },
+  "homepage": "https://fab679.github.io/graph-craft-relate/",
+  "bugs": {
+    "url": "https://github.com/fab679/graph-craft-relate/issues"
+  },
+  "keywords": [
+    "graph-craft",
+    "relate",
+    "agent-skills",
+    "claude-code",
+    "codex",
+    "opencode",
+    "copilot",
+    "mcp",
+    "graph",
+    "cypher"
+  ]
+}

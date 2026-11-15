@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=Graph Craft Relate
+Comment=Local-first graph workbench for Relate
+Exec=graph-craft-relate %U
+Terminal=false
+Type=Application
+Icon=graph-craft-relate
+Categories=Development;Utility;Database;
+MimeType=application/x-relate;application/x-graphcraftrelate;
+StartupWMClass=graph-craft-relate

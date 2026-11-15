@@ -1,0 +1,77 @@
+/** Data tools: scene reads, draft-first writes, sync/discard, history, search. */
+import { z } from "zod";
+import { baseRev, limit, read, write, type ToolDef } from "./common.js";
+
+export const DATA_TOOLS: Record<string, ToolDef> = {
+  get_scene: read("Read the scene inventory: visible nodes (id, label, category, degree) and edges. Paginated and capped; props/positions/facets are opt-in.", "getScene",
+    {
+      limit: limit(500),
+      offset: z.number().int().min(0).optional(),
+      includeProps: z.boolean().optional().describe("Include node props and edge facets."),
+      includePositions: z.boolean().optional().describe("Include node world positions."),
+    },
+    (a) => ({ limit: a.limit, offset: a.offset, includeProps: a.includeProps, includePositions: a.includePositions })),
+  get_node: read("Read one node: category, props, degree, neighbours, group membership, and whether it is on the canvas.", "getNode",
+    { id: z.string() }, (a) => a.id),
+  get_drafts: read("Read unsynced drafts: added nodes/edges, node/edge edits, dirty count, and any pending schema review.", "getDrafts"),
+  create_node: write("Stage a new node (draft; nothing is written until sync_drafts). Returns its temp id.", "createNode",
+    {
+      type: z.string().describe("Node category/type."),
+      label: z.string().optional().describe("Caption (defaults to props.name or '<Type> N')."),
+      props: z.record(z.string(), z.unknown()).optional().describe("Property values."),
+      rels: z.array(z.object({
+        pred: z.string(), target: z.string(), dir: z.enum(["in", "out"]).optional(),
+      })).optional().describe("Relationships to existing scene nodes."),
+      x: z.number().optional(), y: z.number().optional(),
+      base_rev: baseRev,
+    },
+    (a) => ({ type: a.type, label: a.label, props: a.props, rels: a.rels, x: a.x, y: a.y })),
+  update_node: write("Stage property edits on a node (draft; sync_drafts writes them).", "updateNode",
+    {
+      id: z.string(),
+      set: z.record(z.string(), z.unknown()).optional().describe("Properties to set."),
+      del: z.array(z.string()).optional().describe("Properties to delete."),
+      types: z.record(z.string(), z.string()).optional().describe("Scalar types for new keys."),
+      base_rev: baseRev,
+    },
+    (a) => ({ id: a.id, set: a.set, del: a.del, types: a.types })),
+  delete_node: write("Delete a node and its relationships from the database. Requires the exact caption as confirmation.", "deleteNode",
+    { id: z.string(), confirm: z.string().describe("Exact node caption/label."), base_rev: baseRev },
+    (a) => ({ id: a.id, confirm: a.confirm }), { destructive: true }),
+  create_edge: write("Stage a relationship between two scene nodes (draft; sync_drafts writes it).", "createEdge",
+    {
+      source: z.string(), target: z.string(), pred: z.string().describe("Relationship type."),
+      base_rev: baseRev,
+    },
+    (a) => ({ source: a.source, target: a.target, pred: a.pred })),
+  delete_edge: write("Delete a relationship from the database. Requires confirm: true.", "deleteEdge",
+    {
+      source: z.string(), target: z.string(), pred: z.string(),
+      confirm: z.literal(true).describe("Must be true; destructive and irreversible."),
+      base_rev: baseRev,
+    },
+    (a) => ({ source: a.source, target: a.target, pred: a.pred, confirm: a.confirm }), { destructive: true }),
+  sync_drafts: write("Sync staged drafts to the database. Schema changes require applySchema: true; otherwise the call returns schema_review_required with the draft.", "syncDrafts",
+    {
+      applySchema: z.boolean().optional().describe("Apply pending schema changes (indexes/reverse/types) before syncing."),
+      base_rev: baseRev,
+    },
+    (a) => ({ applySchema: a.applySchema })),
+  discard_drafts: write("Discard all unsynced drafts. Requires confirm: true.", "discardDrafts",
+    { confirm: z.literal(true), base_rev: baseRev }, (a) => ({ confirm: a.confirm }), { destructive: true }),
+  load_sample: write("Load a sample of the graph into the canvas (seeds the sample graph when the database is empty).", "loadSample",
+    { base_rev: baseRev }),
+  run_search: write("Search the graph and show matches on the canvas. Query syntax follows the app search bar.", "runSearch",
+    {
+      query: z.string().describe("Search query."),
+      limit: z.number().int().min(1).max(600).optional().describe("Cap on matched nodes."),
+      base_rev: baseRev,
+    },
+    (a) => ({ query: a.query, limit: a.limit })),
+  add_to_scene: write("Add existing nodes (by id) to the canvas scene.", "addToScene",
+    { ids: z.array(z.string()), base_rev: baseRev }, (a) => a.ids),
+  remove_from_scene: write("Remove nodes from the canvas scene (does not delete data).", "removeFromScene",
+    { ids: z.array(z.string()), base_rev: baseRev }, (a) => a.ids),
+  undo: write("Undo the last scene change.", "undo", { base_rev: baseRev }),
+  redo: write("Redo the last undone scene change.", "redo", { base_rev: baseRev }),
+};

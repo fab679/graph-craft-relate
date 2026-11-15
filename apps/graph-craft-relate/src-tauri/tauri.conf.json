@@ -1,0 +1,102 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Graph Craft Relate",
+  "version": "0.1.0",
+  "identifier": "ai.graphcraft.relate",
+  "build": {
+    "devUrl": "http://localhost:5174",
+    "frontendDist": "../dist",
+    "beforeDevCommand": "npm run dev",
+    "beforeBuildCommand": "npm run build"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "Graph Craft Relate",
+        "width": 1360,
+        "height": 900,
+        "minWidth": 960,
+        "minHeight": 640
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; img-src 'self' asset: http://asset.localhost https: data: blob:; media-src 'self' asset: http://asset.localhost https: data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src ipc: http://ipc.localhost https: http:; font-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'",
+      "devCsp": null,
+      "assetProtocol": {
+        "enable": true,
+        "scope": [
+          "$APPDATA/**"
+        ]
+      }
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "externalBin": [
+      "binaries/relate"
+    ],
+    "fileAssociations": [
+      {
+        "ext": [
+          "rl"
+        ],
+        "name": "Relate graph bundle",
+        "description": "Open a .rl graph as a project",
+        "role": "Editor"
+      },
+      {
+        "ext": [
+          "graphcraftrelate"
+        ],
+        "name": "Graph Craft scene",
+        "description": "Open a shared graph scene",
+        "role": "Editor"
+      }
+    ],
+    "linux": {
+      "deb": {
+        "depends": []
+      },
+      "rpm": {
+        "depends": []
+      },
+      "appimage": {
+        "bundleMediaFramework": false
+      }
+    },
+    "windows": {
+      "certificateThumbprint": null,
+      "webviewInstallMode": {
+        "type": "downloadBootstrapper",
+        "silent": true
+      }
+    },
+    "createUpdaterArtifacts": true,
+    "category": "DeveloperTool",
+    "shortDescription": "A local-first graph workbench for Relate.",
+    "longDescription": "Graph Craft Relate is a local-first desktop graph workbench: search, explore, edit, analyze, and share graphs backed by the embedded Relate database. Includes a live canvas MCP for agents and a one-click Neo4j import.",
+    "copyright": "Copyright \u00a9 2026 Graph Craft. All rights reserved.",
+    "macOS": {
+      "minimumSystemVersion": "10.15"
+    }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEU5REIyRUM4OTIxOTRBNDIKUldSQ1NobVN5QzdiNllXN2NCVHJyamlOL2RXYlhRVlBHTXhrMVVkRmMxMnR5bWRsTXFOdE5SV2MK",
+      "endpoints": [
+        "https://fab679.github.io/graph-craft-relate/updates/latest.json"
+      ],
+      "windows": {
+        "installMode": "passive"
+      }
+    }
+  }
+}

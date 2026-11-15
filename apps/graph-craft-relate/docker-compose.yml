@@ -1,0 +1,22 @@
+# Shared `relate serve` for graph-craft-relate (dev only).
+# Builds a local image: downloads the pinned relate release, seeds the movies
+# graph, serves HTTP (7474) + Bolt (7687) + MCP (7475).
+# Flags verified on 1.0.1 (Slice 0); auth via RELATE_AUTH below.
+services:
+  relate:
+    build: .
+    ports: ["7474:7474", "7687:7687", "7475:7475"]
+    volumes: [relate-data:/data]
+    environment:
+      RELATE_AUTH: "relate:relate"
+    # Probe the public GET / discovery doc over bash's /dev/tcp (no curl in
+    # the slim image); serve exits cleanly on SIGTERM (WAL checkpoint).
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/7474 && printf 'GET / HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n' >&3 && head -c 15 <&3 | grep -q '200'"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    stop_grace_period: 30s
+volumes:
+  relate-data:
