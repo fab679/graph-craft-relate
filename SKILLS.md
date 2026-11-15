@@ -235,7 +235,8 @@ skill they belong to; do not link outside the skill folder.
   DB counts; `add_to_scene`/`remove_from_scene` only change display.
 - **Multi-label nodes:** `labels[]` keeps every label; `cat` is the most
   specific (least frequent) label, so a common shared label does not take
-  color/legend preference. Style by `cat`.
+  color/legend preference. Style by `cat`. Schema edges expand every endpoint
+  label, so pattern search sees relationships for the specific category.
 - **Timeouts may mean applied:** re-read state before retrying a create/sync;
   poll `get_analysis` for long runs.
 - **Large graphs:** the scene is capped at ~600 nodes; the database can hold

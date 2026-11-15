@@ -147,6 +147,9 @@ specific)** label, not `labels[0]`. A common/shared label (for example a broad
 - Single-label nodes use their only label; ties break alphabetically.
 - The common label remains in the schema/search; it is just not the color
   category.
+- `get_schema` edges expand every endpoint label, so pattern search and
+  relationship suggestions work for the specific category (`Decision`,
+  `Process`, …) even when a common label is primary.
 
 ## After import
 

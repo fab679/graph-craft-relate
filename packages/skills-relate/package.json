@@ -1,6 +1,6 @@
 {
   "name": "graph-craft-relate-skills",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Agent skills for Graph Craft Relate: live canvas MCP, projects/perspectives, analysis, data modeling, Neo4j import, collaboration, and agent memory.",
   "license": "UNLICENSED",
   "type": "module",

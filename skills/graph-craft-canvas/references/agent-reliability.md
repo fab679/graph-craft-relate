@@ -76,7 +76,9 @@ node and chooses a **display category** for color/legend:
   labels.
 - Style by `cat`; use `labels` when you need to reason about every label.
 - Single-label nodes use their only label; ties break alphabetically.
-- Schema/search still sees every label.
+- Schema/search still sees every label. Schema edges expand every endpoint
+  label, so pattern search and relationship suggestions work for the specific
+  category (`Decision`, `Process`, …) even when a common label is primary.
 
 ## Schema and naming
 
