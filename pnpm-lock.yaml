@@ -318,7 +318,11 @@ importers:
         specifier: ^7.0.2
         version: 7.0.2
 
-  packages/skills-relate: {}
+  packages/skills-relate:
+    devDependencies:
+      esbuild:
+        specifier: ^0.28.2
+        version: 0.28.2
 
 packages:
 

@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.1.2 — 2026-11-15
+
+- Settings shows the running app version in an About section.
+- The legend stays anchored when the node/relationship inspector opens; the
+  inspector sits beside it instead of covering it.
+- The inspector can be dragged anywhere in the canvas by its header, clamped
+  to the scene; a new selection resets it.
+- The skills package (0.1.1+) bundles the canvas MCP and its installer sets up
+  MCP for detected Graph Craft agents. This release uses the 0.1.2 bundle.
+- The installer configures Cursor, Windsurf, opencode, VS Code, Claude Code,
+  Codex, Copilot, and Muse, and reports other detected MCP-capable tools
+  without installing them.
+- MCP setup copy points at the bundled skills-package launcher.
+
 ## 0.1.1 — 2026-11-15
 
 - Omarchy theme changes are event-driven (filesystem watcher) and refresh
