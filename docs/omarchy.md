@@ -13,9 +13,10 @@ omarchy theme current
 omarchy theme dir "<current theme>"
 ```
 
-It then reads that theme's `colors.toml` (for example
-`~/.config/omarchy/themes/tux-ninja/colors.toml` or a stock theme under
-`/usr/share/omarchy/themes`). It maps:
+It then reads that theme's `colors.toml`, preferring the user's slugged
+overlay (for example `~/.config/omarchy/themes/tux-ninja/colors.toml`) and
+falling back to the stock theme directory. `omarchy theme dir` can report the
+stock display-name directory even when the colors live in the user overlay. It maps:
 
 | Omarchy | App |
 |---|---|

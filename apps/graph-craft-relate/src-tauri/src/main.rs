@@ -110,7 +110,24 @@ fn omarchy_theme() -> Result<Option<OmarchyTheme>, String> {
     };
     let dir = omarchy_output(&["theme", "dir", &name])
         .unwrap_or_else(|| config.join("themes").join(&name).to_string_lossy().into_owned());
-    let colors_path = std::path::Path::new(&dir).join("colors.toml");
+    // Stock themes may keep colors only in the user's slugged overlay
+    // (~/.config/omarchy/themes/tux-ninja/colors.toml), while `theme dir`
+    // reports the stock display-name directory. Try both.
+    let slug: String = name
+        .to_lowercase()
+        .chars()
+        .map(|c| if c.is_ascii_alphanumeric() { c } else { '-' })
+        .collect::<String>()
+        .trim_matches('-')
+        .to_string();
+    let candidates = [
+        std::path::Path::new(&dir).join("colors.toml"),
+        config.join("themes").join(&slug).join("colors.toml"),
+        config.join("themes").join(&name).join("colors.toml"),
+    ];
+    let Some(colors_path) = candidates.into_iter().find(|p| p.is_file()) else {
+        return Ok(None);
+    };
     let text = std::fs::read_to_string(&colors_path)
         .map_err(|e| format!("read {}: {e}", colors_path.display()))?;
     let mut colors = std::collections::BTreeMap::new();
@@ -247,5 +264,21 @@ mod capability_tests {
                 }
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod omarchy_tests {
+    #[test]
+    fn reads_current_theme_when_available() {
+        let home = std::env::var("HOME").unwrap_or_default();
+        if !std::path::Path::new(&home).join(".config/omarchy").is_dir() {
+            return;
+        }
+        let theme = super::omarchy_theme().expect("read Omarchy theme");
+        let theme = theme.expect("expected an Omarchy theme");
+        assert!(!theme.name.is_empty());
+        assert!(theme.mode == "dark" || theme.mode == "light");
+        assert!(theme.colors.contains_key("accent") || theme.colors.contains_key("background"));
     }
 }
