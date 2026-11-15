@@ -61,4 +61,4 @@ jobs:
       - run: ./src-tauri/fetch-binaries.sh
         env:
           TARGET_TRIPLE: ${{ matrix.target }}
-      - run: pnpm exec tauri build --target ${{ matrix.target }} --config '{"bundle":{"createUpdaterArtifacts":false}}'
+      - run: pnpm exec tauri build --target ${{ matrix.target }} --config src-tauri/tauri.ci.conf.json
