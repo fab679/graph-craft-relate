@@ -102,14 +102,14 @@ The AUR package is prepared in `packaging/aur`; publish the AppImages to a
 public release channel before submitting it. If it is not yet in the AUR, use
 the AppImage until the package is published. The AUR package installs the AppImage under `/opt/graph-craft-relate`, a
 `/usr/bin/graph-craft-relate` launcher, a desktop entry, and the icon. It
-depends on `webkit2gtk-4.1`, `gtk3`, `libappindicator-gtk3`, `librsvg`, and
+depends on `webkit2gtk-4.1`, `gtk3`, `libappindicator`, `librsvg`, and
 `fuse2`.
 
 **Build from source:**
 
 ```bash
 sudo pacman -S --needed base-devel webkit2gtk-4.1 gtk3 \
-  libappindicator-gtk3 librsvg patchelf openssl
+  libappindicator librsvg patchelf openssl
 git clone https://github.com/fab679/graph-craft-relate.git
 cd graph-craft-relate
 pnpm install
