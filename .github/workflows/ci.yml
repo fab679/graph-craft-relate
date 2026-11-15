@@ -58,7 +58,8 @@ jobs:
           workspaces: apps/graph-craft-relate/src-tauri
       - run: pnpm install --frozen-lockfile
         working-directory: .
-      - run: ./src-tauri/fetch-binaries.sh
+      - run: bash ./src-tauri/fetch-binaries.sh
+        shell: bash
         env:
           TARGET_TRIPLE: ${{ matrix.target }}
       - run: pnpm exec tauri build --target ${{ matrix.target }} --config src-tauri/tauri.ci.conf.json
