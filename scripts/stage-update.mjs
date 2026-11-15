@@ -12,6 +12,7 @@
  * the app or in the manifest.
  */
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { basename, join, resolve } from "node:path";
 
 const args = process.argv.slice(2);
@@ -31,6 +32,11 @@ mkdirSync(out, { recursive: true });
 const keep = /\.(AppImage|deb|rpm|dmg|exe|msi|zip|tar\.gz|sig)$/i;
 const files = readdirSync(release).filter((f) => keep.test(f) && statSync(join(release, f)).isFile());
 for (const f of files) copyFileSync(join(release, f), join(out, f));
+const sums = files.map((f) => {
+  const hash = createHash("sha256").update(readFileSync(join(release, f))).digest("hex");
+  return `${hash}  ${f}`;
+}).join("\n");
+writeFileSync(join(out, "SHA256SUMS"), sums + "\n");
 const manifestPath = join(release, "latest.json");
 if (!existsSync(manifestPath)) {
   console.error("latest.json not found in the release directory");
@@ -42,5 +48,5 @@ for (const entry of Object.values(manifest.platforms ?? {})) {
   if (url) entry.url = `${base}/${basename(url)}`;
 }
 writeFileSync(join(out, "latest.json"), JSON.stringify(manifest, null, 2) + "\n");
-console.log(`staged ${files.length} artifact(s) + latest.json → ${out}`);
+console.log(`staged ${files.length} artifact(s) + latest.json + SHA256SUMS → ${out}`);
 console.log("Review, commit, and push the site repo. The app checks this manifest on launch.");
