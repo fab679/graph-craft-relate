@@ -1,72 +1,56 @@
-# Graph Craft Relate
+# graph-craft monorepo
 
-A local-first desktop graph workbench for the embedded **Relate** database.
-Search a graph without writing a query, shape it on a live canvas, analyze it,
-and share the same surface with an agent through the canvas MCP.
+Search-first graph workbenches — one canvas, one app shell, two databases.
 
-Private beta. Source is private; signed builds and the install page are
-published separately at <https://fab679.github.io/graph-craft-relate/>.
+| Craft | Database | Repo | Start here |
+|---|---|---|---|
+| **graph-craft-relate** (PRIORITY) | Relate (embedded Cypher) | splits to its own repo | [`apps/graph-craft-relate`](apps/graph-craft-relate) |
+| **graph-craft** | Dgraph (server) | splits to its own repo | [`apps/graph-craft`](apps/graph-craft) |
 
-## What is here
+Shared code travels as versioned packages, never as relative imports:
 
-- `apps/graph-craft-relate` — Tauri v2 desktop shell + React app.
-- `packages/app-core` — shared scene/search/sync/panels.
-- `packages/graph-canvas` — the canvas engine.
-- `packages/canvas-mcp` — stdio MCP server (81 tools).
-- `skills/` — the Relate agent-skill family.
-- `packages/skills-relate` — npm package `graph-craft-relate-skills`.
-- `site/` — GitHub Pages product/install page and updater manifest.
-- `packaging/aur` — Arch AUR `graph-craft-relate-bin`.
+- [`packages/graph-canvas`](packages/graph-canvas) → `@graph-craft/canvas`
+  (WebGL/Canvas2D engine, 13 modules, every file ≤ ~460 lines)
+- [`packages/app-core`](packages/app-core) → `@graph-craft/core`
+  (search, scene, sync, panels — coded against `GraphStore`, no backend)
+- [`packages/canvas-mcp`](packages/canvas-mcp) → `graph-craft-canvas-mcp`
+  (stdio MCP server driving the live canvas through the desktop bridge)
 
-## Develop
+## Quick start
 
 ```bash
-pnpm install
-npm run build:mcp
-npm run dev:relate
-# desktop:
-cd apps/graph-craft-relate
-./src-tauri/fetch-binaries.sh
-pnpm exec tauri dev
+pnpm install         # pnpm only — npm cannot resolve `workspace:*` deps
+npm run dev:relate   # http://localhost:5174 — zero server needed
+npm run dev:craft    # http://localhost:5173 — needs Dgraph (see app README)
+npm run build        # typecheck + bundle both apps
 ```
 
-## Build
+## Brand
 
-```bash
-npm run typecheck
-npm run test
-npm run build
-cd apps/graph-craft-relate && pnpm exec tauri build
-```
+See [`docs/brand.md`](docs/brand.md) for the Cobalt Blueprint direction used by the product page.
 
-## Release
+## Docs
 
-See [`docs/release.md`](docs/release.md), [`docs/updates.md`](docs/updates.md),
-and [`docs/install.md`](docs/install.md). The short version:
+Product direction and plans live in [`docs/`](docs):
 
-1. Bump versions and `CHANGELOG.md`.
-2. Push `v*`; `.github/workflows/release.yml` builds and signs.
-3. Publish the signed updater manifest to the public feed.
-4. `./scripts/publish-skills.sh` (or tag `relate-skills-v*`) publishes the npm
-   skills package.
+- [`install.md`](docs/install.md) · [`release.md`](docs/release.md) ·
+  [`updates.md`](docs/updates.md) · [`omarchy.md`](docs/omarchy.md) ·
+  [`brand.md`](docs/brand.md)
+- [`vision.md`](docs/vision.md) · [`roadmap.md`](docs/roadmap.md) ·
+  [`architecture.md`](docs/architecture.md) · [`mcp-plan.md`](docs/mcp-plan.md) ·
+  [`desktop-port.md`](docs/desktop-port.md) · [`repo-split.md`](docs/repo-split.md)
+- [`relate-research.md`](docs/relate-research.md) — Relate strengths/weaknesses
+- [`relate-validation.md`](docs/relate-validation.md) — engine validation results
 
-## Install
+Every folder carries its own `README.md` + `TODO.md`; each app has an
+`AGENTS.md` for agent contributors.
 
-See [`docs/install.md`](docs/install.md) and the GitHub Pages site. Linux
-AppImage/deb/rpm, macOS DMG, Windows NSIS/MSI, Arch AUR, ARM64, NixOS/Alpine
-notes, and in-place signed updates are covered.
+## Rules for contributors (human or agent)
 
-## Agents
-
-```bash
-npx graph-craft-relate-skills
-node packages/canvas-mcp/dist/cli.js --app-id ai.graphcraft.relate
-```
-
-The Relate database MCP credential is in the app's **Settings → Agent access**.
-
-## Security / privacy
-
-See [`SECURITY.md`](SECURITY.md) and [`PRIVACY.md`](PRIVACY.md). Relate
-telemetry is disabled for app-spawned sidecars. Never commit keys or
-credentials.
+1. **No file over ~500 lines.** Split, don't grow.
+2. **Core never imports a backend.** Backend differences live behind
+   `GraphStore` caps + per-app query builders.
+3. **Apps stay repo-independent**: no relative imports outside the app
+   folder; shared code only via `@graph-craft/*` versioned deps.
+4. **Verify before claiming done**: `npm run build` (both apps) plus, for
+   `cypher.ts` changes, the engine validation in `docs/relate-validation.md`.

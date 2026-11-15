@@ -7,7 +7,7 @@ The running app exposes live canvas commands at
   (same-origin only), and
 - the desktop loopback bridge (`POST /cmd`, `GET /result?id=`, `GET /patch`).
 
-`@graph-craft/canvas-mcp` (stdio) drives the desktop bridge. Every command
+`graph-craft-canvas-mcp` (stdio) drives the desktop bridge. Every command
 runs through the same handlers human clicks use, so the agent can never do
 something the UI cannot, and both see one canvas.
 

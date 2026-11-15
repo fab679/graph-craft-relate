@@ -5,10 +5,12 @@
   "license": "UNLICENSED",
   "type": "module",
   "bin": {
-    "graph-craft-relate-skills": "bin/install.mjs"
+    "graph-craft-relate-skills": "bin/install.mjs",
+    "graph-craft-canvas-mcp": "mcp/canvas-mcp.mjs"
   },
   "files": [
     "bin",
+    "mcp",
     "skills",
     "README.md",
     "LICENSE"
@@ -17,6 +19,9 @@
     "prepack": "node build.mjs",
     "pack:dry": "npm pack --dry-run",
     "publish:dry": "npm publish --dry-run --access public"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
   },
   "engines": {
     "node": ">=22"

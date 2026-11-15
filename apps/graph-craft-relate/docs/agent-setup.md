@@ -19,7 +19,7 @@ and token in the app: dock **Agents** panel, Database MCP section.
 Shared `relate serve` (compose) exposes the same tools on its `--mcp`
 port with the compose token (`RELATE_AUTH`).
 
-## 2. Canvas MCP (`@graph-craft/canvas-mcp`)
+## 2. Canvas MCP (`graph-craft-canvas-mcp`)
 
 A stdio server driving selection, camera, layouts, filters, styles, groups,
 live algorithm state, perspectives, draft-first node/edge writes, scene
@@ -31,13 +31,13 @@ agent host:
   "mcpServers": {
     "graph-craft-canvas": {
       "command": "npx",
-      "args": ["-y", "@graph-craft/canvas-mcp", "--app-id", "ai.graphcraft.relate"]
+      "args": ["-y", "graph-craft-canvas-mcp", "--app-id", "ai.graphcraft.relate"]
     }
   }
 }
 ```
 
-Until the package is published (Slice 6), run it from this repo:
+If the package is not yet published, run it from this repo:
 
 ```bash
 cd packages/canvas-mcp && npm run build

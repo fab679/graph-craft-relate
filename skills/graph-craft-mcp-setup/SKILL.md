@@ -7,7 +7,7 @@ description: Set up Graph Craft Relate's canvas MCP and Relate database MCP for 
 
 Two surfaces:
 
-1. **Canvas MCP** — `@graph-craft/canvas-mcp` stdio server. Drives the live
+1. **Canvas MCP** — `graph-craft-canvas-mcp` stdio server. Drives the live
    canvas, projects, perspectives, analysis, and staged data writes.
 2. **Database MCP** — Relate's native sidecar MCP (`read_cypher`,
    `write_cypher`, `get_schema`).
@@ -25,7 +25,13 @@ This skill sets up both. For using the canvas tools, see the
 
 ## Quick start
 
-From the repo root:
+If the npm package is available:
+
+```bash
+npx -y graph-craft-canvas-mcp --app-id ai.graphcraft.relate
+```
+
+From a checkout (works before the package is published):
 
 ```bash
 npm --workspace packages/canvas-mcp run build

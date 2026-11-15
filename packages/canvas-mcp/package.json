@@ -1,10 +1,11 @@
 {
-  "name": "@graph-craft/canvas-mcp",
-  "private": true,
+  "name": "graph-craft-canvas-mcp",
   "version": "0.2.0",
   "type": "module",
-  "description": "Canvas MCP stdio server: drives the live graph-craft canvas through the desktop bridge.",
+  "description": "Canvas MCP stdio server: drives the live Graph Craft Relate canvas through the desktop bridge.",
+  "license": "UNLICENSED",
   "bin": {
+    "graph-craft-canvas-mcp": "./dist/cli.js",
     "canvas-mcp": "./dist/cli.js"
   },
   "main": "./dist/index.js",
@@ -28,5 +29,29 @@
   "devDependencies": {
     "@types/node": "^26.6.6",
     "typescript": "^7.0.2"
-  }
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fab679/graph-craft-relate.git"
+  },
+  "homepage": "https://fab679.github.io/graph-craft-relate/",
+  "bugs": {
+    "url": "https://github.com/fab679/graph-craft-relate/issues"
+  },
+  "keywords": [
+    "graph-craft",
+    "relate",
+    "mcp",
+    "canvas",
+    "agent",
+    "claude-code",
+    "codex",
+    "opencode"
+  ]
 }

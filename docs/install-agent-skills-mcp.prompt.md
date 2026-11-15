@@ -94,6 +94,12 @@ agent directory:
 npx -y graph-craft-relate-skills
 ```
 
+The same installer writes the canvas MCP launcher
+(`~/.agents/bin/graph-craft-canvas-mcp.mjs`) and configures detected agent
+hosts with the editor entry (Cursor, Windsurf, opencode, VS Code, Claude Code,
+Codex, Copilot, Muse). Version 0.1.0 does not include this; use 0.1.1 or
+newer. Pass `--no-mcp` to install only the skills.
+
 If the package is unavailable, use a checkout that contains `skills/`:
 
 ```bash
@@ -114,48 +120,41 @@ done
 
 Restart agent hosts after installing so they reload the skills.
 
-## 2. Install / locate the canvas MCP
+## 2. Locate the canvas MCP
 
-The canvas MCP is the stdio server in `packages/canvas-mcp` (package
-`@graph-craft/canvas-mcp`, version 0.2.0). It is private in the Graph Craft
-Relate repository.
+The skills package (`graph-craft-relate-skills` 0.1.1+) also ships the canvas
+MCP as one bundled file. The installer writes a stable launcher:
 
-### If a checkout exists
+| OS | Path |
+|---|---|
+| Linux/macOS | `~/.agents/bin/graph-craft-canvas-mcp.mjs` |
+| Windows | `%USERPROFILE%\.agents\bin\graph-craft-canvas-mcp.mjs` |
 
-```bash
-cd "$REPO"
-npm --workspace packages/canvas-mcp run build
-test -f packages/canvas-mcp/dist/cli.js && echo "canvas MCP built"
-```
-
-If the workspace command fails (no workspace install), build it directly:
+Set it:
 
 ```bash
-cd "$REPO/packages/canvas-mcp"
-npm install
-npm run build
-test -f dist/cli.js && echo "canvas MCP built"
+CANVAS_MCP="$HOME/.agents/bin/graph-craft-canvas-mcp.mjs"
+test -f "$CANVAS_MCP" && echo "canvas MCP present"
 ```
 
-Set `CANVAS_MCP` to the absolute path:
+It runs with `node "$CANVAS_MCP" --app-id ai.graphcraft.relate` and waits on
+stdio (Ctrl+C to stop). The installer also writes a shell wrapper without the
+`.mjs` suffix.
 
-```bash
-CANVAS_MCP="$REPO/packages/canvas-mcp/dist/cli.js"
-```
+If the launcher is missing (an older package or `--target` install), use one
+of these fallbacks:
 
-### If there is no checkout
+1. A checkout:
+   ```bash
+   cd "$REPO"
+   npm --workspace packages/canvas-mcp run build
+   CANVAS_MCP="$REPO/packages/canvas-mcp/dist/cli.js"
+   ```
+2. The separate npm package, if published:
+   `npx -y graph-craft-canvas-mcp --app-id ai.graphcraft.relate`.
 
-Try the package once:
-
-```bash
-npm view @graph-craft/canvas-mcp version
-```
-
-- If it resolves, use `npx -y @graph-craft/canvas-mcp` in the host configs
-  instead of `node "$CANVAS_MCP"`.
-- If it returns 404, the package is private/unpublished. **Stop and ask the
-  human** for a Graph Craft Relate checkout, a built `canvas-mcp` directory, or
-  a published package. Do not invent a replacement server.
+Do not invent a replacement server. If neither is available, ask the human
+for a checkout or a built `canvas-mcp` directory.
 
 ### Prerequisites
 
@@ -166,7 +165,8 @@ npm view @graph-craft/canvas-mcp version
 
 ## 3. Configure every installed agent host
 
-Use the editor entry for agents that should act on the canvas. Add a second
+The installer already adds the editor entry to detected hosts. Verify each
+host; use the snippets below for a host it did not detect, or to add a second
 read-only entry for observers:
 
 ```text
@@ -400,7 +400,7 @@ Do not include tokens, passwords, bridge contents, or full environment dumps.
 | 401 on canvas | App restarted and rotated the bridge token; restart the host or let the server re-read the file. |
 | 401 on database MCP | Token rotated on login; re-copy from the Agents panel. |
 | Host lists no tools | Wrong absolute path, Node <22, or the host was not restarted. |
-| `@graph-craft/canvas-mcp` 404 | Private/unpublished; use a checkout or ask the human to publish it. |
+| Canvas MCP launcher missing | Reinstall `graph-craft-relate-skills` 0.1.1+ (it bundles the server), or build from a checkout. |
 | `storage locked` | Another Graph Craft Relate instance or sidecar holds the project. Close the other app instance and retry. |
 | Skills missing | `npx -y graph-craft-relate-skills` again, then restart the host. Muse needs `muse skills install`. |
 

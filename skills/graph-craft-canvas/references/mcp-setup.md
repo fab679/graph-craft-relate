@@ -2,7 +2,7 @@
 
 Graph Craft Relate exposes two MCP surfaces:
 
-1. **Canvas MCP** — `@graph-craft/canvas-mcp`, a stdio server that drives the
+1. **Canvas MCP** — `graph-craft-canvas-mcp`, a stdio server that drives the
    live canvas, projects, perspectives, analysis, and data staging.
 2. **Database MCP** — Relate's native sidecar MCP (`read_cypher`,
    `write_cypher`, `get_schema`) for direct database work.
@@ -31,8 +31,8 @@ npm --workspace packages/canvas-mcp test   # optional protocol test
 
 The binary entry point is `packages/canvas-mcp/dist/cli.js`.
 
-If the package is published to npm, `npx -y @graph-craft/canvas-mcp` works the
-same way. Until then use the absolute path to `dist/cli.js`.
+If the package is published to npm, `npx -y graph-craft-canvas-mcp` works the
+same way. If it is not yet published, use the absolute path to `dist/cli.js`.
 
 ## 2. Confirm the app bridge
 

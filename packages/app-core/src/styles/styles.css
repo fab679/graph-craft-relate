@@ -12,7 +12,8 @@ body{background:var(--bg);color:var(--fg);font:14px system-ui,sans-serif}
 code{background:var(--line);padding:1px 5px;border-radius:4px;font-size:12px}
 .card i{width:12px;height:12px;border-radius:50%;display:inline-block}
 .side-legend{position:absolute;top:16px;right:16px;bottom:16px;z-index:4;display:flex;flex-direction:column;gap:14px;overflow:auto;pointer-events:auto;padding:4px 4px 28px;scrollbar-width:thin;scrollbar-color:transparent transparent;scroll-padding-bottom:16px;scrollbar-gutter:stable;-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 40px),transparent)}
-.scene.inspecting .side-legend{right:412px}
+/* The inspector floats over the canvas; the legend keeps its anchor. */
+.detail-card{z-index:6}
 .side-legend:hover,.side-legend:focus-within{scrollbar-color:rgba(140,150,170,.55) transparent}
 .side-legend::-webkit-scrollbar{width:6px}
 .side-legend::-webkit-scrollbar-track{background:transparent}

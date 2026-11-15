@@ -32,9 +32,11 @@ npx graph-craft-relate-skills --target ~/.agents/skills
 npx graph-craft-relate-skills --list
 ```
 
-The installer copies the skills into `~/.agents/skills` and links them into
+The installer copies the skills into `~/.agents/skills`, links them into
 Claude Code, Cursor, opencode, Copilot, Codex, and the generic agent skills
-directory. Restart agent hosts afterward.
+directory, writes the canvas MCP launcher, and configures detected agent
+hosts with the canvas MCP entry. Use `--no-mcp` to install only the skills.
+Restart agent hosts afterward.
 
 Muse has its own store:
 
@@ -44,10 +46,17 @@ muse skills install ~/.agents/skills/graph-craft-canvas --scope user
 
 ## MCP
 
-The canvas MCP is a separate stdio server:
+This package also ships the canvas MCP as one bundled stdio server. The
+installer writes a launcher:
 
 ```bash
-node /absolute/path/to/packages/canvas-mcp/dist/cli.js --app-id ai.graphcraft.relate
+node ~/.agents/bin/graph-craft-canvas-mcp.mjs --app-id ai.graphcraft.relate
+```
+
+The package bin is also available directly:
+
+```bash
+npx -y -p graph-craft-relate-skills graph-craft-canvas-mcp --app-id ai.graphcraft.relate
 ```
 
 The Relate database MCP is served by the app's sidecar; the credential is in
