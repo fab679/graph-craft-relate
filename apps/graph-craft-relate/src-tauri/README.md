@@ -5,8 +5,10 @@ here — plugin wiring, the `relate serve` sidecar declaration, and (Slice 5)
 the canvas-MCP bridge.
 
 - `tauri.conf.json` — app id `ai.graphcraft.relate`, window, bundle
-  (`externalBin: binaries/relate`, `.rl` file association), updater off
-  until keys + feed exist (user-owned step, Slice 6).
+  (`externalBin: binaries/relate`, `.rl` file association), signed in-place
+  updater (public key + Pages feed), CSP, and Omarchy theme detection.
+- `tauri.ci.conf.json` — CI-only override that disables updater artifacts
+  (release builds sign them with the repo secrets).
 - `capabilities/default.json` — least privilege: sidecar spawn/execute
   with enumerated args, native pickers, app-data file scopes, deep links.
 - `fetch-binaries.sh` — downloads the pinned Relate release per target
@@ -28,8 +30,10 @@ npm run build:tauri   # desktop bundle
   quiet. CI builds per-arch `.dmg`/`.app`; Apple signing + notarization
   of *our* bundle and the updater feed are user-owned release secrets
   (Slice 6). Dev prerequisite: Xcode command line tools.
-- **Linux incl. Arch**: bundle targets `all`, so releases ship both
-  `.deb` and `.AppImage` — Arch users take the AppImage. At runtime the
+- **Linux incl. Arch**: bundle targets `all`, so releases ship `.deb`,
+  `.rpm`, and `.AppImage`; Arch users can use the prepared AUR package
+  (`packaging/aur`) or the AppImage. Omarchy users get a Settings option to
+  follow the current Omarchy theme/accent. At runtime the
   system must provide webkit2gtk 4.1 (`sudo pacman -S webkit2gtk-4.1`
   on Arch; the `.deb` declares it). Dev prerequisites: Rust stable,
   webkit2gtk 4.1 dev files, `base-devel`-equivalent.
