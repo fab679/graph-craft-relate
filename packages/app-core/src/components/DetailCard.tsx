@@ -1,5 +1,5 @@
 /** Floating details card: node inspector or relationship facet editor. */
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { inferValueType, parseTypedValue, parseValue, strVal, validSchemaName, type GNode, type Inspection, type NodeEdit } from "../store";
 
 export type EdgeSel = { source: string; target: string; pred: string };
@@ -31,6 +31,45 @@ export function DetailCard(p: {
   const [propAdd, setPropAdd] = useState<{ key: string; type: string; value: string } | null>(null);
   const [facetEdit, setFacetEdit] = useState<{ key: string; value: string } | null>(null);
   const [facetAdd, setFacetAdd] = useState<{ key: string; type: string; value: string } | null>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
+  const dragRef = useRef<{ x: number; y: number; left: number; top: number; w: number; h: number } | null>(null);
+  const [dragPos, setDragPos] = useState<{ x: number; y: number } | null>(null);
+  useEffect(() => {
+    setDragPos(null);
+    dragRef.current = null;
+  }, [p.insp?.node.id, p.edgeSel?.source, p.edgeSel?.target, p.edgeSel?.pred]);
+  useEffect(() => {
+    if (!p.insp && !p.edgeSel) setDragPos(null);
+  }, [p.insp, p.edgeSel]);
+  const onDragStart = (e: React.PointerEvent<HTMLDivElement>) => {
+    if ((e.target as HTMLElement).closest("button,input,select,textarea,a")) return;
+    const el = cardRef.current;
+    if (!el) return;
+    e.preventDefault();
+    dragRef.current = {
+      x: e.clientX, y: e.clientY,
+      left: el.offsetLeft, top: el.offsetTop,
+      w: el.offsetWidth, h: el.offsetHeight,
+    };
+    setDragPos({ x: el.offsetLeft, y: el.offsetTop });
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+  const onDragMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const d = dragRef.current;
+    const el = cardRef.current;
+    if (!d || !el) return;
+    const parent = el.offsetParent as HTMLElement | null;
+    const pw = parent?.clientWidth ?? window.innerWidth;
+    const ph = parent?.clientHeight ?? window.innerHeight;
+    setDragPos({
+      x: Math.max(0, Math.min(d.left + e.clientX - d.x, Math.max(0, pw - d.w))),
+      y: Math.max(0, Math.min(d.top + e.clientY - d.y, Math.max(0, ph - d.h))),
+    });
+  };
+  const onDragEnd = (e: React.PointerEvent<HTMLDivElement>) => {
+    dragRef.current = null;
+    try { e.currentTarget.releasePointerCapture(e.pointerId); } catch { /* already released */ }
+  };
   const typeSelect = (value: string, onPick: (t: string) => void, label: string) => (
     <select
       className="prop-input prop-type" aria-label={label} value={value}
@@ -72,15 +111,22 @@ export function DetailCard(p: {
       ? Math.max(16, Math.min(at.x, window.innerWidth - 412 - 380 - 16))
       : at.x
     : undefined;
+  const style = dragPos
+    ? { left: dragPos.x, top: dragPos.y, right: "auto", bottom: "auto" }
+    : at
+      ? { left, top: at.y, right: "auto", bottom: "auto" }
+      : undefined;
   return (
     <div
+      ref={cardRef}
       className="detail-card"
-      data-anchored={at ? "true" : undefined}
-      style={at ? { left, top: at.y, right: "auto", bottom: "auto" } : undefined}
+      data-anchored={at || dragPos ? "true" : undefined}
+      style={style}
     >
       {edgeSel ? (
         <>
-          <div className="tabs">
+          <div className="tabs" onPointerDown={onDragStart} onPointerMove={onDragMove} onPointerUp={onDragEnd} onPointerCancel={onDragEnd} title="Drag to move">
+            <span className="dt-grip" aria-hidden>⠿</span>
             <span className="dt-title" title={`${p.label(edgeSel.source)} — ${edgeSel.pred} → ${p.label(edgeSel.target)}`}>{p.label(edgeSel.source)} —{edgeSel.pred}→ {p.label(edgeSel.target)}</span>
             <button className="mini dt-x" title="Close" onClick={() => p.setEdgeSel(null)}>✕</button>
           </div>
@@ -129,7 +175,8 @@ export function DetailCard(p: {
         </>
       ) : (
         <>
-          <div className="tabs">
+          <div className="tabs" onPointerDown={onDragStart} onPointerMove={onDragMove} onPointerUp={onDragEnd} onPointerCancel={onDragEnd} title="Drag to move">
+            <span className="dt-grip" aria-hidden>⠿</span>
             <span className="dt-title">Details</span>
             <button className="mini dt-x" title="Close" onClick={p.closeInspector}>✕</button>
           </div>

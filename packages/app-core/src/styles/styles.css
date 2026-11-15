@@ -51,7 +51,10 @@ button.lg-name:hover{text-decoration:underline}
 .lg-head::before{content:"";flex:1;height:1px;background:color-mix(in srgb, var(--mut) 32%, transparent)}
 .lg-total{font-variant-numeric:tabular-nums;color:var(--mut)}
 .detail-card{position:absolute;right:16px;bottom:76px;width:380px;max-width:min(448px,calc(100% - 32px));max-height:calc(100% - 220px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;z-index:4;box-shadow:0 12px 40px #000a}
-.detail-card .tabs{position:sticky;top:0;background:var(--panel);z-index:1;padding:8px 8px 0}
+.detail-card .tabs{position:sticky;top:0;background:var(--panel);z-index:1;padding:8px 8px 0;cursor:grab;touch-action:none;user-select:none}
+.detail-card .tabs:active{cursor:grabbing}
+.detail-card .tabs button{cursor:pointer}
+.dt-grip{opacity:.45;font-size:14px;line-height:1;letter-spacing:-2px;flex:none;margin-right:2px}
 .detail-card .card{border:0;border-radius:0;background:none;padding:10px 14px 14px}
 .detail-card .card h4{font-size:15px}
 .prop-row{display:flex;align-items:center;gap:6px;padding:7px 0;border-top:1px solid var(--line)}
