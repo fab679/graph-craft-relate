@@ -15,6 +15,7 @@ import path from "node:path";
 const require = createRequire(import.meta.url);
 const esbuild = require("esbuild");
 const here = path.dirname(fileURLToPath(import.meta.url));
+const pkg = (rel) => pathToFileURL(path.join(here, "../../../packages", rel)).href;
 
 // --- Shell stubs (must exist before the bundle evaluates) ---
 const store = new Map();
@@ -206,7 +207,7 @@ console.log("ALL PROJECT-CREATE TESTS PASSED");
 }
 
 // --- Pure file helpers (direct import: zero runtime dependencies) ---
-const files = await import("/home/picard/Documents/fabisch/dgraph-bloom/packages/app-core/src/files/files.ts");
+const files = await import(pkg("app-core/src/files/files.ts"));
 {
   const rows = [
     { name: "b.rl", path: "/d/b.rl", kind: "file" },
@@ -281,7 +282,7 @@ console.log("ALL TARGET TESTS PASSED");
 console.log("ALL LEGEND TESTS PASSED");
 
 // --- Stable-incremental color assignment (direct import: pure, zero deps) ---
-const theme = await import("/home/picard/Documents/fabisch/dgraph-bloom/packages/graph-canvas/src/style/theme.ts");
+const theme = await import(pkg("graph-canvas/src/style/theme.ts"));
 {
   const { assignColorSlots, slotColor, resolveAutoColors, hslToHex } = theme;
   // hsl sanity vectors
@@ -355,7 +356,7 @@ const theme = await import("/home/picard/Documents/fabisch/dgraph-bloom/packages
 console.log("ALL COLOR TESTS PASSED");
 
 // --- Single analysis-result group split (direct import: pure, zero deps) ---
-const { splitAlgoGroup } = await import("/home/picard/Documents/fabisch/dgraph-bloom/packages/app-core/src/lib/groups.ts");
+const { splitAlgoGroup } = await import(pkg("app-core/src/lib/groups.ts"));
 {
   const gs = [
     { id: "a0", name: "Community 1", color: "#111111", nodeIds: ["n1", "n2"] },
@@ -373,7 +374,7 @@ const { splitAlgoGroup } = await import("/home/picard/Documents/fabisch/dgraph-b
 console.log("ALL ALGO-GROUP TESTS PASSED");
 
 // --- Geo helpers for spatial analysis (direct import: pure, zero deps) ---
-const geo = await import("/home/picard/Documents/fabisch/dgraph-bloom/packages/app-core/src/lib/geo.ts");
+const geo = await import(pkg("app-core/src/lib/geo.ts"));
 {
   assert.equal(geo.haversineKm(0, 0, 0, 0), 0);
   assert.ok(Math.abs(geo.haversineKm(0, 0, 0, 1) - 111.195) < 0.01);
@@ -392,7 +393,7 @@ const geo = await import("/home/picard/Documents/fabisch/dgraph-bloom/packages/a
 console.log("ALL GEO TESTS PASSED");
 
 // --- Typed property values (direct import: pure, zero deps) ---
-const values = await import("/home/picard/Documents/fabisch/dgraph-bloom/packages/app-core/src/store/values.ts");
+const values = await import(pkg("app-core/src/store/values.ts"));
 {
   const { parseTypedValue } = values;
   assert.deepEqual(parseTypedValue("hello", "string"), { ok: true, value: "hello" });
@@ -425,8 +426,8 @@ console.log("ALL TYPED-VALUE TESTS PASSED");
 console.log("ALL SCENES-FILE TESTS PASSED");
 
 // --- Import model helpers (direct imports: pure, zero deps) ---
-const imodel = await import("/home/picard/Documents/fabisch/dgraph-bloom/packages/app-core/src/import/model.ts");
-const itypes = await import("/home/picard/Documents/fabisch/dgraph-bloom/packages/app-core/src/import/types.ts");
+const imodel = await import(pkg("app-core/src/import/model.ts"));
+const itypes = await import(pkg("app-core/src/import/types.ts"));
 {
   assert.equal(imodel.camelProp("customer_id"), "customerId");
   assert.equal(imodel.camelProp("First Name"), "firstName");
@@ -473,7 +474,7 @@ const itypes = await import("/home/picard/Documents/fabisch/dgraph-bloom/package
 console.log("ALL IMPORT-MODEL TESTS PASSED");
 
 // --- Scene snapshot property filter (direct import: pure, zero deps) ---
-const snaplib = await import("/home/picard/Documents/fabisch/dgraph-bloom/packages/app-core/src/lib/snapshot.ts");
+const snaplib = await import(pkg("app-core/src/lib/snapshot.ts"));
 {
   const snap = {
     nodes: [
