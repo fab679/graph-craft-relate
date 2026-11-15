@@ -77,7 +77,7 @@ jobs:
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         with:
           projectPath: apps/graph-craft-relate
-          tauriScript: pnpm --filter graph-craft-relate exec tauri
+          tauriScript: pnpm --filter ./apps/graph-craft-relate exec tauri
           tagName: v__VERSION__
           releaseName: "Graph Craft Relate v__VERSION__"
           releaseBody: |
