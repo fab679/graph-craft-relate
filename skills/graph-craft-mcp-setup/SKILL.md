@@ -120,7 +120,13 @@ call `navigate({route:"canvas"})` or `open_project`.
 
 ## Install this skill pack
 
-From a repo that contains the `skills/` folder:
+**npm package:**
+
+```bash
+npx graph-craft-relate-skills
+```
+
+**From a repo that contains the `skills/` folder:**
 
 ```bash
 npx skills add <owner/repo> -g                 # global, all detected agents

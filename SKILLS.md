@@ -9,6 +9,19 @@ CLI: each skill lives in `skills/<name>/` with a `SKILL.md` and optional
 
 ## Install
 
+**npm package (recommended):**
+
+```bash
+npx graph-craft-relate-skills
+# or: npm install -g graph-craft-relate-skills && graph-craft-relate-skills
+```
+
+It installs the six skills into `~/.agents/skills` and links them into Claude
+Code, Cursor, opencode, Copilot, Codex, and the generic agent directory.
+Muse: `muse skills install ~/.agents/skills/<skill> --scope user`.
+
+**Skills CLI / GitHub source:**
+
 ```bash
 # Global, all detected agents
 npx skills add <owner/repo> -g
