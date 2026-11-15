@@ -5,7 +5,7 @@ import { ACCENT_ORDER, PANEL_TITLES, THEME_ORDER, type Accent, type Panel, type 
 import type { Storage } from "../store";
 import {
   applyOmarchyVars, clearOmarchyVars, getOmarchySnapshot, initOmarchy,
-  subscribeOmarchy, type OmarchyApi,
+  refreshOmarchy, subscribeOmarchy, type OmarchyApi,
 } from "./omarchyTheme";
 
 export type AccentChoice = Accent | "omarchy";
@@ -30,6 +30,11 @@ export function useTheme(storage: Storage, omarchy?: OmarchyApi) {
   useEffect(() => {
     if (omarchy) void initOmarchy(omarchy);
   }, [omarchy]);
+  useEffect(() => {
+    if (!omarchy || !followOmarchy) return;
+    const timer = window.setInterval(() => void refreshOmarchy(omarchy), 30_000);
+    return () => window.clearInterval(timer);
+  }, [omarchy, followOmarchy]);
 
   useEffect(() => {
     const t = storage.loadRaw("theme");

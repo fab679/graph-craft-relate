@@ -38,19 +38,30 @@ function emit() {
   for (const fn of listeners) fn();
 }
 
+let refreshing = false;
+
+/** Reload the current Omarchy theme (also used by the follow-mode poller). */
+export async function refreshOmarchy(api?: OmarchyApi): Promise<void> {
+  if (!api || refreshing) return;
+  refreshing = true;
+  try {
+    const data = await api.load();
+    snapshot = { available: !!data, data, loading: false };
+  } catch {
+    snapshot = { available: false, data: null, loading: false };
+  } finally {
+    refreshing = false;
+  }
+  emit();
+}
+
 /** Load once per session; safe to call from every useTheme instance. */
 export async function initOmarchy(api?: OmarchyApi): Promise<void> {
   if (!api || started) return;
   started = true;
   snapshot = { available: false, data: null, loading: true };
   emit();
-  try {
-    const data = await api.load();
-    snapshot = { available: !!data, data, loading: false };
-  } catch {
-    snapshot = { available: false, data: null, loading: false };
-  }
-  emit();
+  await refreshOmarchy(api);
 }
 
 const VAR_KEYS = [
