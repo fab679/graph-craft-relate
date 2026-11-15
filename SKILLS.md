@@ -18,7 +18,7 @@ npx graph-craft-relate-skills
 
 It installs the six skills into `~/.agents/skills`, links them into Claude
 Code, Cursor, opencode, Copilot, Codex, and the generic agent directory, and
-(0.1.1+) writes the canvas MCP launcher at `~/.agents/bin/graph-craft-canvas-mcp.mjs`
+(0.1.2+) writes the canvas MCP launcher at `~/.agents/bin/graph-craft-canvas-mcp.mjs`
 and configures detected agent hosts. `--no-mcp` installs only the skills.
 Muse: `muse skills install ~/.agents/skills/<skill> --scope user`.
 

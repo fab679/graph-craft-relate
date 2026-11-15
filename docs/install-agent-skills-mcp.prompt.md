@@ -97,7 +97,7 @@ npx -y graph-craft-relate-skills
 The same installer writes the canvas MCP launcher
 (`~/.agents/bin/graph-craft-canvas-mcp.mjs`) and configures detected agent
 hosts with the editor entry (Cursor, Windsurf, opencode, VS Code, Claude Code,
-Codex, Copilot, Muse). Version 0.1.0 does not include this; use 0.1.1 or
+Codex, Copilot, Muse). Version 0.1.0 does not include this; use 0.1.2 or
 newer. Pass `--no-mcp` to install only the skills.
 
 If the package is unavailable, use a checkout that contains `skills/`:
@@ -122,7 +122,7 @@ Restart agent hosts after installing so they reload the skills.
 
 ## 2. Locate the canvas MCP
 
-The skills package (`graph-craft-relate-skills` 0.1.1+) also ships the canvas
+The skills package (`graph-craft-relate-skills` 0.1.2+) also ships the canvas
 MCP as one bundled file. The installer writes a stable launcher:
 
 | OS | Path |
@@ -418,7 +418,7 @@ Do not include tokens, passwords, bridge contents, or full environment dumps.
 | 401 on canvas | App restarted and rotated the bridge token; restart the host or let the server re-read the file. |
 | 401 on database MCP | Token rotated on login; re-copy from the Agents panel. |
 | Host lists no tools | Wrong absolute path, Node <22, or the host was not restarted. |
-| Canvas MCP launcher missing | Reinstall `graph-craft-relate-skills` 0.1.1+ (it bundles the server), or build from a checkout. |
+| Canvas MCP launcher missing | Reinstall `graph-craft-relate-skills` 0.1.2+ (it bundles the server), or build from a checkout. |
 | `storage locked` | Another Graph Craft Relate instance or sidecar holds the project. Close the other app instance and retry. |
 | Skills missing | `npx -y graph-craft-relate-skills` again, then restart the host. Muse needs `muse skills install`. |
 
