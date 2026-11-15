@@ -29,7 +29,7 @@ jobs:
             bundles: deb,rpm,appimage
             optional: true
           - name: macos-x86_64
-            os: macos-14
+            os: macos-latest
             triple: x86_64-apple-darwin
             bundles: dmg
           - name: macos-aarch64
@@ -94,7 +94,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Resolve release tag
+        id: tag
+        run: |
+          V=$(node -p "require('./apps/graph-craft-relate/src-tauri/tauri.conf.json').version")
+          echo "tag=v$V" >> "$GITHUB_OUTPUT"
       - name: Merge platform updater manifests
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: node scripts/make-updater-manifest.mjs "${{ github.ref_name }}" "${{ github.repository }}"
+        run: node scripts/make-updater-manifest.mjs "${{ steps.tag.outputs.tag }}" "${{ github.repository }}"
