@@ -19,7 +19,8 @@
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
     "publish:skills": "./scripts/publish-skills.sh",
-    "publish:skills:dry": "./scripts/publish-skills.sh --dry-run"
+    "publish:skills:dry": "./scripts/publish-skills.sh --dry-run",
+    "tauri": "pnpm --filter ./apps/graph-craft-relate exec tauri"
   },
   "devDependencies": {
     "typescript": "^7.0.2",
