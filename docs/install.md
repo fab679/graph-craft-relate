@@ -98,8 +98,9 @@ yay -S graph-craft-relate-bin
 paru -S graph-craft-relate-bin
 ```
 
-The AUR package is prepared in `packaging/aur`; if it is not yet in the AUR,
-use the AppImage until the package is published. The AUR package installs the AppImage under `/opt/graph-craft-relate`, a
+The AUR package is prepared in `packaging/aur`; publish the AppImages to a
+public release channel before submitting it. If it is not yet in the AUR, use
+the AppImage until the package is published. The AUR package installs the AppImage under `/opt/graph-craft-relate`, a
 `/usr/bin/graph-craft-relate` launcher, a desktop entry, and the icon. It
 depends on `webkit2gtk-4.1`, `gtk3`, `libappindicator-gtk3`, `librsvg`, and
 `fuse2`.
