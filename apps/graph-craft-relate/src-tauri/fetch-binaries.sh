@@ -27,6 +27,10 @@ curl -sSfL -o "$OUT" "https://github.com/relatedb/relate/releases/download/v${RE
 curl -sSfL "https://github.com/relatedb/relate/releases/download/v${RELATE_VERSION}/SHA256SUMS" \
   | awk -v asset="$ASSET" -v out="$OUT" '$2 == asset { print $1"  "out }' > /tmp/relate-sidecar.sum
 [ -s /tmp/relate-sidecar.sum ] || { echo "no checksum entry for $ASSET" >&2; exit 1; }
-sha256sum -c /tmp/relate-sidecar.sum
+if command -v sha256sum >/dev/null 2>&1; then
+  sha256sum -c /tmp/relate-sidecar.sum
+else
+  shasum -a 256 -c /tmp/relate-sidecar.sum
+fi
 chmod +x "$OUT"
 echo "ready: $OUT"
