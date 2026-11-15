@@ -39,8 +39,8 @@ try {
   entry(pick(/_amd64\.AppImage$/), "linux-x86_64");
   entry(pick(/_aarch64\.AppImage$/), "linux-aarch64");
   entry(pick(/_x64-setup\.exe$/), "windows-x86_64");
-  entry(pick(/_(x64|x86_64)\.dmg$/), "darwin-x86_64");
-  entry(pick(/_aarch64\.dmg$/), "darwin-aarch64");
+  entry(pick(/_(x64|x86_64)\.app\.tar\.gz$/), "darwin-x86_64");
+  entry(pick(/_aarch64\.app\.tar\.gz$/), "darwin-aarch64");
   const manifest = {
     version,
     notes: `Signed desktop builds for Graph Craft Relate v${version}.`,
