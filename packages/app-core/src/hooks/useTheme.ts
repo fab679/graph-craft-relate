@@ -5,7 +5,7 @@ import { ACCENT_ORDER, PANEL_TITLES, THEME_ORDER, type Accent, type Panel, type 
 import type { Storage } from "../store";
 import {
   applyOmarchyVars, clearOmarchyVars, getOmarchySnapshot, initOmarchy,
-  refreshOmarchy, subscribeOmarchy, type OmarchyApi,
+  listenOmarchy, refreshOmarchy, subscribeOmarchy, type OmarchyApi,
 } from "./omarchyTheme";
 
 export type AccentChoice = Accent | "omarchy";
@@ -28,7 +28,10 @@ export function useTheme(storage: Storage, omarchy?: OmarchyApi) {
   const [panel, setPanel] = useState<Panel>(null);
 
   useEffect(() => {
-    if (omarchy) void initOmarchy(omarchy);
+    if (omarchy) {
+      listenOmarchy(omarchy);
+      void initOmarchy(omarchy);
+    }
   }, [omarchy]);
   useEffect(() => {
     if (!omarchy || !followOmarchy) return;
@@ -66,7 +69,10 @@ export function useTheme(storage: Storage, omarchy?: OmarchyApi) {
 
   const systemTheme: Theme = systemDark ? "dark" : "light";
   const manualTheme: Theme = themeChoice === "system" ? systemTheme : themeChoice;
-  const following = !!(followOmarchy && om.data);
+  // Follow mode exists only on Omarchy. Keeping the stored preference is fine,
+  // but it must not label the theme control "Omarchy" on other desktops.
+  const followActive = followOmarchy && om.available;
+  const following = !!(followActive && om.data);
   const theme: Theme = following ? om.data!.mode : manualTheme;
   const accentChoice: AccentChoice = following ? "omarchy" : accent;
 
@@ -85,42 +91,43 @@ export function useTheme(storage: Storage, omarchy?: OmarchyApi) {
   }, [storage]);
 
   const cycleTheme = useCallback(() => {
-    if (followOmarchy) setFollowOmarchy(false);
+    if (followActive) setFollowOmarchy(false);
     setThemeChoice((c) => {
       const next = THEME_ORDER[(THEME_ORDER.indexOf(c) + 1) % THEME_ORDER.length] ?? "system";
       storage.saveRaw("theme", next);
       notifyTheme();
       return next;
     });
-  }, [followOmarchy, setFollowOmarchy, storage]);
+  }, [followActive, setFollowOmarchy, storage]);
   const cycleAccent = useCallback(() => {
-    if (followOmarchy) setFollowOmarchy(false);
+    if (followActive) setFollowOmarchy(false);
     setAccent((a) => {
       const next = ACCENT_ORDER[(ACCENT_ORDER.indexOf(a) + 1) % ACCENT_ORDER.length] ?? "indigo";
       storage.saveRaw("accent", next);
       notifyTheme();
       return next;
     });
-  }, [followOmarchy, setFollowOmarchy, storage]);
+  }, [followActive, setFollowOmarchy, storage]);
   const nextTheme = THEME_ORDER[(THEME_ORDER.indexOf(themeChoice) + 1) % THEME_ORDER.length] ?? "system";
   const nextAccent = ACCENT_ORDER[(ACCENT_ORDER.indexOf(accent) + 1) % ACCENT_ORDER.length] ?? "indigo";
   const pickAccent = useCallback((a: Accent) => {
-    if (followOmarchy) setFollowOmarchy(false);
+    if (followActive) setFollowOmarchy(false);
     storage.saveRaw("accent", a);
     setAccent(a);
     notifyTheme();
-  }, [followOmarchy, setFollowOmarchy, storage]);
+  }, [followActive, setFollowOmarchy, storage]);
   const setTheme = useCallback((t: ThemeChoice) => {
-    if (followOmarchy) setFollowOmarchy(false);
+    if (followActive) setFollowOmarchy(false);
     storage.saveRaw("theme", t);
     setThemeChoice(t);
     notifyTheme();
-  }, [followOmarchy, setFollowOmarchy, storage]);
+  }, [followActive, setFollowOmarchy, storage]);
 
   return {
     themeChoice, theme, accent: accentChoice, accentChoice, panel, setPanel,
     cycleTheme, cycleAccent, nextTheme, nextAccent, pickAccent, setTheme,
-    followOmarchy, setFollowOmarchy, omarchyAvailable: om.available, omarchyName: om.data?.name ?? "",
+    followOmarchy: followActive, following, setFollowOmarchy,
+    omarchyAvailable: om.available, omarchyName: om.data?.name ?? "",
   };
 }
 

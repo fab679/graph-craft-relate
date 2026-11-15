@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.1.1 — 2026-11-15
+
+- Omarchy theme changes are event-driven (filesystem watcher) and refresh
+  immediately; all UI text accents follow the Omarchy accent.
+- Omarchy theme is still polled every 30s as a fallback.
+- Follow stock Omarchy themes by slug (e.g. `catppuccin-latte`) and infer
+  light/dark from the background when `mode` is absent, so white and black
+  themes switch correctly.
+- Repair low-contrast Omarchy palettes: muted and accent text are lifted
+  toward the theme foreground when they would be unreadable (e.g. The Matrix's
+  `#2A2A2A` muted on black).
+- Fix project opening in the packaged app: allow the Tauri webview origin on
+  the loopback sidecar (`--origin *`; auth still required), so CORS no longer
+  makes a healthy `relate serve` look like a dead sidecar.
+- Pass the sidecar credential through `RELATE_AUTH` instead of argv, so it
+  does not appear in process listings or crash output.
+- Sidecar startup validates loopback ports and fails fast when `relate serve`
+  exits, instead of waiting 10–15 seconds per attempt.
+- Grant the window close permission: the unsaved-changes guard was allowed to
+  intercept the close but not to call `window.close()`, so the window could
+  become unclosable. A 30-second escape hatch backs this up.
+- Arch package dependency corrected to `libappindicator`; direct Arch package
+  attached to the v0.1.0 release.
+
 ## 0.1.0 — 2026-11-15
 
 - First private-beta desktop release for Relate.

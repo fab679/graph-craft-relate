@@ -5,6 +5,7 @@
 //! All database I/O goes through the `relate serve` sidecar; the webview
 //! bundle is the same code as the web app.
 
+use notify::Watcher;
 use tauri::{Emitter, Manager};
 
 mod bridge;
@@ -95,6 +96,22 @@ fn omarchy_output(args: &[&str]) -> Option<String> {
     None
 }
 
+/// sRGB relative luminance of `#rgb`/`#rrggbb`; None when not a hex color.
+fn hex_is_light(value: &str) -> Option<bool> {
+    let h = value.trim().trim_start_matches('#');
+    let full = match h.len() {
+        3 => h.chars().flat_map(|c| [c, c]).collect::<String>(),
+        6 => h.to_string(),
+        _ => return None,
+    };
+    let channel = |i: usize| u8::from_str_radix(&full[i..i + 2], 16).ok().map(|v| {
+        let s = v as f64 / 255.0;
+        if s <= 0.04045 { s / 12.92 } else { ((s + 0.055) / 1.055).powf(2.4) }
+    });
+    let (r, g, b) = (channel(0)?, channel(2)?, channel(4)?);
+    Some(0.2126 * r + 0.7152 * g + 0.0722 * b > 0.35)
+}
+
 #[tauri::command]
 fn omarchy_theme() -> Result<Option<OmarchyTheme>, String> {
     if !cfg!(target_os = "linux") {
@@ -120,10 +137,18 @@ fn omarchy_theme() -> Result<Option<OmarchyTheme>, String> {
         .collect::<String>()
         .trim_matches('-')
         .to_string();
+    // `theme dir` reports the display name (e.g. "Catppuccin Latte"), but
+    // stock themes live under their slug ("catppuccin-latte"). Check the
+    // user overlay first, then both spellings under the Omarchy install.
+    let share = std::env::var("OMARCHY_PATH")
+        .map(std::path::PathBuf::from)
+        .unwrap_or_else(|_| std::path::PathBuf::from("/usr/share/omarchy"));
     let candidates = [
         std::path::Path::new(&dir).join("colors.toml"),
         config.join("themes").join(&slug).join("colors.toml"),
         config.join("themes").join(&name).join("colors.toml"),
+        share.join("themes").join(&slug).join("colors.toml"),
+        share.join("themes").join(&name).join("colors.toml"),
     ];
     let Some(colors_path) = candidates.into_iter().find(|p| p.is_file()) else {
         return Ok(None);
@@ -148,7 +173,46 @@ fn omarchy_theme() -> Result<Option<OmarchyTheme>, String> {
             colors.insert(key.to_string(), value);
         }
     }
+    // Some theme files omit `mode`. Infer it from the background so a light
+    // theme cannot keep the app in dark mode (and vice versa).
+    if mode != "light" && mode != "dark" {
+        if let Some(bg) = colors.get("background").or_else(|| colors.get("dark_background")) {
+            if let Some(light) = hex_is_light(bg) {
+                mode = if light { "light" } else { "dark" }.to_string();
+            }
+        }
+    }
     Ok(Some(OmarchyTheme { name, mode, colors }))
+}
+
+
+/// Keep an OS watcher alive for Omarchy theme/state changes. The frontend
+/// listens for `omarchy-theme-changed` and re-reads the current theme.
+struct OmarchyWatcher(#[allow(dead_code)] std::sync::Mutex<notify::RecommendedWatcher>);
+
+fn start_omarchy_watch(app: tauri::AppHandle) -> Result<(), String> {
+    let home = std::env::var("HOME").map_err(|_| "HOME is not set".to_string())?;
+    let config = std::path::Path::new(&home).join(".config/omarchy");
+    if !config.is_dir() {
+        return Ok(());
+    }
+    let state = std::path::Path::new(&home).join(".local/state/omarchy");
+    let handle = app.clone();
+    let mut watcher = notify::recommended_watcher(move |event: notify::Result<notify::Event>| {
+        if event.is_ok() {
+            let _ = handle.emit("omarchy-theme-changed", ());
+        }
+    })
+    .map_err(|e| e.to_string())?;
+    for path in [config, state] {
+        if path.exists() {
+            // One failed path (e.g. a state dir not created yet) must not
+            // disable the other watch.
+            let _ = watcher.watch(&path, notify::RecursiveMode::Recursive);
+        }
+    }
+    app.manage(OmarchyWatcher(std::sync::Mutex::new(watcher)));
+    Ok(())
 }
 
 fn main() {
@@ -182,6 +246,9 @@ fn main() {
             let handle = bridge::start().map_err(Box::<dyn std::error::Error>::from)?;
             bridge::publish(app.handle(), &handle).map_err(Box::<dyn std::error::Error>::from)?;
             app.manage(handle);
+            if let Err(e) = start_omarchy_watch(app.handle().clone()) {
+                eprintln!("omarchy watcher: {e}");
+            }
             Ok(())
         })
         .run(tauri::generate_context!())

@@ -15,8 +15,11 @@ omarchy theme dir "<current theme>"
 
 It then reads that theme's `colors.toml`, preferring the user's slugged
 overlay (for example `~/.config/omarchy/themes/tux-ninja/colors.toml`) and
-falling back to the stock theme directory. `omarchy theme dir` can report the
-stock display-name directory even when the colors live in the user overlay. It maps:
+falling back to the stock theme directory under its slug (for example
+`/usr/share/omarchy/themes/catppuccin-latte/colors.toml`). `omarchy theme dir`
+can report the stock display-name directory even when the colors live
+elsewhere. If a theme omits `mode`, light/dark is inferred from the
+background. It maps:
 
 | Omarchy | App |
 |---|---|
@@ -28,7 +31,9 @@ stock display-name directory even when the colors live in the user overlay. It m
 | `muted` / `dark_foreground` | muted text |
 | `selection` / `dark_foreground` | rules |
 
-No Omarchy files are modified. The app only reads them.
+If a palette's `muted` or `accent` is too dark for app copy (The Matrix uses
+`#2A2A2A` on black), the app lifts it toward the theme foreground until it is
+readable. No Omarchy files are modified. The app only reads them.
 
 ## Behavior
 
@@ -39,9 +44,10 @@ No Omarchy files are modified. The app only reads them.
 - The setting is global (not per project).
 - The option is hidden when `~/.config/omarchy` is absent or `omarchy` cannot
   report a theme.
-- While follow mode is enabled, the app re-reads the current theme every 30
-  seconds, so an Omarchy theme switch is picked up without a restart. It does
-  not modify Omarchy or install a hook.
+- The desktop shell watches Omarchy’s theme/state directories and notifies the
+  app immediately when the theme changes; a 30-second poll remains as a
+  fallback. A theme switch is picked up without a restart. It does not modify
+  Omarchy or install a hook.
 
 ## Test
 

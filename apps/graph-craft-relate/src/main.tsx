@@ -15,6 +15,7 @@ import { Session } from './system/session';
 import { setActiveSession } from './system/current';
 import { appDataDir, join } from '@tauri-apps/api/path';
 import { OPEN_FILE_EVENT, getOmarchyTheme, getStartupPath, initCloseGuard, initRuntimeIntake, lockAgentAccess, publishAgentToken, readOpenFile } from './desktop';
+import { listen } from '@tauri-apps/api/event';
 import { UpdateToast } from './UpdateToast';
 
 const storage = createStorage('gcr');
@@ -115,7 +116,7 @@ async function boot() {
         mcpTransport={desktop ? tauriMcpTransport : undefined}
         fs={desktop ? tauriFs : undefined}
         auth={auth} initialAuthed={!!info} authFirstRun={firstRun}
-        omarchy={desktop ? { load: getOmarchyTheme } : undefined}
+        omarchy={desktop ? { load: getOmarchyTheme, subscribe: (fn) => listen('omarchy-theme-changed', fn) } : undefined}
       />
       <UpdateToast />
     </>,

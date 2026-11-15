@@ -83,12 +83,32 @@ export async function initCloseGuard(): Promise<void> {
     await win.onCloseRequested(async (e) => {
       if (quitting) return;
       e.preventDefault();
-      const detail = { handled: false, resolve: (_v: boolean) => {} };
+      const detail: { handled: boolean; resolve: (v: boolean) => void; forced?: boolean } = {
+        handled: false, resolve: (_v: boolean) => {},
+      };
       const verdict = await new Promise<boolean>((resolve) => {
-        detail.resolve = resolve;
+        let settled = false;
+        const settle = (v: boolean) => {
+          if (settled) return;
+          settled = true;
+          resolve(v);
+        };
+        detail.resolve = settle;
         window.dispatchEvent(new CustomEvent(CLOSE_REQUESTED_EVENT, { detail }));
-        if (!detail.handled) resolve(true);
+        if (!detail.handled) settle(true);
+        // Escape hatch: a stuck renderer or a dialog that never resolves must
+        // not leave the window unclosable. "Keep editing" still cancels.
+        setTimeout(() => {
+          detail.forced = true;
+          settle(true);
+        }, 30_000);
       });
+      // A forced timeout must not wait for a sync approval that may never come.
+      if (detail.forced) {
+        quitting = true;
+        await win.close().catch(() => {});
+        return;
+      }
       if (!verdict || !detail.handled) {
         if (verdict) {
           quitting = true;

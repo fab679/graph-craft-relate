@@ -10,7 +10,7 @@ import { join } from "@tauri-apps/api/path";
 import { HttpRunner } from "./http";
 import { getDbCredential } from "../../system/current";
 import {
-  buildServeArgs, sidecarHttpBase, sidecarMcpUrl,
+  buildServeArgs, serveEnv, sidecarHttpBase, sidecarMcpUrl,
   type ServePorts,
 } from "./sidecar-cmd";
 import type { CypherResult, CypherRunner } from "./types";
@@ -25,7 +25,7 @@ export interface SidecarInfo {
   auth: { user: string; pass: string };
 }
 
-const READY_TIMEOUT_MS = 15000;
+const READY_TIMEOUT_MS = 10000;
 const START_ATTEMPTS = 3;
 
 /** Persisted sidecar PIDs let a later run kill processes orphaned by a
@@ -136,17 +136,25 @@ export class SidecarRunner implements CypherRunner {
     // A previous run (or a hot reload) may still hold this store open.
     await killStaleSidecar(store);
     let lastError = "unknown error";
+    const validPort = (n: unknown): n is number =>
+      typeof n === "number" && Number.isInteger(n) && n > 0 && n < 65536;
     for (let attempt = 1; attempt <= START_ATTEMPTS; attempt++) {
-      const ports = await invoke<[number, number]>("free_local_ports")
-        .then(([http, mcp]): ServePorts => ({ http, mcp }));
-      const args = buildServeArgs(store, ports, auth);
       let spawned: Child | null = null;
       try {
-        const child = await Command.sidecar("binaries/relate", args, {
-          env: { RELATE_TELEMETRY: "0", DO_NOT_TRACK: "1" },
-        }).spawn();
+        const [http, mcp] = await invoke<[number, number]>("free_local_ports");
+        if (!validPort(http) || !validPort(mcp) || http === mcp) {
+          throw new Error(`invalid sidecar ports (${String(http)}, ${String(mcp)})`);
+        }
+        const ports: ServePorts = { http, mcp };
+        const args = buildServeArgs(store, ports);
+        const cmd = Command.sidecar("binaries/relate", args, {
+          env: serveEnv(auth),
+        });
+        let exited = false;
+        cmd.on("close", () => { exited = true; });
+        const child = await cmd.spawn();
         spawned = child;
-        await this.waitReady(ports);
+        await this.waitReady(ports, () => !exited);
         this.child = child;
         this.http = new HttpRunner(sidecarHttpBase(ports, auth));
         this.infoVal = {
@@ -174,9 +182,10 @@ export class SidecarRunner implements CypherRunner {
   }
 
   /** The public GET / discovery document answers once serve is up. */
-  private async waitReady(ports: ServePorts): Promise<void> {
+  private async waitReady(ports: ServePorts, alive: () => boolean = () => true): Promise<void> {
     const deadline = Date.now() + READY_TIMEOUT_MS;
     for (;;) {
+      if (!alive()) throw new Error(`relate serve exited before answering on :${ports.http}`);
       try {
         const r = await fetch(`http://127.0.0.1:${ports.http}/`);
         if (r.ok) return;

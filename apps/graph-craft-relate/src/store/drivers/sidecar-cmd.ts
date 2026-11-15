@@ -38,15 +38,30 @@ export function sidecarAuth(): { user: string; pass: string } {
 
 export interface ServePorts { http: number; mcp: number }
 
-/** Argv for `relate serve` (flags verified on 1.0.1, see Slice 0). */
-export function buildServeArgs(storePath: string, ports: ServePorts, auth: { user: string; pass: string }): string[] {
+/** Argv for `relate serve` (flags verified on 1.0.1, see Slice 0). The
+ *  credential travels in `RELATE_AUTH` (see `serveEnv`) so it never shows up
+ *  in a process listing. */
+export function buildServeArgs(storePath: string, ports: ServePorts): string[] {
   return [
     "serve",
     "--database", storePath,
     "--http", String(ports.http),
     "--mcp", String(ports.mcp),
-    "--auth", `${auth.user}:${auth.pass}`,
+    // The release webview's origin is tauri://localhost, which relate serve
+    // cannot allow via --origin (it accepts http(s) or *). Without this the
+    // browser fetch is blocked by CORS and startup looks like a dead sidecar.
+    // The surface is loopback-only and every request still needs auth.
+    "--origin", "*",
   ];
+}
+
+/** Sidecar environment: telemetry off and the loopback Basic credential. */
+export function serveEnv(auth: { user: string; pass: string }): Record<string, string> {
+  return {
+    RELATE_TELEMETRY: "0",
+    DO_NOT_TRACK: "1",
+    RELATE_AUTH: `${auth.user}:${auth.pass}`,
+  };
 }
 
 /** HTTP Query API v2 base with userinfo auth (HttpRunner parses it). */

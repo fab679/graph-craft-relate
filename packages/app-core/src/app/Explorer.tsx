@@ -268,8 +268,12 @@ export function Explorer({ store, storage, projects, mcpTransport, auth, onLogou
     const desktop = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
     const onCloseRequested = (e: Event) => {
       const detail = (e as CustomEvent).detail as { handled: boolean; resolve: (v: boolean) => void };
-      detail.handled = true;
-      if (!(dirtyRef.current > 0)) {
+      const dirty = dirtyRef.current > 0;
+      // Only a dirty board needs the sync/discard flow. With no drafts the
+      // shell can close directly; leaving handled=true would make it wait
+      // forever for a QUIT_APPROVED event that never comes.
+      detail.handled = dirty;
+      if (!dirty) {
         detail.resolve(true);
         return;
       }
@@ -512,7 +516,6 @@ export function Explorer({ store, storage, projects, mcpTransport, auth, onLogou
         )}
         <button
           className="project-pill" title="Open projects"
-            style={{ top: drafts.dirtyCount > 0 && !narrow ? 64 : 12 }}
             onClick={() => { location.hash = "#/projects"; }}
           >
             <Icon name="folder" size={16} strokeWidth={1.8} />
