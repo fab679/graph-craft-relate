@@ -9,7 +9,7 @@ import { McpSetup } from "./McpSetup";
 
 const ACCENT_LABEL: Record<Accent, string> = { indigo: "Indigo", forest: "Forest", sunset: "Sunset" };
 
-export function SettingsPage(p: { transport?: McpTransport; store: GraphStore; storage: Storage; projectLabel: string; onBack: () => void; omarchy?: OmarchyApi }) {
+export function SettingsPage(p: { transport?: McpTransport; store: GraphStore; storage: Storage; projectLabel: string; onBack: () => void; omarchy?: OmarchyApi; version?: string }) {
   const theme = useTheme(p.storage, p.omarchy);
   const [cfg, setCfg] = useState<{ limit: number; per: number }>(() => {
     const cur = p.storage.load<{ limit?: number; per?: number }>("cfg", { limit: 100, per: 15 });
@@ -37,6 +37,11 @@ export function SettingsPage(p: { transport?: McpTransport; store: GraphStore; s
           <h1>Settings</h1>
           <p className="pj-lead">App-wide setup. Project data lives with each project.</p>
         </div>
+        <h2 className="pj-sub">About</h2>
+        <p className="pj-help">
+          Graph Craft Relate {p.version ? `v${p.version}` : "web build"} · local-first ·
+          embedded Relate
+        </p>
         {theme.omarchyAvailable && (
           <>
             <h2 className="pj-sub">Omarchy</h2>

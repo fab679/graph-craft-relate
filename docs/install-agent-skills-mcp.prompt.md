@@ -151,7 +151,7 @@ of these fallbacks:
    CANVAS_MCP="$REPO/packages/canvas-mcp/dist/cli.js"
    ```
 2. The separate npm package, if published:
-   `npx -y graph-craft-canvas-mcp --app-id ai.graphcraft.relate`.
+   `npx -y -p graph-craft-relate-skills graph-craft-canvas-mcp --app-id ai.graphcraft.relate`.
 
 Do not invent a replacement server. If neither is available, ask the human
 for a checkout or a built `canvas-mcp` directory.
@@ -312,6 +312,24 @@ muse mcp list --user
 
 On Windows, use an absolute path with backslashes and quote it:
 `"C:\\Users\\<name>\\...\\packages\\canvas-mcp\\dist\\cli.js"`.
+
+### Other MCP-capable tools
+
+The installer reports these when their config directory exists, but does not
+install or launch them. Configure only the ones the human actually uses:
+
+| Tool | Config | Entry |
+|---|---|---|
+| Gemini CLI | `~/.gemini/settings.json` | `mcpServers` |
+| Qwen Code | `~/.qwen/settings.json` | `mcpServers` |
+| Crush | `~/.config/crush/crush.json` | `mcp` (`type: "stdio"`) |
+| Continue | `~/.continue/config.json` | `mcpServers` |
+| Zed | `~/.config/zed/settings.json` | `context_servers` (`command: {path, args}`) |
+| Cline | VS Code global storage `saoudrizwan.claude-dev/settings.json` | `mcpServers` |
+| Roo Code | VS Code global storage `rooveterinaryinc.roo-cline/settings.json` | `mcpServers` |
+
+Use the generic stdio command above. Never install a missing agent just to
+configure it.
 
 ## 4. Database MCP
 

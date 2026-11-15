@@ -46,7 +46,7 @@ export function McpSetup(p: { transport?: McpTransport; store: GraphStore }) {
   }, [p.transport]);
 
   const db = p.store.dbMcpInfo?.() ?? null;
-  const stdioCmd = "npx -y graph-craft-canvas-mcp --app-id ai.graphcraft.relate";
+  const stdioCmd = "npx -y -p graph-craft-relate-skills graph-craft-canvas-mcp --app-id ai.graphcraft.relate";
   return (
     <div className="pj-creategrid">
       <h3 className="pj-sub">Canvas MCP (what you see)</h3>

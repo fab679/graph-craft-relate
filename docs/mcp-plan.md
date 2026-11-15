@@ -166,7 +166,7 @@ observe; only editor scopes can drive or write.
 `packages/canvas-mcp/`: stdio MCP server, zero graph dependencies, one
 dependency on nothing but the MCP SDK + fetch. Published with the other
 `@graph-craft/*` packages (Slice 6). Settings → Agent access shows the exact
-stdio command (`npx graph-craft-canvas-mcp --bridge <url> --token …`)
+stdio command (`npx -y -p graph-craft-relate-skills graph-craft-canvas-mcp --bridge <url> --token …`)
 to paste into Claude Code / Cursor / Codex / Windsurf configs.
 
 ## Agent skills

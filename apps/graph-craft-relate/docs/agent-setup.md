@@ -31,7 +31,7 @@ agent host:
   "mcpServers": {
     "graph-craft-canvas": {
       "command": "npx",
-      "args": ["-y", "graph-craft-canvas-mcp", "--app-id", "ai.graphcraft.relate"]
+      "args": ["-y", "-p", "graph-craft-relate-skills", "graph-craft-canvas-mcp", "--app-id", "ai.graphcraft.relate"]
     }
   }
 }

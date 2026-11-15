@@ -28,7 +28,7 @@ This skill sets up both. For using the canvas tools, see the
 If the npm package is available:
 
 ```bash
-npx -y graph-craft-canvas-mcp --app-id ai.graphcraft.relate
+npx -y -p graph-craft-relate-skills graph-craft-canvas-mcp --app-id ai.graphcraft.relate
 ```
 
 From a checkout (works before the package is published):

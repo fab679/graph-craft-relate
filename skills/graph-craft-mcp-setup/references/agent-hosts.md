@@ -2,7 +2,7 @@
 
 All examples use the absolute path to the built server. Replace
 `/abs/path/to/packages/canvas-mcp/dist/cli.js` with your checkout path. If the
-npm package is published, `npx -y graph-craft-canvas-mcp --app-id
+npm package is published, `npx -y -p graph-craft-relate-skills graph-craft-canvas-mcp --app-id
 ai.graphcraft.relate` can replace the `node …` command.
 
 ## Claude Code

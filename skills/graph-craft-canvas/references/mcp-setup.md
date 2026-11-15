@@ -31,7 +31,7 @@ npm --workspace packages/canvas-mcp test   # optional protocol test
 
 The binary entry point is `packages/canvas-mcp/dist/cli.js`.
 
-If the package is published to npm, `npx -y graph-craft-canvas-mcp` works the
+If the package is published to npm, `npx -y -p graph-craft-relate-skills graph-craft-canvas-mcp` works the
 same way. If it is not yet published, use the absolute path to `dist/cli.js`.
 
 ## 2. Confirm the app bridge

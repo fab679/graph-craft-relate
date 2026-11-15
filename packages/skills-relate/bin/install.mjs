@@ -112,8 +112,13 @@ const home = homedir();
 const mcpName = "graph-craft-canvas";
 const isDir = (p) => { try { return statSync(p).isDirectory(); } catch { return false; } };
 const hasCmd = (c) => {
-  try { execFileSync(win ? "where" : "which", [c], { stdio: "ignore" }); return true; }
-  catch { return false; }
+  try {
+    const out = execFileSync(win ? "where" : "which", [c], { encoding: "utf8" }).trim().split(/\r?\n/)[0];
+    if (!out) return false;
+    // mise shims exist for tools that were never installed; do not run them.
+    if (out.includes("/mise/shims/")) return existsSync(join(home, ".local/share/mise/installs", c));
+    return true;
+  } catch { return false; }
 };
 const run = (cmd, argv) => {
   if (dry) { console.log(`  would run: ${cmd} ${argv.join(" ")}`); return true; }
@@ -184,7 +189,28 @@ function configureAgents() {
   }
 }
 
-if (mcpReady && !onlyTarget && !noMcp) configureAgents();
+function detectExtras() {
+  const extras = [
+    { name: "Gemini CLI", dir: join(home, ".gemini"), file: "settings.json", key: "mcpServers" },
+    { name: "Qwen Code", dir: join(home, ".qwen"), file: "settings.json", key: "mcpServers" },
+    { name: "Crush", dir: join(home, ".config", "crush"), file: "crush.json", key: "mcp" },
+    { name: "Continue", dir: join(home, ".continue"), file: "config.json", key: "mcpServers" },
+    { name: "Zed", dir: join(home, ".config", "zed"), file: "settings.json", key: "context_servers" },
+    { name: "Cline", dir: join(home, ".config", "Code", "User", "globalStorage", "saoudrizwan.claude-dev"), file: "settings.json", key: "mcpServers" },
+    { name: "Roo Code", dir: join(home, ".config", "Code", "User", "globalStorage", "rooveterinaryinc.roo-cline"), file: "settings.json", key: "mcpServers" },
+  ].filter((h) => isDir(h.dir));
+  if (!extras.length) return;
+  console.log("\nOther MCP-capable tools detected (not auto-configured):");
+  for (const h of extras) {
+    console.log(`  ${h.name}: add "${mcpName}" under "${h.key}" in ${join(h.dir, h.file)}`);
+  }
+  console.log("  Use the generic stdio command: node <launcher> --app-id ai.graphcraft.relate");
+}
+
+if (mcpReady && !onlyTarget && !noMcp) {
+  configureAgents();
+  detectExtras();
+}
 
 console.log("\nRestart agent hosts so they reload the skills and MCP.");
 console.log("Muse skills: muse skills install ~/.agents/skills/<skill> --scope user");

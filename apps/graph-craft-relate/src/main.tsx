@@ -14,6 +14,7 @@ import { SystemDb } from './system/db';
 import { Session } from './system/session';
 import { setActiveSession } from './system/current';
 import { appDataDir, join } from '@tauri-apps/api/path';
+import { getVersion } from '@tauri-apps/api/app';
 import { OPEN_FILE_EVENT, getOmarchyTheme, getStartupPath, initCloseGuard, initRuntimeIntake, lockAgentAccess, publishAgentToken, readOpenFile } from './desktop';
 import { listen } from '@tauri-apps/api/event';
 import { UpdateToast } from './UpdateToast';
@@ -27,6 +28,7 @@ function dispatchPerspective(path: string, text: string) {
 
 async function boot() {
   const desktop = isDesktop();
+  const version = desktop ? await getVersion().catch(() => "") : "";
   // Reap sidecars left behind by a crash/reload before opening anything.
   if (desktop) await cleanupStaleSidecars().catch(() => {});
   // Hidden system DB: CLI one-shots on desktop, OPFS worker on web.
@@ -116,6 +118,7 @@ async function boot() {
         mcpTransport={desktop ? tauriMcpTransport : undefined}
         fs={desktop ? tauriFs : undefined}
         auth={auth} initialAuthed={!!info} authFirstRun={firstRun}
+        version={version}
         omarchy={desktop ? { load: getOmarchyTheme, subscribe: (fn) => listen('omarchy-theme-changed', fn) } : undefined}
       />
       <UpdateToast />

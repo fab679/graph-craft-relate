@@ -20,7 +20,7 @@ import { ProjectsPage } from "../pages/ProjectsPage";
 import { SettingsPage } from "../pages/SettingsPage";
 
 /** Root application component rendered by each craft with its backend store. */
-export function App(p: { store: GraphStore; storage: Storage; projects: ProjectStore; mcpTransport?: McpTransport; fs?: FileSystem; auth?: AuthApi; initialAuthed?: boolean; authFirstRun?: boolean; omarchy?: OmarchyApi }) {
+export function App(p: { store: GraphStore; storage: Storage; projects: ProjectStore; mcpTransport?: McpTransport; fs?: FileSystem; auth?: AuthApi; initialAuthed?: boolean; authFirstRun?: boolean; omarchy?: OmarchyApi; version?: string }) {
   // Apply theme/accent before any route renders (Projects/Auth included).
   useTheme(p.storage, p.omarchy);
   const [openId, setOpenId] = useState(() => p.projects.currentId());
@@ -195,7 +195,7 @@ export function App(p: { store: GraphStore; storage: Storage; projects: ProjectS
           />
         )
         : route === "settings"
-          ? <SettingsPage transport={p.mcpTransport} store={p.store} storage={scoped} projectLabel={openLabel} onBack={goProjects} omarchy={p.omarchy} />
+          ? <SettingsPage transport={p.mcpTransport} store={p.store} storage={scoped} projectLabel={openLabel} onBack={goProjects} omarchy={p.omarchy} version={p.version} />
           : route === "projects"
             ? <ProjectsPage projects={p.projects} storage={p.storage} fs={p.fs} mcpTransport={p.mcpTransport} store={p.store} onBack={goExplorer} onLogout={p.auth ? doLogout : undefined} />
             : <Explorer store={p.store} storage={scoped} projects={p.projects} mcpTransport={p.mcpTransport} auth={p.auth} onLogout={p.auth ? doLogout : undefined} />}
