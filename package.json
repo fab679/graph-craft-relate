@@ -3,10 +3,14 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "Graph Craft Relate — a local-first graph workbench for the embedded Relate database.",
-  "workspaces": ["apps/*", "packages/*"],
+  "description": "Graph Craft Relate \u2014 a local-first graph workbench for the embedded Relate database.",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
   "scripts": {
     "dev": "npm --workspace apps/graph-craft-relate run dev",
+    "dev:relate": "npm --workspace apps/graph-craft-relate run dev",
     "dev:tauri": "npm --workspace apps/graph-craft-relate run dev:tauri",
     "build": "npm run build:mcp && npm run build:app",
     "build:app": "npm --workspace apps/graph-craft-relate run build",
