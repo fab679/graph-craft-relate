@@ -118,6 +118,10 @@ pnpm exec tauri build
 
 **Arch notes:**
 
+- **Omarchy:** the app detects Omarchy and shows **Settings → Omarchy → Follow
+  the Omarchy theme and accent**. It reads the current theme's `colors.toml`
+  and applies the mode/accent live; the option is hidden on non-Omarchy
+  desktops. See [`omarchy.md`](omarchy.md).
 - Wayland is native. If the canvas is blank on a particular GPU/driver, try
   `WEBKIT_DISABLE_COMPOSITING_MODE=1 graph-craft-relate`. For an X11 fallback,
   `GDK_BACKEND=x11 graph-craft-relate`.

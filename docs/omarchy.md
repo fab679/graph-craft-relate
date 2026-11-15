@@ -1,0 +1,55 @@
+# Omarchy theme follow
+
+Graph Craft Relate can mirror the current **Omarchy** theme and accent. The
+option appears only when the app detects Omarchy; on other desktops it is
+absent.
+
+## What it reads
+
+The desktop shell runs:
+
+```bash
+omarchy theme current
+omarchy theme dir "<current theme>"
+```
+
+It then reads that theme's `colors.toml` (for example
+`~/.config/omarchy/themes/tux-ninja/colors.toml` or a stock theme under
+`/usr/share/omarchy/themes`). It maps:
+
+| Omarchy | App |
+|---|---|
+| `mode` | dark/light theme |
+| `accent` | accent color |
+| `background` / `darker_background` | app background |
+| `lighter_background` / `background` | panels |
+| `foreground` | ink |
+| `muted` / `dark_foreground` | muted text |
+| `selection` / `dark_foreground` | rules |
+
+No Omarchy files are modified. The app only reads them.
+
+## Behavior
+
+- New installs on Omarchy follow the theme/accent by default.
+- Existing installs that already chose a theme/accent keep it; they can enable
+  **Settings → Omarchy → Follow the Omarchy theme and accent**.
+- Choosing a theme or accent manually turns follow off.
+- The setting is global (not per project).
+- The option is hidden when `~/.config/omarchy` is absent or `omarchy` cannot
+  report a theme.
+- Theme changes apply on the next check/app launch; the app does not run a
+  background watcher or install an Omarchy hook.
+
+## Test
+
+On Omarchy:
+
+```bash
+omarchy theme current
+omarchy theme dir "$(omarchy theme current)"
+cat "$(omarchy theme dir "$(omarchy theme current)")/colors.toml"
+```
+
+Then open Settings; the Omarchy section should appear with the current theme
+name. Toggle it and confirm the app chrome/canvas accent changes.
