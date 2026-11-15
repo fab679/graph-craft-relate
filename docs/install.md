@@ -191,6 +191,8 @@ for a build whose checksum/signature you verified.
 - Updates install in place and prompt before restart.
 - Uninstall from Settings → Apps. Data lives in
   `%APPDATA%\ai.graphcraft.relate`; remove it separately for a clean reset.
+- Windows on ARM64: use the x64 build under Windows emulation; a native
+  `aarch64-pc-windows-msvc` bundle is not shipped yet.
 
 ## Updates
 
