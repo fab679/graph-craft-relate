@@ -83,7 +83,7 @@ jobs:
           releaseBody: |
             Signed desktop builds for Graph Craft Relate v__VERSION__.
             See the install notes for platform-specific setup and checksums.
-          releaseDraft: true
-          prerelease: false
+          releaseDraft: false
+          prerelease: true
           includeUpdaterJson: true
           args: --target ${{ matrix.triple }} --bundles ${{ matrix.bundles }}
