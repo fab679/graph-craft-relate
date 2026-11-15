@@ -14,8 +14,15 @@ export const Q_LABELS = `MATCH (n) UNWIND labels(n) AS l RETURN DISTINCT l AS la
 /** Label frequency: the common label is least useful for color/category. */
 export const Q_LABEL_COUNTS = `MATCH (n) UNWIND labels(n) AS l RETURN l AS label, count(*) AS n`;
 export const Q_RELTYPES = `MATCH ()-[r]->() RETURN DISTINCT type(r) AS t`;
+/** Every label of an endpoint, not just labels()[0]: imported Neo4j nodes
+ *  carry a common label plus a specific one, and the canvas displays the
+ *  specific category. Using only the primary label made the pattern builder
+ *  offer no relationships for those categories. */
 export const Q_EDGES =
-  `MATCH (a)-[r]->(b) RETURN DISTINCT coalesce(labels(a)[0], 'Node') AS src, type(r) AS pred, coalesce(labels(b)[0], 'Node') AS dst LIMIT 2000`;
+  `MATCH (a)-[r]->(b) ` +
+  `UNWIND (CASE WHEN size(labels(a)) = 0 THEN ['Node'] ELSE labels(a) END) AS src ` +
+  `UNWIND (CASE WHEN size(labels(b)) = 0 THEN ['Node'] ELSE labels(b) END) AS dst ` +
+  `RETURN DISTINCT src, type(r) AS pred, dst LIMIT 4000`;
 /** Sampled property maps per label (keys + value samples for type inference). */
 export const propsSample = (label: string) =>
   `MATCH (n:${ident(label)}) RETURN properties(n) AS props LIMIT 5`;

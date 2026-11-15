@@ -17,10 +17,14 @@
 - Pass the sidecar credential through `RELATE_AUTH` instead of argv, so it
   does not appear in process listings or crash output.
 - Sidecar startup validates loopback ports and fails fast when `relate serve`
-  exits, instead of waiting 10–15 seconds per attempt.
-- Grant the window close permission: the unsaved-changes guard was allowed to
-  intercept the close but not to call `window.close()`, so the window could
-  become unclosable. A 30-second escape hatch backs this up.
+  exits, instead of waiting 10–15 seconds per attempt. Startup errors include
+  the sidecar's stderr (for example `storage locked`) so the cause is visible.
+- Grant the window close/destroy permissions: the unsaved-changes guard was
+  allowed to intercept the close but not to call `window.close()`, so the
+  window could become unclosable. A 30-second escape hatch backs this up.
+- Pattern search now sees relationships for multi-label Neo4j imports: schema
+  edges expand every endpoint label instead of only `labels()[0]`, so a
+  `Decision`/`Process`/`Outcome` category offers its relationships.
 - Arch package dependency corrected to `libappindicator`; direct Arch package
   attached to the v0.1.0 release.
 

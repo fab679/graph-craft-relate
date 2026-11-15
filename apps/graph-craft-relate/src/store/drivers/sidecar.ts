@@ -140,6 +140,7 @@ export class SidecarRunner implements CypherRunner {
       typeof n === "number" && Number.isInteger(n) && n > 0 && n < 65536;
     for (let attempt = 1; attempt <= START_ATTEMPTS; attempt++) {
       let spawned: Child | null = null;
+      const stderr: string[] = [];
       try {
         const [http, mcp] = await invoke<[number, number]>("free_local_ports");
         if (!validPort(http) || !validPort(mcp) || http === mcp) {
@@ -152,6 +153,10 @@ export class SidecarRunner implements CypherRunner {
         });
         let exited = false;
         cmd.on("close", () => { exited = true; });
+        cmd.stderr.on("data", (line) => {
+          stderr.push(String(line));
+          if (stderr.length > 12) stderr.shift();
+        });
         const child = await cmd.spawn();
         spawned = child;
         await this.waitReady(ports, () => !exited);
@@ -171,7 +176,11 @@ export class SidecarRunner implements CypherRunner {
         }
         return;
       } catch (e) {
-        lastError = e instanceof Error ? e.message : String(e);
+        const msg = e instanceof Error ? e.message : String(e);
+        const detail = stderr.join("").trim();
+        // `serve` writes the real reason (e.g. "storage locked") to stderr;
+        // surface it instead of only the readiness timeout.
+        lastError = detail ? `${msg} — ${detail}` : msg;
         // A sidecar that failed readiness must not linger and hold the store.
         if (spawned?.pid) await invoke("kill_sidecar", { pid: spawned.pid, store }).catch(() => {});
         if (spawned) await spawned.kill().catch(() => {});
