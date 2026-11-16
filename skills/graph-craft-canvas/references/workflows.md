@@ -90,7 +90,22 @@ fit()
 ```
 
 `run_search` uses the app search syntax. It adds matches to the scene; it
-does not delete existing nodes.
+does not delete existing nodes. Text matching is case-insensitive.
+
+Search forms:
+
+- **Natural:** `Person acted in Movie`, `Person name "Tom Cruise" ACTED_IN Movie`,
+  `Movie released 2014`, `Christopher Nolan directed Movie`.
+- **Structural:** `(any)-(any)-(any)`, `(Person)-[:ACTED_IN]->(Movie)`.
+- **Structural with terms:** `(Tom Cruise)-(ACTED_IN)-movies`,
+  `(Keanu Reeves)-(acted_in)-(Movie)`, `(any)-(acted_in)-(any)`. A
+  parenthesised term that is not a category becomes a text filter; a term that
+  is a relationship type becomes the hop; a bare trailing term is matched as a
+  category.
+
+Use the **Time** panel (Timeline dock) for datetime ranges and playback, and
+**Analyze → Radius search** for spatial radius filtering; the query bar itself
+does not take arbitrary comparison or coordinate operators.
 
 ## 4. Find the most important nodes
 

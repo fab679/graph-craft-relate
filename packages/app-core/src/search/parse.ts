@@ -119,9 +119,37 @@ function parseStructural(input: string, v: SchemaView): Pattern[] {
   return build(slots, rels, forced, v);
 }
 
+
+/** Looser form for people: `(tom cruise)-(acted_in)-movies`. A parenthesised
+ *  or bare term that is not a schema type becomes a text filter; a term that
+ *  matches a relationship type becomes the hop. */
+function parseHyphenPattern(input: string, v: SchemaView): Pattern[] {
+  if (!/[()]/.test(input) || !input.includes("-")) return [];
+  const words = input.split(/\s*-\s*/).map((x) => x.trim()).filter(Boolean);
+  if (nodesCount(words) < 2) return [];
+  const slots: Slot[] = [], rels: (string | null)[] = [], forced: ("out" | "in" | undefined)[] = [];
+  for (const raw of words) {
+    const inner = raw.replace(/^\(/, "").replace(/\)$/, "").replace(/^\[/, "").replace(/\]$/, "").trim();
+    const t = inner.replace(/^:/, "");
+    const rel = v.props.find((x) => x.type === EDGE && norm(x.name) === norm(t));
+    const type = v.types.find((x) => norm(x) === norm(t));
+    const dir = raw.includes("<-") ? "in" : raw.includes("->") ? "out" : undefined;
+    if (rel && slots.length === rels.length + 1) { rels.push(rel.name); forced.push(dir); continue; }
+    if (type) slots.push({ type, filters: [] });
+    else if (!t || /^(any|\*)$/i.test(t)) slots.push({ filters: [] });
+    else slots.push({ filters: [{ text: inner }] });
+  }
+  return rels.length === slots.length - 1 ? build(slots, rels, forced, v) : [];
+}
+function nodesCount(words: string[]): number {
+  return words.filter((w) => /^\(|\)$/.test(w) || /^[^(\[]/.test(w)).length;
+}
+
 /** A type after a bare value is ambiguous ("Tom Hanks Movie"): try it as a new connected node first, then as that node's type. */
 export const parse = (input: string, v: SchemaView): Pattern[] => {
   const structural = parseStructural(input, v);
   if (structural.length) return structural;
+  const loose = parseHyphenPattern(input, v);
+  if (loose.length) return loose;
   return [...parseWith(input, v, true), ...parseWith(input, v, false)];
 };

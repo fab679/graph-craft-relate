@@ -99,7 +99,7 @@ export function suggest(
   }
   if (type === "string" || !type) {
     const op = text.length >= 2 ? "STARTS WITH" : "CONTAINS";
-    return { statement: `MATCH ${node} WHERE ${key} IS NOT NULL AND toString(${key}) ${op} $t RETURN DISTINCT ${key} AS v LIMIT 8`, params: { t: text } };
+    return { statement: `MATCH ${node} WHERE ${key} IS NOT NULL AND toLower(toString(${key})) ${op} toLower($t) RETURN DISTINCT ${key} AS v LIMIT 8`, params: { t: text } };
   }
   if ((type === "int" || type === "float") && text.trim() !== "" && !isNaN(+text)) {
     return { statement: `MATCH ${node} WHERE ${key} = $t RETURN DISTINCT ${key} AS v LIMIT 8`, params: { t: +text } };
@@ -136,7 +136,7 @@ export function compilePattern(
           wheres.push(`${v}.${ident(f.pred)} = $${key}`);
           params[key] = coerce(f.text);
         } else {
-          wheres.push(`toString(${v}.${ident(f.pred)}) CONTAINS $${key}`);
+          wheres.push(`toLower(toString(${v}.${ident(f.pred)})) CONTAINS toLower($${key})`);
           params[key] = f.text;
         }
         return;
@@ -147,7 +147,7 @@ export function compilePattern(
         wheres.push(`(${props.map((pr) => `${v}.${ident(pr)} = $${key}`).join(" OR ")})`);
         params[key] = coerce(f.text);
       } else {
-        wheres.push(`(${props.map((pr) => `toString(${v}.${ident(pr)}) CONTAINS $${key}`).join(" OR ")})`);
+        wheres.push(`(${props.map((pr) => `toLower(toString(${v}.${ident(pr)})) CONTAINS toLower($${key})`).join(" OR ")})`);
         params[key] = f.text;
       }
     });

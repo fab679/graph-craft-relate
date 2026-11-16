@@ -52,7 +52,7 @@ esbuild.buildSync({
 });
 const {
   RelateProjectStore, createStorage, Session,
-  hashPassword, randomToken, sha256hex, verifyPassword, parseCliJson, redactPaths, shortTarget, legendPillVisible, parseExportedScenes,
+  hashPassword, randomToken, sha256hex, verifyPassword, parseCliJson, redactPaths, shortTarget, legendPillVisible, parseExportedScenes, parse, compilePattern,
 } = await import(pathToFileURL(bundleFile).href);
 rmSync(bundleFile);
 
@@ -414,6 +414,34 @@ const values = await import(pkg("app-core/src/store/values.ts"));
   console.log("PASS: parseTypedValue coerces and rejects per scalar type");
 }
 console.log("ALL TYPED-VALUE TESTS PASSED");
+
+// --- Pattern search: structural terms + case-insensitive compilation ---
+{
+  const schema = {
+    types: ["Person", "Movie"],
+    props: [
+      { name: "name", type: "string", indexes: [], reverse: false, index: true },
+      { name: "title", type: "string", indexes: [], reverse: false, index: true },
+      { name: "acted_in", type: "edge", indexes: [], reverse: false, index: false },
+    ],
+    edges: [{ src: "Person", pred: "acted_in", dst: "Movie" }],
+    fields: { Person: ["name"], Movie: ["title"] },
+  };
+  const wild = parse("(any)-(any)-(any)", schema);
+  assert.ok(wild.length > 0);
+  assert.equal(wild[0].slots.length, 3);
+  assert.equal(wild[0].hops.length, 2);
+  const term = parse("(Keanu Reeves)-(acted_in)-movies", schema);
+  assert.equal(term.length, 1);
+  assert.deepEqual(term[0].slots[0].filters, [{ text: "Keanu Reeves" }]);
+  assert.equal(term[0].slots[1].type, "Movie");
+  assert.deepEqual(term[0].hops, [{ pred: "acted_in", dir: "out" }]);
+  const q = compilePattern(term[0], (t) => (t === "Movie" ? ["title"] : ["name"]), 100);
+  assert.match(q.statement, /toLower\(toString\(n0\.`name`\)\) CONTAINS toLower\(\$f0_0\)/);
+  assert.match(q.statement, /\(n1:`Movie`\)/);
+  assert.match(q.statement, /\[h0:`acted_in`\]->/);
+  console.log("PASS: structural term patterns and case-insensitive search Cypher");
+}
 
 // --- Exported scenes.json parsing (tolerant: bad files yield no scenes) ---
 {

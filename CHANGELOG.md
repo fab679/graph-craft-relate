@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.1.4 — 2026-11-16
+
+- Search is case-insensitive: `interstellar`, `Interstellar` and
+  `INTERSTELLAR` now match the same titles, names, relationship properties and
+  suggestion values.
+- Pattern search accepts terms inside the structural form:
+  `(Tom Cruise)-(ACTED_IN)-movies`, `(Keanu Reeves)-(acted_in)-(Movie)`, and
+  `(any)-(acted_in)-(any)`. A parenthesised term that is not a category
+  becomes a text filter; a term that is a relationship type becomes the hop;
+  a bare trailing term is matched as a category.
+- Skills document the three search forms plus when to use the Time panel
+  (datetime ranges) and Radius search (spatial) instead of the query bar.
+
 ## 0.1.3 — 2026-11-16
 
 - Fix the Groups panel button: the click event was being passed as the node-id
