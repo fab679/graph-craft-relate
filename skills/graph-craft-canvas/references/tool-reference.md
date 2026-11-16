@@ -1,4 +1,4 @@
-# Canvas MCP tool reference (82 tools)
+# Canvas MCP tool reference (84 tools)
 
 Legend: **R** read-only, **W** write, **D** destructive (explicit confirmation).
 `base_rev` is accepted on most writes and triggers `dirty_board` on mismatch.
@@ -83,7 +83,7 @@ Legend: **R** read-only, **W** write, **D** destructive (explicit confirmation).
 | `set_notes` | W | `notes` (≤5000) | Scene notes saved with the perspective. |
 | `delete_perspective` | D | `name`, `confirm` (exact name) | |
 | `export_perspective` | R | `name?` | JSON for a saved name, or the current scene. |
-| `import_perspective` | W | `scene` (must have `ids[]`) | Replaces the scene. |
+| `import_perspective` | W | `scene`, `mode?` (`replace`/`merge`), `asDrafts?` | Embedded snapshot data becomes drafts by default; `mode: "merge"` dedupes against nodes already on the canvas. |
 
 ## Scene reads and data writes
 
@@ -96,7 +96,9 @@ Legend: **R** read-only, **W** write, **D** destructive (explicit confirmation).
 | `update_node` | W | `id`, `set?`, `del?`, `types?` | Stages property edits. |
 | `create_edge` | W | `source`, `target`, `pred` | Stages a relationship; both endpoints must be on the canvas. |
 | `delete_node` | D | `id`, `confirm` (caption or label) | Immediate DB delete. |
+| `delete_nodes` | D | `ids`, `confirm: true` | Bulk DB delete; incident relationships go too. |
 | `delete_edge` | D | `source`, `target`, `pred`, `confirm: true` | Immediate DB delete. |
+| `delete_edges` | D | `edges[{source,target,pred}]`, `confirm: true` | Bulk relationship delete. |
 | `sync_drafts` | W | `applySchema?` | Writes staged work. Returns `{ok,nodes,edges,edits,remap}` or `schema_review_required` + `schema`. |
 | `discard_drafts` | D | `confirm: true` | Drops staged work. |
 | `load_sample` | W | — | Shows a sample; seeds the sample graph if the DB is empty. |

@@ -90,7 +90,7 @@ Covers:
 References:
 
 - `references/mcp-setup.md`
-- `references/tool-reference.md` (82 tools)
+- `references/tool-reference.md` (84 tools)
 - `references/workflows.md`
 - `references/agent-reliability.md` (state/revision discipline, temp ids,
   scale, timeouts, recovery, naming, call shapes, icons)
