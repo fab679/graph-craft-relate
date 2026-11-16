@@ -1,4 +1,4 @@
-# Canvas MCP tool reference (81 tools)
+# Canvas MCP tool reference (82 tools)
 
 Legend: **R** read-only, **W** write, **D** destructive (explicit confirmation).
 `base_rev` is accepted on most writes and triggers `dirty_board` on mismatch.
