@@ -45,7 +45,13 @@
 - Predicates are verbs/nouns: `MEMBER_OF`, `OWNS`, `LOCATED_IN`, `ROUTE_TO`.
 - `via` records the join columns; include the source file/table.
 - Direction: `out` from `from` to `to`; use `in` when the source is reversed.
-- Cardinality: `1:1`, `1:N`, `N:M`; facets for edge properties.
+- Cardinality: `1:1`, `1:N`, `N:M`.
+- **Relationship properties (facets) are supported.** Put facts about the
+  connection on the edge, not the nodes: `since`/`until`/`observed_at`
+  (datetime), `weight`/`cost`/`duration` (numeric, usable as path weights),
+  `confidence`, `source`/`evidence`, `role`, `share`, `status`. They show in
+  the edge inspector, travel in scene exports when props are included, and are
+  read by `get_scene({includeProps:true})` as `edges[].facets`.
 - Avoid relationships with no join evidence; mark inferred edges with
   confidence.
 

@@ -14,7 +14,7 @@ Legend: **R** read-only, **W** write, **D** destructive (explicit confirmation).
 | `get_settings` | R | — | theme, themeChoice, accent, panel, target, displayName, syncLabel, searchLimits. |
 | `set_theme` | W | `theme: light\|dark\|system` | Theme choice. |
 | `set_accent` | W | `accent: indigo\|forest\|sunset` | Accent. |
-| `set_search_limits` | W | `limit` (10–600), `per` (1–100) | Search/pattern result cap and neighbours-per-expand cap. |
+| `set_search_limits` | W | `limit` (10–1000), `per` (1–100) | Search/pattern result cap and neighbours-per-expand cap. |
 | `set_panel` | W | `panel`: `layout`, `focus`, `analyze`, `time`, `groups`, `scenes`, `settings`, `help`, `schema`, `agents`, `layers`, or `null` | Open/close a dock panel. |
 | `set_status` | W | `message` (≤500 chars) | Status line message. |
 | `get_schema` | R | — | types, props, edges, fields, caps (scalarTypes, hiddenTypes, edgeType, typeNoun, propNoun). |
@@ -89,7 +89,7 @@ Legend: **R** read-only, **W** write, **D** destructive (explicit confirmation).
 
 | Tool | R/W | Args | Notes |
 |---|---|---|---|
-| `get_scene` | R | `limit?` (default 500, max 5000), `offset?`, `includeProps?`, `includePositions?` | nodes (id, label, cat, labels, degree, optional props/positions) + edges (source, target, pred, optional facets) + totals + truncated. `cat` is the most specific label for multi-label nodes. |
+| `get_scene` | R | `limit?` (default 1000, max 5000), `offset?`, `includeProps?`, `includePositions?` | nodes (id, label, cat, labels, degree, optional props/positions) + edges (source, target, pred, optional facets) + totals + truncated. `cat` is the most specific label for multi-label nodes. |
 | `get_node` | R | `id` | label, caption, cat, labels, props, degree, neighbours, groups, visible. |
 | `get_drafts` | R | — | addedNodes, addedEdges, nodeEdits, edgeEdits, dirtyCount, schemaReview. |
 | `create_node` | W | `type`, `label?`, `props?`, `rels?` (`{pred,target,dir?}`), `x?`, `y?` | Stages a draft; returns `{ok,id,label}` with a temp id. |
@@ -100,7 +100,7 @@ Legend: **R** read-only, **W** write, **D** destructive (explicit confirmation).
 | `sync_drafts` | W | `applySchema?` | Writes staged work. Returns `{ok,nodes,edges,edits,remap}` or `schema_review_required` + `schema`. |
 | `discard_drafts` | D | `confirm: true` | Drops staged work. |
 | `load_sample` | W | — | Shows a sample; seeds the sample graph if the DB is empty. |
-| `run_search` | W | `query`, `limit?` (≤600) | Parses the app query syntax and adds matches to the scene. |
+| `run_search` | W | `query`, `limit?` (≤1000) | Parses the app query syntax and adds matches to the scene. |
 | `add_to_scene` | W | `ids` | Scene membership only. |
 | `remove_from_scene` | W | `ids` | Scene membership only. |
 

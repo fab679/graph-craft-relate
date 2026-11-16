@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Icon, type IconKey } from "../icons";
+import { Icon, OmarchyLogo, type IconKey } from "../icons";
 import { useDialogBehavior } from "../panels/Pickers";
 
 export interface DockItem {
   id: string;
   label: string;
-  icon: IconKey;
+  icon: IconKey | "omarchy";
   hint?: string;
   active?: boolean;
   disabled?: boolean;
@@ -20,7 +20,7 @@ export function Dock({ groups, panel, footer, compact, groupMeta }: {
   footer?: ReactNode;
   /** MD/tablet: one button per group, opening a menu of that group's buttons. */
   compact?: boolean;
-  groupMeta?: { label: string; icon: IconKey }[];
+  groupMeta?: { label: string; icon: IconKey | "omarchy" }[];
 }) {
   const [open, setOpen] = useState<number | null>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -60,7 +60,7 @@ export function Dock({ groups, panel, footer, compact, groupMeta }: {
                   aria-haspopup="true"
                   onClick={() => setOpen(isOpen ? null : gi)}
                 >
-                  <Icon name={meta.icon} size={20} strokeWidth={1.8} />
+                  {meta.icon === "omarchy" ? <OmarchyLogo mark className="dock-omarchy" /> : <Icon name={meta.icon} size={20} strokeWidth={1.8} />}
                   {badge !== undefined && <span className="dock-badge">{badge}</span>}
                 </button>
                 {isOpen && (
@@ -75,7 +75,7 @@ export function Dock({ groups, panel, footer, compact, groupMeta }: {
                         disabled={it.disabled}
                         onClick={() => { close(gi); it.onClick(); }}
                       >
-                        <Icon name={it.icon} size={18} strokeWidth={1.8} />
+                        {it.icon === "omarchy" ? <OmarchyLogo mark className="dock-omarchy" /> : <Icon name={it.icon} size={18} strokeWidth={1.8} />}
                         <span>{it.label}</span>
                         {it.hint ? <kbd>{it.hint}</kbd> : null}
                         {it.badge !== undefined && it.badge !== 0 && <span className="dock-badge">{it.badge}</span>}
@@ -102,7 +102,7 @@ export function Dock({ groups, panel, footer, compact, groupMeta }: {
                 disabled={it.disabled}
                 onClick={it.onClick}
               >
-                <Icon name={it.icon} size={20} strokeWidth={1.8} />
+                {it.icon === "omarchy" ? <OmarchyLogo mark className="dock-omarchy" /> : <Icon name={it.icon} size={20} strokeWidth={1.8} />}
                 {it.badge !== undefined && it.badge !== 0 && <span className="dock-badge">{it.badge}</span>}
               </button>
             ))}

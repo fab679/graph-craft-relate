@@ -41,10 +41,11 @@ import { useShortcuts } from "../hooks/useShortcuts";
 import { useProjects } from "../hooks/useProjects";
 import type { AuthApi } from "../auth/auth";
 import type { McpTransport } from "../hooks/useMcpPoller";
+import type { FileSystem } from "../files/files";
 import { useMediaQuery } from "../hooks/useMediaQuery";
 import { useExplorerCommands } from "./useExplorerCommands";
 
-export function Explorer({ store, storage, projects, mcpTransport, auth, onLogout }: { store: GraphStore; storage: Storage; projects: ProjectStore; mcpTransport?: McpTransport; auth?: AuthApi; onLogout?: () => void }) {
+export function Explorer({ store, storage, projects, mcpTransport, fs, auth, onLogout }: { store: GraphStore; storage: Storage; projects: ProjectStore; mcpTransport?: McpTransport; fs?: FileSystem; auth?: AuthApi; onLogout?: () => void }) {
   const theme = useTheme(storage);
   const draftState = useDraftState(storage);
   const scene = useScene(store, storage, draftState);
@@ -78,7 +79,7 @@ export function Explorer({ store, storage, projects, mcpTransport, auth, onLogou
   const scenesApi = useScenes({
     graph: scene.graph, pos: scene.pos, ids: scene.ids, commit: scene.commit,
     setPast: scene.setPast, setFuture: scene.setFuture, setIds: scene.setIds,
-    fit: scene.fit, setMsg: scene.setMsg, storage,
+    fit: scene.fit, setMsg: scene.setMsg, storage, fs,
     snapshotRef: scene.snapshotRef,
     getSnapshot: () => ({
       nodes: scene.nodes
@@ -236,7 +237,7 @@ export function Explorer({ store, storage, projects, mcpTransport, auth, onLogou
   useEffect(() => {
     if (!v) return;
     const u = new URLSearchParams(location.search), s = u.get("search"), i = u.get("ids"), sc = u.get("scene");
-    if (i) scene.commit(i.split(",").filter(Boolean).slice(0, 600));
+    if (i) scene.commit(i.split(",").filter(Boolean).slice(0, 1000));
     if (sc) { const x = scenesApi.sceneList.find((z) => z.name === sc); if (x) scenesApi.loadScene(x); }
     if (s) { setSeed({ q: s, n: 1 }); if (u.get("run") === "true") { const ps = parse(s, v); scene.runPatterns(ps.length ? [ps[0]] : [{ slots: [{ filters: [{ text: s }] }], hops: [] }]); } else scene.openSearch(); }
   }, [v]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -356,6 +357,7 @@ export function Explorer({ store, storage, projects, mcpTransport, auth, onLogou
     tool: ui.tool, setTool: ui.setTool, panel: theme.panel, setPanel: theme.setPanel,
     layout: ui.layout, overlay: algo.overlay, timeOn: derived.time.on, groupCount: groups.groups.length,
     themeChoice: theme.themeChoice, nextTheme: theme.nextTheme, cycleTheme: theme.cycleTheme,
+    omarchyAvailable: theme.omarchyAvailable, followOmarchy: theme.followOmarchy, setFollowOmarchy: theme.setFollowOmarchy,
     accent: theme.accent, nextAccent: theme.nextAccent, cycleAccent: theme.cycleAccent,
     canUndo: !!scene.past.length, canRedo: !!scene.future.length, undo: scene.undo, redo: scene.redo,
     fit: scene.fit, zoom: scene.zoom, act: cmds.act, restyle: restyleAll,
@@ -526,7 +528,7 @@ export function Explorer({ store, storage, projects, mcpTransport, auth, onLogou
           <Dock
             groups={dockGroups}
             compact={narrow}
-            groupMeta={compactGroupMeta({ tool: ui.tool, themeChoice: theme.themeChoice })}
+            groupMeta={compactGroupMeta({ tool: ui.tool, themeChoice: theme.themeChoice, omarchyAvailable: theme.omarchyAvailable, followOmarchy: theme.followOmarchy })}
             footer={<p className="dock-meta">{footerStatus({ msg: scene.msg, nodes: derived.derived.nodes.length, edges: derived.derived.edges.length, stats, selSize: sel.size })}</p>}
             panel={
               theme.panel && (
@@ -544,7 +546,7 @@ export function Explorer({ store, storage, projects, mcpTransport, auth, onLogou
                   {theme.panel === "time" && <TimePanel keys={derived.timeKeys} time={derived.time} setTime={derived.setTime} playing={derived.playing} setPlaying={derived.setPlaying} />}
                   {theme.panel === "groups" && (
                     <GroupsPanel
-                      groups={groups.groups} collapsed={groups.collapsed} selCount={sel.size} onCreate={groups.createGroup}
+                      groups={groups.groups} collapsed={groups.collapsed} selCount={sel.size} onCreate={() => groups.createGroup()}
                       vis={groups.groupVis}
                       onRename={(id, name) => groups.setGroups((gs) => gs.map((g) => (g.id === id ? { ...g, name } : g)))}
                       onRecolor={(id, c) => groups.setGroups((gs) => gs.map((g) => (g.id === id ? { ...g, color: c } : g)))}
@@ -650,7 +652,7 @@ export function Explorer({ store, storage, projects, mcpTransport, auth, onLogou
               setImportOpen(false);
               if (!imported.length) return;
               if (mode === "open") {
-                scene.commit(imported.slice(0, 600));
+                scene.commit(imported.slice(0, 1000));
                 setTimeout(() => scene.fit(), 60);
               } else {
                 scene.show(imported);

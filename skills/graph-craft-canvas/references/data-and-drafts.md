@@ -50,6 +50,24 @@ rejected; unknown predicates are treated as new relationship types.
 - There is no separate edge-facet staging tool; use the UI DetailCard for
   facets, or create the edge with facets through the database MCP.
 
+## Relationship properties (facets)
+
+Relationship properties describe the connection, not either endpoint. Use them
+for:
+
+- **time**: `since`, `until`, `observed_at`, `valid_from`, `valid_to` — when the
+  relationship was true, not just when the nodes existed;
+- **weights**: `weight`, `cost`, `distance`, `duration`, `capacity` — numeric
+  facets can drive weighted path/analysis options where offered;
+- **confidence/provenance**: `confidence`, `source`, `evidence`, `method`;
+- **role/context**: `role`, `position`, `department`, `share`, `status`.
+
+Read them with `get_scene({includeProps:true})` (`edges[].facets`). The canvas
+DetailCard edits them by clicking an edge. The canvas MCP has no separate
+edge-facet staging tool yet: create the edge with the database MCP, or set the
+facet in the UI, then `get_drafts`/`get_scene` to verify. Never flatten a
+relationship property onto a node just to make it visible.
+
 ## Syncing
 
 `sync_drafts` with no arguments:
@@ -120,13 +138,13 @@ before assuming deletion.
 
 ## Limits
 
-- `get_scene` default 500 items, max 5000. Use `offset` to page.
-- `run_search` limit max 600.
-- The scene itself is capped at ~600 nodes by the app.
+- `get_scene` default 1000 items, max 5000. Use `offset` to page.
+- `run_search` limit max 1000 by default.
+- The scene itself is capped at ~1000 nodes by the app.
 - Bulk imports belong in the Import dialog/worker, not thousands of
   `create_node` calls. The import tools are only available while the dialog
   is open (`get_import_model`, `propose_import_model`).
-- Chunk large reads/writes; the scene is capped at ~600 nodes and analysis
+- Chunk large reads/writes; the scene is capped at ~1000 nodes and analysis
   overlays can be large.
 - A timeout on a mutation may mean the app applied it after the MCP stopped
   waiting. Re-read `get_drafts`/`get_canvas_state`/`get_scene` before retrying
@@ -139,7 +157,9 @@ before assuming deletion.
 - Multi-label nodes keep all labels in `labels[]`. `cat` is the **least
   frequent (most specific)** label, so a common shared label does not win
   color/legend just because it is `labels[0]`. Style by `cat`.
-- Facets are relationship properties.
+- Facets are relationship properties (properties on the edge itself). They
+  are first-class: they travel in scene exports when props are included, show
+  in the edge inspector, and can be read with `get_scene({includeProps:true})`.
 - The canvas scene is a list of ids plus positions/styles; the database may
   contain more nodes than the scene shows.
 - `get_node` can read a DB node even if it is not on the canvas; use

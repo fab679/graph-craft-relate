@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.1.3 — 2026-11-16
+
+- Fix the Groups panel button: the click event was being passed as the node-id
+  list, so “Group N selected nodes” did nothing.
+- Search understands structural patterns such as `(any)-(any)-(any)` and
+  `(Person)-[:ACTED_IN]->(Movie)` in addition to natural-language patterns.
+- Default search/render cap is now 1000 nodes (was 100); the scene cap and MCP
+  limits follow. Settings still lets you lower it.
+- Omarchy systems get an Omarchy theme control with the Omarchy logo in the
+  dock and on the Projects page; it toggles follow mode and is hidden
+  elsewhere.
+- Saving a scene file now opens the native save-location picker on desktop
+  (browser builds still download).
+- Scene import accepts `.graphcraftrelate` and `.perspective.json` in the file
+  picker.
+- Skills document relationship properties (facets) for datetime windows,
+  weights/costs, confidence/provenance, and role/context.
+- Node and relationship creation keep their type/property/name prompts;
+  relationship names are required before drawing.
+
 ## 0.1.2 — 2026-11-15
 
 - Settings shows the running app version in an About section.

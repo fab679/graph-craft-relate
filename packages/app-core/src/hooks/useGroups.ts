@@ -28,7 +28,7 @@ export function useGroups(p: {
   }, []);
   /** Create a group from explicit ids (agent) or the current selection (UI). */
   const createGroup = (nodeIds?: string[], name?: string, color?: string): GroupInput | null => {
-    const ids = (nodeIds ?? [...p.sel]).filter((i) => !i.startsWith("group:"));
+    const ids = (Array.isArray(nodeIds) ? nodeIds : [...p.sel]).filter((i) => !i.startsWith("group:"));
     if (!ids.length) return null;
     const g: GroupInput = {
       id: uid("g"),

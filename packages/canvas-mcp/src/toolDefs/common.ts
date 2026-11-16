@@ -16,7 +16,7 @@ export const baseRev = z.string().optional().describe(
   "Revision from get_canvas_state the agent based this on; on mismatch the call fails dirty_board instead of overwriting human changes.",
 );
 
-export const limit = (def = 500) =>
+export const limit = (def = 1000) =>
   z.number().int().min(1).max(5000).optional().describe(`Maximum items to return (default ${def}).`);
 
 export function read(

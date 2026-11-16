@@ -100,7 +100,7 @@ Choose names once and reuse them:
 ## Scale, limits, and context windows
 
 **Storage vs display:** the database can hold far more nodes than the canvas
-shows. The scene is a **view/selection capped at ~600 nodes**; the database
+shows. The scene is a **view/selection capped at ~1000 nodes**; the database
 itself has no app-level node cap (practical limits are memory/disk, and the
 browser import worker caps files at 200k rows / 256 MB per file — use the
 CLI/import worker for larger data).
@@ -109,7 +109,7 @@ Agent-facing limits:
 
 - `get_scene` defaults to 500 items, max 5000; use `limit`/`offset` and check
   `truncated`. The scene cap still applies.
-- `run_search`/pattern results are capped by the Settings limit (10–600);
+- `run_search`/pattern results are capped by the Settings limit (10–1000);
   `set_search_limits({limit, per})` changes it.
 - `get_viewport` returns visible ids; `get_focus`/`get_node` return one node
   with neighbours.

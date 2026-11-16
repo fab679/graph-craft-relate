@@ -30,6 +30,8 @@ code{background:var(--line);padding:1px 5px;border-radius:4px;font-size:12px}
 .project-pill{position:absolute;top:12px;left:12px;z-index:5;display:flex;align-items:center;gap:8px;max-width:min(320px,calc(100vw - 32px));border:1px solid var(--acc);border-radius:999px;padding:6px 14px 6px 12px;background:color-mix(in srgb, var(--panel) 72%, transparent);color:var(--fg);font-size:13px;font-weight:600;cursor:pointer;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 8px 30px #0008}
 .project-pill:hover{background:color-mix(in srgb, var(--acc) 18%, transparent)}
 .project-pill:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.pj-omarchy-logo{width:64px;height:16px;object-fit:contain;display:block}
+.pj-omarchy.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,transparent)}
 .project-pill svg{flex:none;color:var(--acc)}
 .project-pill span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 button.lg-name{border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

@@ -97,6 +97,8 @@
   .dock-btn:hover::after, .dock-btn:focus-visible::after { opacity: 1; transform: translate(-50%, 0); }
   .dock-badge { position: absolute; top: 4px; right: 4px; min-width: 15px; height: 15px; padding: 0 4px; border-radius: 8px; background: var(--accent); color: var(--accent-ink); font-size: 10px; font-weight: 700; display: grid; place-items: center; line-height: 1; }
   .dock-btn[data-open="true"] .dock-badge { background: var(--accent-ink); color: var(--accent); }
+  .dock-omarchy { width: 22px; height: 22px; object-fit: contain; display: block; }
+
   .dock-meta { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
 
   /* --------------------------------------------------- compact dock (MD/tablet) */

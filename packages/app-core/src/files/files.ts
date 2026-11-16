@@ -21,6 +21,8 @@ export interface FileSystem {
   copyFile(src: string, dst: string): Promise<void>;
   /** Native multi-file picker (empty when the human cancels). */
   pickFiles(title: string): Promise<string[]>;
+  /** Native save picker; null when the human cancels. */
+  saveFile(title: string, defaultName: string, filters?: { name: string; extensions: string[] }[]): Promise<string | null>;
   /** Reveal a path in the OS file manager. */
   reveal(path: string): Promise<void>;
 }

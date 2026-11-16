@@ -5,7 +5,7 @@ import { baseRev, limit, read, write, type ToolDef } from "./common.js";
 export const DATA_TOOLS: Record<string, ToolDef> = {
   get_scene: read("Read the scene inventory: visible nodes (id, label, category, degree) and edges. Paginated and capped; props/positions/facets are opt-in.", "getScene",
     {
-      limit: limit(500),
+      limit: limit(1000),
       offset: z.number().int().min(0).optional(),
       includeProps: z.boolean().optional().describe("Include node props and edge facets."),
       includePositions: z.boolean().optional().describe("Include node world positions."),
@@ -64,7 +64,7 @@ export const DATA_TOOLS: Record<string, ToolDef> = {
   run_search: write("Search the graph and show matches on the canvas. Query syntax follows the app search bar.", "runSearch",
     {
       query: z.string().describe("Search query."),
-      limit: z.number().int().min(1).max(600).optional().describe("Cap on matched nodes."),
+      limit: z.number().int().min(1).max(1000).optional().describe("Cap on matched nodes."),
       base_rev: baseRev,
     },
     (a) => ({ query: a.query, limit: a.limit })),

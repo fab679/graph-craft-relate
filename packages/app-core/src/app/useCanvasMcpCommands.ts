@@ -169,7 +169,7 @@ function buildCommands(ref: { current: CanvasMcpDeps }): Partial<CanvasCommands>
       return { theme: p().theme.theme, accent };
     },
     setSearchLimits: (input) => {
-      const limit = Math.max(10, Math.min(600, Math.round(Number(input?.limit) || 100)));
+      const limit = Math.max(10, Math.min(1000, Math.round(Number(input?.limit) || 1000)));
       const per = Math.max(1, Math.min(100, Math.round(Number(input?.per) || 15)));
       p().scene.setCfg((c) => ({ ...c, limit, per }));
       return { limit, per };
@@ -459,7 +459,7 @@ function buildCommands(ref: { current: CanvasMcpDeps }): Partial<CanvasCommands>
     addToScene: (ids) => {
       const d = p();
       const before = new Set(d.scene.ids);
-      const next = [...new Set([...d.scene.ids, ...cleanIds(ids)])].slice(0, 600);
+      const next = [...new Set([...d.scene.ids, ...cleanIds(ids)])].slice(0, 1000);
       d.scene.commit(next);
       d.scene.graph.current?.fit();
       return { added: next.filter((id) => !before.has(id)).length, total: next.length };

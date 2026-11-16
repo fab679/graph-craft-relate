@@ -60,7 +60,7 @@ project id) before driving the canvas.
 - **Timeouts can mean applied.** Before retrying a create/sync, read
   `get_canvas_state`/`get_drafts`/`get_view_state`. For long analysis, poll
   `get_analysis` instead of re-running.
-- **Large graphs / context.** The scene is capped at ~600 nodes; the database
+- **Large graphs / context.** The scene is capped at ~1000 nodes; the database
   can be larger. Never dump the DB into context: use `get_project` counts,
   small `run_search` limits, paginated `get_scene` without props/positions,
   `get_focus`/`get_node`, analysis summaries, and aggregates. See
@@ -144,7 +144,7 @@ human wants the previous view, `list_perspectives` → `open_perspective`.
   current perspective, group count, analysis summary.
 - `get_settings` — theme/accent/panel, target, display name, sync label,
   search limits.
-- `set_search_limits` — cap search/pattern results (10–600 nodes) and
+- `set_search_limits` — cap search/pattern results (10–1000 nodes) and
   neighbours per expand (1–100). The same controls live in Settings and the
   dock Settings panel.
 - `get_history` — undo/redo availability and depth.
@@ -337,7 +337,7 @@ should be kept).
   app keeps running. Poll `get_analysis`.
 - `create_project` and bundle/project export/import use native pickers; an
   agent call may need a human and can time out.
-- The canvas scene is capped at ~600 nodes by the app.
+- The canvas scene is capped at ~1000 nodes by the app.
 
 ## Companion skills (same canvas, different jobs)
 

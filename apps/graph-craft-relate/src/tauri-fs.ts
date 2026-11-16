@@ -2,7 +2,7 @@
  * Desktop FileSystem over Tauri fs + dialog + opener. Imported only by
  * the desktop-capable entry; browsers never construct it.
  */
-import { open as pickOpen } from "@tauri-apps/plugin-dialog";
+import { open as pickOpen, save as pickSave } from "@tauri-apps/plugin-dialog";
 import {
   copyFile, exists, mkdir, readDir, readTextFile, remove, rename, writeTextFile,
 } from "@tauri-apps/plugin-fs";
@@ -30,6 +30,10 @@ export const tauriFs: FileSystem = {
     const picked = await pickOpen({ title, multiple: true });
     if (!picked) return [];
     return Array.isArray(picked) ? picked : [picked];
+  },
+  saveFile: async (title, defaultName, filters) => {
+    const picked = await pickSave({ title, defaultPath: defaultName, filters });
+    return picked ?? null;
   },
   reveal: (path) => revealItemInDir(path).then(() => {}),
 };

@@ -7,7 +7,7 @@ import type { McpTransport } from "../hooks/useMcpPoller";
 import type { FileSystem } from "../files/files";
 import { McpSetup } from "./McpSetup";
 import type { GraphStore, ProjectStore, Storage } from "../store";
-import { Icon } from "../icons";
+import { Icon, OmarchyLogo } from "../icons";
 import { Menu } from "./Menu";
 import { ProjectRow } from "./ProjectRow";
 import { CreateProject } from "./CreateProject";
@@ -71,6 +71,18 @@ export function ProjectsPage(p: { projects: ProjectStore; storage: Storage; fs?:
           <button type="button" className="pj-pill pj-pill--primary" onClick={p.onBack}>
             Back to canvas{api.currentLabel ? ` · ${api.currentLabel}` : ""}
           </button>
+          {theme.omarchyAvailable && (
+            <button
+              type="button"
+              className={`pj-pill pj-pill--icon pj-omarchy${theme.followOmarchy ? " on" : ""}`}
+              onClick={() => theme.setFollowOmarchy(!theme.followOmarchy)}
+              title={theme.followOmarchy ? "Following Omarchy (click to stop)" : "Use the Omarchy theme"}
+              aria-label={theme.followOmarchy ? "Following Omarchy. Click to stop." : "Use the Omarchy theme."}
+              aria-pressed={theme.followOmarchy}
+            >
+              <OmarchyLogo className="pj-omarchy-logo" />
+            </button>
+          )}
           <button
             type="button" className="pj-pill pj-pill--icon" onClick={theme.cycleTheme}
             title={`Theme: ${theme.followOmarchy ? "Omarchy" : theme.themeChoice}. Switch to ${theme.nextTheme}`}

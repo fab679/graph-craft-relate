@@ -22,6 +22,9 @@ export function buildDockGroups(p: {
   themeChoice: "system" | "light" | "dark";
   nextTheme: string;
   cycleTheme: () => void;
+  omarchyAvailable: boolean;
+  followOmarchy: boolean;
+  setFollowOmarchy: (on: boolean) => void;
   accent: string;
   nextAccent: string;
   cycleAccent: () => void;
@@ -65,6 +68,14 @@ export function buildDockGroups(p: {
     ],
     [
       { id: "theme", label: `Theme: ${p.themeChoice} (switch to ${p.nextTheme})`, icon: THEME_ICONS[p.themeChoice], hint: "T", onClick: p.cycleTheme },
+      ...(p.omarchyAvailable ? [{
+        id: "omarchy",
+        label: p.followOmarchy ? "Using the Omarchy theme (click to stop)" : "Use the Omarchy theme",
+        icon: "omarchy" as const,
+        hint: "O",
+        active: p.followOmarchy,
+        onClick: () => p.setFollowOmarchy(!p.followOmarchy),
+      }] : []),
       { id: "accent", label: `Accent: ${p.accent} (switch to ${p.nextAccent})`, icon: "swatch", hint: "⇧T", onClick: p.cycleAccent },
       { id: "restyle", label: "Restyle all (resets custom colors)", icon: "palette", hint: "", onClick: p.restyle },
     ],
@@ -74,12 +85,12 @@ export function buildDockGroups(p: {
 export interface DockGroupMeta { label: string; icon: DockItem["icon"] }
 
 /** Compact dock (MD/tablet): one button per group; Tools/Theme mirror live state. */
-export function compactGroupMeta(p: { tool: Tool; themeChoice: "system" | "light" | "dark" }): DockGroupMeta[] {
+export function compactGroupMeta(p: { tool: Tool; themeChoice: "system" | "light" | "dark"; omarchyAvailable?: boolean; followOmarchy?: boolean }): DockGroupMeta[] {
   return [
     { label: "Tools", icon: p.tool },
     { label: "View", icon: "fit" },
     { label: "Panels", icon: "layers" },
-    { label: "Theme", icon: THEME_ICONS[p.themeChoice] },
+    { label: p.omarchyAvailable && p.followOmarchy ? "Omarchy" : "Theme", icon: p.omarchyAvailable && p.followOmarchy ? "omarchy" : THEME_ICONS[p.themeChoice] },
   ];
 }
 

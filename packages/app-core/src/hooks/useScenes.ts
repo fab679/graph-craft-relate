@@ -6,6 +6,7 @@ import type { Scene } from "../app/constants";
 import { SCENE_FILE_EXT } from "../files/files";
 import { filterSnapshot } from "../lib/snapshot";
 import type { GNode, Storage } from "../store";
+import type { FileSystem } from "../files/files";
 
 export type SceneViewState = {
   layout: LayoutKind;
@@ -52,6 +53,7 @@ export function useScenes(p: {
   fit: () => void;
   setMsg: (m: string) => void;
   storage: Storage;
+  fs?: FileSystem;
   getViewState: () => SceneViewState;
   applyViewState: (s: Scene) => void;
   /** pending import snapshot, consumed one-shot by hydration */
@@ -84,7 +86,7 @@ export function useScenes(p: {
     download(new Blob([s], { type: "image/svg+xml" }), `bloom-${Date.now()}.svg`);
     p.setMsg("SVG exported");
   };
-  const exportPerspective = (opts?: SceneExportOpts, fileName?: string) => {
+  const exportPerspective = async (opts?: SceneExportOpts, fileName?: string) => {
     if (!p.ids.length) return p.setMsg("Nothing to export");
     const o: SceneExportOpts = opts ?? { positions: true, view: true, styles: true, groups: true, props: false };
     const name = (fileName ?? sceneName).trim() || "scene";
@@ -109,7 +111,22 @@ export function useScenes(p: {
         ? { snapshot: o.nodeProps || o.edgeProps ? filterSnapshot(p.getSnapshot(), o.nodeProps ?? [], o.edgeProps ?? []) : p.getSnapshot() }
         : {}),
     };
-    download(new Blob([JSON.stringify(s, null, 2)], { type: "application/json" }), `${name.replace(/[^a-z0-9_-]+/gi, "_")}${SCENE_FILE_EXT}`);
+    const text = JSON.stringify(s, null, 2);
+    if (p.fs) {
+      try {
+        const path = await p.fs.saveFile("Save scene", `${name.replace(/[^a-z0-9_-]+/gi, "_")}${SCENE_FILE_EXT}`, [
+          { name: "Graph Craft scene", extensions: ["graphcraftrelate"] },
+        ]);
+        if (!path) { p.setMsg("Save cancelled"); return; }
+        await p.fs.writeText(path, text);
+        p.setMsg(`Scene saved to ${path}`);
+        return;
+      } catch (e) {
+        p.setMsg(`Save failed: ${e instanceof Error ? e.message : String(e)}`);
+        return;
+      }
+    }
+    download(new Blob([text], { type: "application/json" }), `${name.replace(/[^a-z0-9_-]+/gi, "_")}${SCENE_FILE_EXT}`);
     p.setMsg("Scene exported");
   };
   const importPerspective = async (file: File, mode: "replace" | "merge" = "replace") => {

@@ -241,7 +241,7 @@ skill they belong to; do not link outside the skill folder.
   label, so pattern search sees relationships for the specific category.
 - **Timeouts may mean applied:** re-read state before retrying a create/sync;
   poll `get_analysis` for long runs.
-- **Large graphs:** the scene is capped at ~600 nodes; the database can hold
+- **Large graphs:** the scene is capped at ~1000 nodes; the database can hold
   more. Use counts, small search limits, paginated `get_scene`, `get_focus`,
   and analysis summaries — never dump the database into context.
 - **Don't guess signatures:** inspect the host's tool schema or

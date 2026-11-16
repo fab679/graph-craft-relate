@@ -59,11 +59,11 @@ export function ScenesPanel(p: {
       <p className="hint">Perspective JSON saves nodes, layout positions, groups, and styling so it can be shared or reloaded.</p>
       {p.onImportPerspective && (
         <div className="row" style={{ marginTop: 6 }}>
-          <input ref={fileRef} type="file" accept=".json,application/json" style={{ display: "none" }}
+          <input ref={fileRef} type="file" accept=".graphcraftrelate,.perspective.json,.json,application/json" style={{ display: "none" }}
             onChange={(e) => { const f = e.target.files?.[0]; if (f) p.onImportPerspective!(f, "replace"); e.currentTarget.value = ""; }} />
           <button className="btn" onClick={() => fileRef.current?.click()}>Import (replace)…</button>
           <button className="btn" onClick={() => {
-            const inp = document.createElement("input"); inp.type = "file"; inp.accept = ".json,application/json";
+            const inp = document.createElement("input"); inp.type = "file"; inp.accept = ".graphcraftrelate,.perspective.json,.json,application/json";
             inp.onchange = () => { const f = inp.files?.[0]; if (f) p.onImportPerspective!(f, "merge"); };
             inp.click();
           }}>Import (merge)…</button>

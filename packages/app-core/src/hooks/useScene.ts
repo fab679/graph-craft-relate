@@ -56,7 +56,17 @@ export function useScene(store: GraphStore, storage: Storage, drafts: DraftLists
   const [edgeSel, setEdgeSel] = useState<{ source: string; target: string; pred: string } | null>(null);
   const [inspAt, setInspAt] = useState<{ x: number; y: number } | null>(null);
   const [edgeAt, setEdgeAt] = useState<{ x: number; y: number } | null>(null);
-  const [cfg, setCfg] = useState(() => storage.load("cfg", { limit: 100, per: 15 }));
+  const [cfg, setCfg] = useState(() => {
+    const cur = storage.load("cfg", { limit: 1000, per: 15 });
+    // Old releases defaulted to 100. Bump that old default once; an explicit
+    // lower value after this migration is preserved.
+    if (storage.loadRaw("cfg-limit-1000") !== "1") {
+      if (cur.limit === 100) cur.limit = 1000;
+      storage.saveRaw("cfg-limit-1000", "1");
+      storage.save("cfg", cur);
+    }
+    return cur;
+  });
 
   const graph = useRef<GraphCanvasHandle>(null);
   const sceneRef = useRef<HTMLElement | null>(null);
@@ -165,7 +175,7 @@ export function useScene(store: GraphStore, storage: Storage, drafts: DraftLists
   };
   const fit = () => graph.current?.fit();
   const show = (f: Iterable<string>, select = false) => {
-    const add = [...f]; commit([...new Set([...ids, ...add])].slice(0, 600)); if (select) setSel(new Set(add)); fit();
+    const add = [...f]; commit([...new Set([...ids, ...add])].slice(0, 1000)); if (select) setSel(new Set(add)); fit();
   };
   const zoom = (f: number) => { zoomK.current = Math.min(8, Math.max(0.05, zoomK.current * f)); graph.current?.setZoom(zoomK.current); };
   const fitSelection = () => {
@@ -210,7 +220,7 @@ export function useScene(store: GraphStore, storage: Storage, drafts: DraftLists
     const clean = list.filter((i) => !i.startsWith(GROUP_PREFIX) && !store.isTempId(i));
     if (!v || !clean.length) return;
     const all = new Set(ids); (await Promise.all(clean.map((i) => store.neighbors(i, cfg.per, only)))).flat().forEach((i) => all.add(i));
-    commit([...all].slice(0, 600)); fit();
+    commit([...all].slice(0, 1000)); fit();
   };
   const openInspector = async (id: string, at?: { x: number; y: number }) => {
     if (!v || id.startsWith(GROUP_PREFIX)) return;

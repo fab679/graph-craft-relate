@@ -12,8 +12,8 @@ const ACCENT_LABEL: Record<Accent, string> = { indigo: "Indigo", forest: "Forest
 export function SettingsPage(p: { transport?: McpTransport; store: GraphStore; storage: Storage; projectLabel: string; onBack: () => void; omarchy?: OmarchyApi; version?: string }) {
   const theme = useTheme(p.storage, p.omarchy);
   const [cfg, setCfg] = useState<{ limit: number; per: number }>(() => {
-    const cur = p.storage.load<{ limit?: number; per?: number }>("cfg", { limit: 100, per: 15 });
-    return { limit: cur.limit ?? 100, per: cur.per ?? 15 };
+    const cur = p.storage.load<{ limit?: number; per?: number }>("cfg", { limit: 1000, per: 15 });
+    return { limit: cur.limit ?? 1000, per: cur.per ?? 15 };
   });
   const saveCfg = (next: { limit: number; per: number }) => {
     setCfg(next);
@@ -84,9 +84,9 @@ export function SettingsPage(p: { transport?: McpTransport; store: GraphStore; s
           <label className="pj-fieldwrap">
             <span className="pj-label">Max nodes per search</span>
             <input
-              className="pj-field" type="number" min={10} max={600}
+              className="pj-field" type="number" min={10} max={1000}
               value={cfg.limit}
-              onChange={(e) => saveCfg({ ...cfg, limit: Math.max(10, Math.min(600, Math.round(+e.target.value || 100))) })}
+              onChange={(e) => saveCfg({ ...cfg, limit: Math.max(10, Math.min(1000, Math.round(+e.target.value || 1000))) })}
             />
           </label>
           <label className="pj-fieldwrap">
@@ -99,7 +99,7 @@ export function SettingsPage(p: { transport?: McpTransport; store: GraphStore; s
           </label>
         </div>
         <p className="pj-help">
-          Caps pattern/search results and neighbour expansion. The canvas scene itself is capped at 600 nodes.
+          Caps pattern/search results and neighbour expansion. The canvas scene itself is capped at 1000 nodes.
         </p>
 
         <h2 className="pj-sub">Agent access (MCP)</h2>

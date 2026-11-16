@@ -88,5 +88,40 @@ function parseWith(input: string, v: SchemaView, split: boolean): Pattern[] {
   return build(slots, rels, [], v);
 }
 
+/** Parse a structural pattern such as `(any)-(any)-(any)` or
+ *  `(Person)-[:ACTED_IN]->(Movie)`. Returns [] when the text is ordinary
+ *  natural-language search, so the caller can fall back. */
+function parseStructural(input: string, v: SchemaView): Pattern[] {
+  const nodes = [...input.matchAll(/\(([^()]*)\)/g)];
+  if (nodes.length < 2) return [];
+  const typeOf = (raw: string): string | undefined | false => {
+    const s = raw.trim().replace(/^:/, "");
+    if (!s || /^(any|\*)$/i.test(s)) return undefined;
+    const hit = v.types.find((t) => norm(t) === norm(s));
+    return hit ?? false;
+  };
+  const slots: Slot[] = [];
+  for (const n of nodes) {
+    const t = typeOf(n[1]);
+    if (t === false) return [];
+    slots.push({ type: t, filters: [] });
+  }
+  const rels: (string | null)[] = [], forced: ("out" | "in" | undefined)[] = [];
+  for (let i = 0; i < nodes.length - 1; i++) {
+    const from = nodes[i].index! + nodes[i][0].length;
+    const to = nodes[i + 1].index!;
+    const gap = input.slice(from, to);
+    const m = gap.match(/\[\s*:?\s*([^\]]*?)\s*\]/);
+    const pred = m?.[1]?.trim() ?? "";
+    rels.push(!pred || /^(any|\*)$/i.test(pred) ? null : pred);
+    forced.push(gap.includes("<-") ? "in" : gap.includes("->") ? "out" : undefined);
+  }
+  return build(slots, rels, forced, v);
+}
+
 /** A type after a bare value is ambiguous ("Tom Hanks Movie"): try it as a new connected node first, then as that node's type. */
-export const parse = (input: string, v: SchemaView): Pattern[] => [...parseWith(input, v, true), ...parseWith(input, v, false)];
+export const parse = (input: string, v: SchemaView): Pattern[] => {
+  const structural = parseStructural(input, v);
+  if (structural.length) return structural;
+  return [...parseWith(input, v, true), ...parseWith(input, v, false)];
+};
