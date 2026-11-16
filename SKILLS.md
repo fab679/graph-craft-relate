@@ -234,7 +234,8 @@ skill they belong to; do not link outside the skill folder.
 - **Temp ids are temporary:** use `remap` or re-read after `sync_drafts`; scene
   history is cleared by sync.
 - **Scene ≠ database:** `get_scene` is the current view; `get_project` info is
-  DB counts; `add_to_scene`/`remove_from_scene` only change display.
+  DB counts; `add_to_scene`/`remove_from_scene`/`keep_only` only change display
+  (`keep_only` clears everything except the given ids or current selection).
 - **Multi-label nodes:** `labels[]` keeps every label; `cat` is the most
   specific (least frequent) label, so a common shared label does not take
   color/legend preference. Style by `cat`. Schema edges expand every endpoint

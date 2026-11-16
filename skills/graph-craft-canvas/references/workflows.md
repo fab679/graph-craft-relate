@@ -107,6 +107,10 @@ Use the **Time** panel (Timeline dock) for datetime ranges and playback, and
 **Analyze → Radius search** for spatial radius filtering; the query bar itself
 does not take arbitrary comparison or coordinate operators.
 
+To isolate a group, select it (or `select({ids})`) and call
+`keep_only()`; pass `ids` to skip the selection step. This only changes the
+scene, not the database.
+
 ## 4. Find the most important nodes
 
 ```

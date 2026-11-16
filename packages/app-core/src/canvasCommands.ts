@@ -127,6 +127,7 @@ export type CanvasCommands = {
   runSearch: (input: { query: string; limit?: number }) => Promise<{ matched: number; total: number }>;
   addToScene: (ids: string[]) => { added: number; total: number };
   removeFromScene: (ids: string[]) => { removed: number; total: number };
+  keepOnly: (input?: { ids?: string[] }) => { kept: number; removed: number; total: number };
   undo: () => boolean;
   redo: () => boolean;
   getImportModel: () => unknown;

@@ -61,7 +61,7 @@ export const DATA_TOOLS: Record<string, ToolDef> = {
     { confirm: z.literal(true), base_rev: baseRev }, (a) => ({ confirm: a.confirm }), { destructive: true }),
   load_sample: write("Load a sample of the graph into the canvas (seeds the sample graph when the database is empty).", "loadSample",
     { base_rev: baseRev }),
-  run_search: write("Search the graph and show matches on the canvas. Query syntax follows the app search bar.", "runSearch",
+  run_search: write("Search the graph and show matches on the canvas. Text is case-insensitive. Forms: natural (Person acted in Movie), structural ((any)-(any)-(any), (Person)-[:ACTED_IN]->(Movie)), terms ((Tom Cruise)-(ACTED_IN)-movies).", "runSearch",
     {
       query: z.string().describe("Search query."),
       limit: z.number().int().min(1).max(1000).optional().describe("Cap on matched nodes."),
@@ -72,6 +72,9 @@ export const DATA_TOOLS: Record<string, ToolDef> = {
     { ids: z.array(z.string()), base_rev: baseRev }, (a) => a.ids),
   remove_from_scene: write("Remove nodes from the canvas scene (does not delete data).", "removeFromScene",
     { ids: z.array(z.string()), base_rev: baseRev }, (a) => a.ids),
+  keep_only: write("Keep only the given nodes on the canvas and remove every other node from the scene (does not delete data). Omit ids to keep the current selection.", "keepOnly",
+    { ids: z.array(z.string()).optional().describe("Node ids to keep; defaults to the current selection."), base_rev: baseRev },
+    (a) => ({ ids: a.ids })),
   undo: write("Undo the last scene change.", "undo", { base_rev: baseRev }),
   redo: write("Redo the last undone scene change.", "redo", { base_rev: baseRev }),
 };

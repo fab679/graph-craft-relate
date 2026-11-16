@@ -470,6 +470,18 @@ function buildCommands(ref: { current: CanvasMcpDeps }): Partial<CanvasCommands>
       d.scene.commit(next);
       return { removed: d.scene.ids.length - next.length, total: next.length };
     },
+    keepOnly: (input) => {
+      const d = p();
+      const requested = cleanIds(input?.ids ?? [...d.scene.sel]);
+      if (!requested.length) throw new Error("selection_required: pass ids or select nodes");
+      const keep = new Set(requested);
+      const next = d.scene.ids.filter((id) => keep.has(id));
+      if (!next.length) throw new Error("not_on_scene: none of the requested nodes are on the canvas");
+      const removed = d.scene.ids.length - next.length;
+      d.scene.commit(next);
+      d.scene.graph.current?.fit();
+      return { kept: next.length, removed, total: next.length };
+    },
     undo: () => { const d = p(); const had = d.scene.past.length > 0; d.scene.undo(); return had; },
     redo: () => { const d = p(); const had = d.scene.future.length > 0; d.scene.redo(); return had; },
   };

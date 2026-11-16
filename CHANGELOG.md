@@ -7,6 +7,9 @@
   (“Keep only”), and each group’s “Only” button (show just that group).
 - The Omarchy mark now uses the supplied Omarchy logo and takes the active
   theme accent, including in the dock and on the Projects page.
+- Canvas MCP adds `keep_only({ids?})`: keep the given nodes (or the current
+  selection) and clear the rest of the scene. Skills document it alongside
+  `add_to_scene`/`remove_from_scene` and the three search forms.
 
 ## 0.1.4 — 2026-11-16
 

@@ -131,7 +131,8 @@ Choose names once and reuse them across the graph:
 
 `get_scene` is the current view; `get_project`/`info` reports database counts.
 They can differ. `add_to_scene`/`remove_from_scene` change display membership
-only; `create_node`/`create_edge` stage data and `sync_drafts` writes it;
+only; `keep_only({ids})` clears the rest of the scene (or pass no ids to keep
+the current selection); `create_node`/`create_edge` stage data and `sync_drafts` writes it;
 `delete_node`/`delete_edge` delete data immediately. If data seems missing,
 check scene membership, filters, pagination (`truncated`), and the project
 before assuming deletion.

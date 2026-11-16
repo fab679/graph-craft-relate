@@ -100,9 +100,12 @@ Legend: **R** read-only, **W** write, **D** destructive (explicit confirmation).
 | `sync_drafts` | W | `applySchema?` | Writes staged work. Returns `{ok,nodes,edges,edits,remap}` or `schema_review_required` + `schema`. |
 | `discard_drafts` | D | `confirm: true` | Drops staged work. |
 | `load_sample` | W | — | Shows a sample; seeds the sample graph if the DB is empty. |
-| `run_search` | W | `query`, `limit?` (≤1000) | Parses the app query syntax and adds matches to the scene. |
+| `run_search` | W | `query`, `limit?` (≤1000) | Parses the app query syntax and adds matches to the scene. Text is case-insensitive; terms work in structural patterns. |
 | `add_to_scene` | W | `ids` | Scene membership only. |
 | `remove_from_scene` | W | `ids` | Scene membership only. |
+| `keep_only` | W | `ids?` | Keeps the given ids (or the current selection) and removes every other node from the scene; data is untouched. |
+
+Search forms: natural (`Person acted in Movie`, `Person name "Tom Cruise" ACTED_IN Movie`), structural (`(any)-(any)-(any)`, `(Person)-[:ACTED_IN]->(Movie)`), and terms (`(Tom Cruise)-(ACTED_IN)-movies`, `(Keanu Reeves)-(acted_in)-(Movie)`, `(any)-(acted_in)-(any)`).
 
 ## Projects
 

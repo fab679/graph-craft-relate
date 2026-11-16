@@ -182,10 +182,11 @@ human wants the previous view, `list_perspectives` → `open_perspective`.
   `delete_group` (exact name), `collapse_group`, `expand_group`, `get_groups`.
 - **Inspect:** `open_inspector` (node), `open_edge` (relationship),
   `close_inspector`.
-- **Search/sample:** `run_search` parses the app query syntax and adds matches
-  to the scene; `load_sample` shows a sample (seeds the sample graph when the
-  DB is empty); `add_to_scene` / `remove_from_scene` change scene membership
-  only.
+- **Search/sample:** `run_search` parses the app query syntax (case-insensitive;
+  natural, structural, and term forms) and adds matches to the scene;
+  `load_sample` shows a sample (seeds the sample graph when the DB is empty);
+  `add_to_scene` / `remove_from_scene` / `keep_only` change scene membership
+  only (`keep_only` clears everything else).
 - **Exports:** `export_png` (image), `export_svg` (text),
   `export_perspective` (JSON).
 - **History:** `undo` / `redo` for scene membership/draft changes.

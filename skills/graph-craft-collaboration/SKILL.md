@@ -46,9 +46,9 @@ selection.
 - Human: select nodes (select tool or group **Select**), then **Keep only
   selected (clear the rest)** in the node/background context menu, **Keep only**
   in the Focus panel, or **Only** on a group row.
-- Agent: `get_selection` then `remove_from_scene` with the ids to drop; or
-  `add_to_scene` the keep set after confirming. This changes the scene, not the
-  database.
+- Agent: `keep_only()` keeps the current selection and clears the rest;
+  `keep_only({ids:[...]})` keeps an explicit set. `remove_from_scene` drops
+  named ids instead. This changes the scene, not the database.
 
 ## Answer questions about a whole graph
 
