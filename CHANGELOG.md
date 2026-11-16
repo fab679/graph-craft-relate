@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.1.6 — 2026-11-16
+
+- Omarchy keybindings no longer collide with the app: Super/Win combinations
+  are left to the window manager, and the canvas no longer swallows
+  modifier+Arrow/0/±/Enter. Bare app shortcuts still work when the app is
+  focused.
+- Saving a scene file now shows “Choose where to save…” immediately and uses an
+  absolute default path for the native dialog, so a GTK chooser cannot fail
+  silently on a bare filename.
+- The Scenes panel explains why Save/PNG/SVG/Scene file are disabled when the
+  canvas is empty.
+
 ## 0.1.5 — 2026-11-16
 
 - **Keep only selected** clears every unselected node from the scene in one

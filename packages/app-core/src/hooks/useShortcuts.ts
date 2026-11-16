@@ -22,19 +22,25 @@ export function useShortcuts(p: {
 }) {
   useEffect(() => {
     const f = (e: KeyboardEvent) => {
-      const el = e.target as HTMLElement, typing = /INPUT|TEXTAREA|SELECT/.test(el.tagName), m = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();
-      if (e.key === "Escape") { p.setCtx(null); p.setInsp(null); p.setTool("pointer"); p.setPanel(null); return; }
-      if (!typing && e.key === "/") { e.preventDefault(); p.openSearch(); return; }
-      if (!typing && !m && PANEL_KEYS[e.key]) { const id = PANEL_KEYS[e.key]; p.setPanel((x) => (x === id ? null : id)); return; }
-      if (!typing && !m && k === "l") { p.setPanel((x) => (x === "layers" ? null : "layers")); return; }
-      if (!typing && !m && (k === "v" || k === "s" || k === "c" || k === "n")) { p.setTool(k === "v" ? "pointer" : k === "s" ? "select" : k === "c" ? "connect" : "add"); return; }
-      if (!typing && !m && e.key === "0") { p.fit(); return; }
-      if (!typing && !m && k === "f") { p.actRef.current?.("Fit to selection"); return; }
-      if (!typing && !m && (e.key === "+" || e.key === "=")) { p.zoom(1.4); return; }
-      if (!typing && !m && (e.key === "-" || e.key === "_")) { p.zoom(1 / 1.4); return; }
-      if (!typing && !m && k === "t") { (e.shiftKey ? p.cycleAccent : p.cycleTheme)(); return; }
-      if (m && k === "s" && !e.shiftKey) { e.preventDefault(); p.syncRef.current?.(); return; }
-      if (!m || (typing && k !== "enter")) return;
+      const el = e.target as HTMLElement, typing = /INPUT|TEXTAREA|SELECT/.test(el.tagName), k = e.key.toLowerCase();
+      const mac = /Mac|iPhone|iPad/.test(navigator.platform);
+      // Super/Win belongs to the window manager (Omarchy binds Super+…);
+      // never swallow it. On macOS Meta is Cmd, so it is the app modifier.
+      if (!mac && e.metaKey) return;
+      const cmd = mac ? e.metaKey : e.ctrlKey;
+      const plain = !e.ctrlKey && !e.metaKey && !e.altKey;
+      if (plain && e.key === "Escape") { p.setCtx(null); p.setInsp(null); p.setTool("pointer"); p.setPanel(null); return; }
+      if (plain && !typing && e.key === "/") { e.preventDefault(); p.openSearch(); return; }
+      if (plain && !typing && PANEL_KEYS[e.key]) { const id = PANEL_KEYS[e.key]; p.setPanel((x) => (x === id ? null : id)); return; }
+      if (plain && !typing && k === "l") { p.setPanel((x) => (x === "layers" ? null : "layers")); return; }
+      if (plain && !typing && (k === "v" || k === "s" || k === "c" || k === "n")) { p.setTool(k === "v" ? "pointer" : k === "s" ? "select" : k === "c" ? "connect" : "add"); return; }
+      if (plain && !typing && e.key === "0") { p.fit(); return; }
+      if (plain && !typing && k === "f") { p.actRef.current?.("Fit to selection"); return; }
+      if (plain && !typing && (e.key === "+" || e.key === "=")) { p.zoom(1.4); return; }
+      if (plain && !typing && (e.key === "-" || e.key === "_")) { p.zoom(1 / 1.4); return; }
+      if (plain && !typing && k === "t") { (e.shiftKey ? p.cycleAccent : p.cycleTheme)(); return; }
+      if (cmd && k === "s" && !e.shiftKey) { e.preventDefault(); p.syncRef.current?.(); return; }
+      if (!cmd || (typing && k !== "enter")) return;
       const map: [boolean, string][] = [
         [k === "i", "Inspect"], [k === "e", "Expand selection"], [k === "r" && e.shiftKey, "Select related nodes"], [k === "a" && e.altKey, "Invert selection"],
         [k === "a" && !e.altKey, "Select all"], [k === "f", "Fit to selection"], [k === "h" && !e.shiftKey, "Dismiss"], [k === "h" && e.shiftKey, "Dismiss others"],

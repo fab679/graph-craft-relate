@@ -7,7 +7,7 @@ import {
   copyFile, exists, mkdir, readDir, readTextFile, remove, rename, writeTextFile,
 } from "@tauri-apps/plugin-fs";
 import { revealItemInDir } from "@tauri-apps/plugin-opener";
-import { join } from "@tauri-apps/api/path";
+import { homeDir, join } from "@tauri-apps/api/path";
 import type { FileSystem } from "@graph-craft/core";
 
 export const tauriFs: FileSystem = {
@@ -32,7 +32,11 @@ export const tauriFs: FileSystem = {
     return Array.isArray(picked) ? picked : [picked];
   },
   saveFile: async (title, defaultName, filters) => {
-    const picked = await pickSave({ title, defaultPath: defaultName, filters });
+    // An absolute default path avoids GTK treating a bare filename as a
+    // folder and opening an unusable chooser.
+    let defaultPath = defaultName;
+    try { defaultPath = await join(await homeDir(), defaultName); } catch { /* keep the bare name */ }
+    const picked = await pickSave({ title, defaultPath, filters });
     return picked ?? null;
   },
   reveal: (path) => revealItemInDir(path).then(() => {}),

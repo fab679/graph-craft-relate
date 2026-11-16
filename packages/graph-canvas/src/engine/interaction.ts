@@ -289,6 +289,9 @@ export function bind(st: EngineState) {
     c.setAttribute("role", "application");
     c.setAttribute("aria-label", "Graph canvas. Arrow keys move between connected nodes. Enter pins or unpins. Plus and minus zoom. Zero fits the view.");
     c.addEventListener("keydown", (e) => {
+      // Leave Super/Win, Ctrl, Alt and Cmd combinations to the OS/window
+      // manager; Omarchy uses Super+Arrows and Super+0/±.
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
       const dirs: Record<string, P> = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
       if (dirs[e.key]) {
         e.preventDefault();

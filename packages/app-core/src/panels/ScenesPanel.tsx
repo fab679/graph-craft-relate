@@ -36,9 +36,10 @@ export function ScenesPanel(p: {
         </label>
       )}
       <div className="row">
-        <button className="btn primary" disabled={!p.canSave} onClick={p.onSave}>Save</button>
-        <button className="btn" disabled={!p.canSave} onClick={p.onCopyLink}>Copy link</button>
+        <button className="btn primary" disabled={!p.canSave} onClick={p.onSave} title={p.canSave ? "Save this perspective" : "Add nodes to the canvas first"}>Save</button>
+        <button className="btn" disabled={!p.canSave} onClick={p.onCopyLink} title={p.canSave ? "Copy a link to this view" : "Add nodes to the canvas first"}>Copy link</button>
       </div>
+      {!p.canSave && <p className="hint">Add nodes to the canvas to save or export a scene.</p>}
       <h3 className="sub">Saved scenes</h3>
       {!p.scenes.length && <p className="hint">Nothing saved yet. Positions and view settings are stored.</p>}
       {p.scenes.map((s) => (
@@ -52,9 +53,9 @@ export function ScenesPanel(p: {
       ))}
       <h3 className="sub">Export current view</h3>
       <div className="row">
-        <button className="btn" disabled={!p.canExport} onClick={p.onPNG}>PNG</button>
-        <button className="btn" disabled={!p.canExport} onClick={p.onSVG}>SVG</button>
-        {p.onExportPerspective && <button className="btn" disabled={!p.canExport} onClick={p.onExportPerspective}>Scene file…</button>}
+        <button className="btn" disabled={!p.canExport} onClick={p.onPNG} title={p.canExport ? "Export PNG" : "Add nodes to the canvas first"}>PNG</button>
+        <button className="btn" disabled={!p.canExport} onClick={p.onSVG} title={p.canExport ? "Export SVG" : "Add nodes to the canvas first"}>SVG</button>
+        {p.onExportPerspective && <button className="btn" disabled={!p.canExport} onClick={p.onExportPerspective} title={p.canExport ? "Save a .graphcraftrelate file" : "Add nodes to the canvas first"}>Scene file…</button>}
       </div>
       <p className="hint">Perspective JSON saves nodes, layout positions, groups, and styling so it can be shared or reloaded.</p>
       {p.onImportPerspective && (

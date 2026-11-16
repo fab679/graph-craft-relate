@@ -561,7 +561,7 @@ export function Explorer({ store, storage, projects, mcpTransport, fs, auth, onL
                     <ScenesPanel
                       scenes={scenesApi.sceneList} sceneName={scenesApi.sceneName} setSceneName={scenesApi.setSceneName}
                       notes={sceneNotes} setNotes={setSceneNotes}
-                      canSave={ids.length > 0} onSave={scenesApi.saveScene} onCopyLink={scenesApi.link}
+                      canSave={ids.length > 0} onSave={() => scenesApi.saveScene()} onCopyLink={scenesApi.link}
                       onLoad={(s) => { const full = scenesApi.sceneList.find((x) => x.name === s.name); if (full) scenesApi.loadScene(full); }}
                       onDelete={(s) => { const n = scenesApi.sceneList.filter((x) => x.name !== s.name); scenesApi.setSceneList(n); scenesApi.saveScenes(n); }}
                       canExport={derived.derived.nodes.length > 0} onPNG={scenesApi.exportPNG} onSVG={scenesApi.exportSVG}

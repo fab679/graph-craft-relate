@@ -114,6 +114,7 @@ export function useScenes(p: {
     const text = JSON.stringify(s, null, 2);
     if (p.fs) {
       try {
+        p.setMsg("Choose where to save the scene…");
         const path = await p.fs.saveFile("Save scene", `${name.replace(/[^a-z0-9_-]+/gi, "_")}${SCENE_FILE_EXT}`, [
           { name: "Graph Craft scene", extensions: ["graphcraftrelate"] },
         ]);
@@ -198,8 +199,10 @@ export function useScenes(p: {
       ...vs,
     };
   };
-  const saveScene = (nameArg?: string) => {
-    const s = buildScene(nameArg);
+  const saveScene = (nameArg?: unknown) => {
+    // React passes the click event when this is used directly as onClick;
+    // only a real string is a scene name.
+    const s = buildScene(typeof nameArg === "string" ? nameArg : undefined);
     const next = [...sceneList.filter((x) => x.name !== s.name), s];
     setSceneList(next); saveScenes(next); setSceneName(""); p.setMsg(`Saved “${s.name}”`);
     return { saved: s.name, nodes: s.ids.length };
