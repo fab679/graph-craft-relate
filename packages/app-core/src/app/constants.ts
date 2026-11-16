@@ -2,7 +2,7 @@
 import type { Inspection } from "../store";
 
 export const ACTIONS = ["Clear Scene", "Undo", "Redo", "Inspect", "Expand selection", "Select related nodes", "Shortest path", "Dismiss", "Dismiss others", "Keep selected only",
-  "Dismiss single nodes", "Invert selection", "Select all", "Fit to selection", "Refresh Data", "Copy link"];
+  "Dismiss single nodes", "Delete selected permanently", "Invert selection", "Select all", "Fit to selection", "Refresh Data", "Copy link"];
 export const PALETTE = ["#4c8bf5", "#f5a623", "#50c878", "#e85d75", "#a78bfa", "#2dd4bf", "#f472b6", "#facc15"];
 export const GROUP_COLORS = ["#6366f1", "#f97316", "#10b981", "#ec4899", "#8b5cf6", "#eab308", "#06b6d4"];
 

@@ -41,7 +41,6 @@ export function ToolChipBar(p: {
           <button role="radio" aria-checked={p.shape === "lasso"} onClick={() => p.setShape("lasso")}>Lasso</button>
         </div>
       )}
-      {p.tool === "connect" && <input id="connect-rel-name" autoFocus className="field slim" style={{ width: 150 }} list="bloom-rels" aria-label="Relationship type to draw" placeholder="Relationship" value={p.newRel} onChange={(e) => p.setNewRel(e.target.value)} />}
     </div>
   );
 }

@@ -111,6 +111,10 @@ select.prop-input{flex:0 1 88px;font:inherit}
 .empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;pointer-events:none}.empty>*{pointer-events:auto}.empty h2{font-weight:500;color:var(--mut)}
 .nb{padding:4px 6px;border-radius:6px;display:flex;align-items:center;gap:6px;cursor:pointer}.nb:hover{background:var(--line)}.nb i{width:8px;height:8px}
 .acts{margin-top:8px;display:flex;gap:6px}.acts .btn{padding:4px 10px;font-size:12px}
+.rel-prompt{position:absolute;z-index:12;width:300px;max-width:calc(100% - 24px);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;box-shadow:0 12px 40px #000a;display:flex;flex-direction:column;gap:8px}
+.rel-prompt-title{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.rel-prompt .row{display:flex;gap:8px;justify-content:flex-end}
+.rel-prompt .hint{margin:0}
 .ctx{position:fixed;z-index:20;min-width:200px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:4px;box-shadow:0 8px 30px #000a;display:flex;flex-direction:column}
 .ctx button{border:0;background:none;color:var(--fg);text-align:left;padding:7px 10px;border-radius:6px;cursor:pointer;font-size:13px;display:flex}.ctx button:hover:not(:disabled){background:var(--line)}.ctx button:disabled{color:var(--mut);cursor:default}
 .ctx .sub{padding-left:22px;font-size:12px;color:var(--fg)}.ctx em{margin-left:auto;font-style:normal;color:var(--mut)}.ctx .note{padding:6px 10px;font-size:11px;color:var(--mut)}

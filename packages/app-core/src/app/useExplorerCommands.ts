@@ -123,6 +123,75 @@ export function useExplorerCommands(p: {
     });
   }, [nodes, derived, store, deleteNodeNow, askConfirm]);
 
+  const deleteNodesNow = useCallback(async (list: string[]): Promise<{ deleted: number; failed: { id: string; error: string }[] }> => {
+    const unique = [...new Set(list)].filter((id) => id && !id.startsWith(GROUP_PREFIX));
+    if (!unique.length) return { deleted: 0, failed: [] };
+    const temp = unique.filter((id) => store.isTempId(id));
+    const real = unique.filter((id) => !store.isTempId(id));
+    if (temp.length) {
+      const drop = new Set(temp);
+      draftState.setAddedNodes((a: any[]) => a.filter((n) => !drop.has(n.id)));
+      draftState.setAddedEdges((e: any[]) => e.filter((x) => !drop.has(x.source) && !drop.has(x.target)));
+    }
+    const failed: { id: string; error: string }[] = [];
+    for (const id of real) {
+      try { await store.deleteNode(id); }
+      catch (e) { failed.push({ id, error: e instanceof Error ? e.message : String(e) }); }
+    }
+    const gone = new Set([...temp, ...real.filter((id) => !failed.some((f) => f.id === id))]);
+    draftState.setNodeEdits((e: Record<string, any>) => Object.fromEntries(Object.entries(e).filter(([id]) => !gone.has(id))));
+    draftState.setEdgeEdits((e: Record<string, any>) => Object.fromEntries(Object.entries(e).filter(([, x]: any) => !gone.has(x.source) && !gone.has(x.target))));
+    draftState.setAddedEdges((e: any[]) => e.filter((x) => !gone.has(x.source) && !gone.has(x.target)));
+    groups.setGroups((gs: any[]) => gs.map((g) => ({ ...g, nodeIds: g.nodeIds.filter((x: string) => !gone.has(x)) })));
+    scene.commit(ids.filter((i) => !gone.has(i)));
+    scene.setSel(new Set());
+    if (scene.insp && gone.has(scene.insp.node.id)) scene.setInsp(null);
+    scene.setMsg(`Deleted ${gone.size} node${gone.size === 1 ? "" : "s"}${failed.length ? `; ${failed.length} failed` : ""}`);
+    return { deleted: gone.size, failed };
+  }, [store, draftState, scene, ids, groups]);
+
+  const deleteNodes = useCallback((list: string[]) => {
+    const clean = [...new Set(list)].filter((id) => id && !id.startsWith(GROUP_PREFIX));
+    if (!clean.length) return;
+    askConfirm({
+      title: `Delete ${clean.length} selected node${clean.length === 1 ? "" : "s"}?`,
+      message: `This permanently removes the selected node${clean.length === 1 ? "" : "s"} and every relationship attached to them from ${store.displayName}. This cannot be undone.`,
+      confirmLabel: "Delete permanently",
+      danger: true,
+      onConfirm: () => void deleteNodesNow(clean).catch(() => {}),
+    });
+  }, [deleteNodesNow, askConfirm, store.displayName]);
+
+  const deleteEdgesNow = useCallback(async (list: { source: string; target: string; pred: string }[]): Promise<{ deleted: number; failed: { edge: string; error: string }[] }> => {
+    const failed: { edge: string; error: string }[] = [];
+    let deleted = 0;
+    for (const e of list) {
+      const isLocal = draftState.addedEdges.some((x: any) => x.source === e.source && x.target === e.target && x.pred === e.pred);
+      if (isLocal) {
+        draftState.setAddedEdges((xs: any[]) => xs.filter((x) => !(x.source === e.source && x.target === e.target && x.pred === e.pred)));
+        deleted++;
+        continue;
+      }
+      try { await store.deleteEdge(e.source, e.target, e.pred); deleted++; }
+      catch (err) { failed.push({ edge: `${e.source} → ${e.target} (${e.pred})`, error: err instanceof Error ? err.message : String(err) }); }
+    }
+    draftState.setEdgeEdits((m: Record<string, any>) => Object.fromEntries(Object.entries(m).filter(([k]) => !list.some((e) => k === edgeKeyOf(e.source, e.target, e.pred)))));
+    scene.setIds([...ids]);
+    scene.setMsg(`Deleted ${deleted} relationship${deleted === 1 ? "" : "s"}${failed.length ? `; ${failed.length} failed` : ""}`);
+    return { deleted, failed };
+  }, [store, draftState, scene, ids]);
+
+  const deleteEdges = useCallback((list: { source: string; target: string; pred: string }[]) => {
+    if (!list.length) return;
+    askConfirm({
+      title: `Delete ${list.length} selected relationship${list.length === 1 ? "" : "s"}?`,
+      message: `This permanently removes the selected relationship${list.length === 1 ? "" : "s"} from ${store.displayName}. This cannot be undone.`,
+      confirmLabel: "Delete permanently",
+      danger: true,
+      onConfirm: () => void deleteEdgesNow(list).catch(() => {}),
+    });
+  }, [deleteEdgesNow, askConfirm, store.displayName]);
+
   const deleteEdgeNow = useCallback(async (source: string, target: string, pred: string): Promise<{ deleted: string }> => {
     const isLocal = draftState.addedEdges.some((e: any) => e.source === source && e.target === target && e.pred === pred);
     const drop = () => {
@@ -198,6 +267,7 @@ export function useExplorerCommands(p: {
       else scene.commit(ids.filter((i) => sel.has(i)));
     }
     else if (a === "Dismiss single nodes") { const c = new Set(p.links.flatMap((l: any) => [l.source, l.target])); scene.commit(ids.filter((i) => c.has(i))); }
+    else if (a === "Delete selected permanently") deleteNodes(s);
     else if (a === "Invert selection") scene.setSel(new Set(ids.filter((i) => !sel.has(i))));
     else if (a === "Select all") scene.setSel(new Set(ids));
     else if (a === "Fit to selection") scene.fitSelection();
@@ -206,13 +276,13 @@ export function useExplorerCommands(p: {
     else if (a === "Import files") p.setImportOpen(true);
     else if (a === store.syncLabel) void syncRef.current();
     setCtx(null);
-  }, [sel, scene, ids, p.links, scenesApi, store.syncLabel, p.setImportOpen, setCtx, drafts, askConfirm]);
+  }, [sel, scene, ids, p.links, scenesApi, store.syncLabel, p.setImportOpen, setCtx, drafts, askConfirm, deleteNodes]);
 
   const actRef = useRef(act) as MutableRefObject<(a: string) => void>;
   actRef.current = act;
 
   return {
     selectIds, selectNeighbours, invertSel, applySchema, saveAlgoGroups, saveAlgoGroupAt,
-    openCtxAt, deleteNode, deleteNodeNow, deleteEdge, deleteEdgeNow, act, actRef, syncRef,
+    openCtxAt, deleteNode, deleteNodeNow, deleteNodes, deleteNodesNow, deleteEdge, deleteEdgeNow, deleteEdges, deleteEdgesNow, act, actRef, syncRef,
   };
 }

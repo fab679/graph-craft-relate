@@ -6,7 +6,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { CanvasStateSnapshot } from "../canvasCommands";
 import { useCanvasMcpCommands } from "./useCanvasMcpCommands";
-import { CLOSE_REQUESTED_EVENT, EMPTY_PINNED, GROUP_PREFIX, OPEN_FILE_EVENT, PANEL_TITLES, QUIT_APPROVED_EVENT, STORE_RELOAD_EVENT, ACTIONS, type Ctx } from "./constants";
+import { CLOSE_REQUESTED_EVENT, EMPTY_PINNED, GROUP_PREFIX, OPEN_FILE_EVENT, PANEL_TITLES, QUIT_APPROVED_EVENT, STORE_RELOAD_EVENT, ACTIONS, type Ctx, type Scene } from "./constants";
 import { buildDockGroups, compactGroupMeta, footerStatus, toolHintFor } from "./dock-config";
 import { edgeKeyOf, inferValueType, type GraphStore, type ProjectStore, type Storage } from "../store";
 import { parse } from "../search/parse";
@@ -141,6 +141,9 @@ export function Explorer({ store, storage, projects, mcpTransport, fs, auth, onL
   const [ctx, setCtx] = useState<Ctx | null>(null);
   const [modal, setModal] = useState<null | "schema" | "analyze">(null);
   const [exportOpen, setExportOpen] = useState(false);
+  const [relPrompt, setRelPrompt] = useState<{ source: string; target: string; x: number; y: number } | null>(null);
+  const [relName, setRelName] = useState("");
+  const [relErr, setRelErr] = useState("");
   const [confirm, setConfirm] = useState<ConfirmOptions | null>(null);
   const askConfirm = (o: ConfirmOptions) => setConfirm(o);
   const closeVerdict = useRef<((v: boolean) => void) | null>(null);
@@ -160,6 +163,60 @@ export function Explorer({ store, storage, projects, mcpTransport, fs, auth, onL
     sceneList: scenesApi.sceneList, saveScenes: scenesApi.saveScenes, setSceneList: scenesApi.setSceneList,
     setMsg: scene.setMsg, edgeSel: scene.edgeSel, askConfirm, pos: scene.pos,
   });
+
+  /** Scene files with embedded snapshot data become drafts, so Sync writes
+   *  the imported nodes/edges into the project database. Files without a
+   *  snapshot keep the old view-only import path. */
+  const importSceneFile = async (file: File, mode: "replace" | "merge" = "replace") => {
+    try {
+      const text = await file.text();
+      const s = JSON.parse(text) as Scene;
+      if (!s || !Array.isArray(s.ids)) { scene.setMsg("Import failed: invalid scene file"); return; }
+      if (s.snapshot?.nodes?.length) {
+        const r = drafts.importSceneAsDrafts(s, mode);
+        if (!r.ok) { scene.setMsg(`Import failed: ${r.error}`); return; }
+        const mapped: Scene = {
+          ...s,
+          ids: r.ids,
+          pos: r.pos,
+          snapshot: undefined,
+          selection: (s.selection ?? []).map((id) => r.map.get(id) ?? id),
+          groups: ((s.groups ?? []) as { nodeIds?: string[]; [k: string]: unknown }[]).map((g) => ({ ...g, nodeIds: (g.nodeIds ?? []).map((id) => r.map.get(id) ?? id) })),
+        };
+        scenesApi.loadScene(mapped);
+        scenesApi.setSceneName(s.name || file.name.replace(/\.graphcraftrelate$|\.perspective\.json$|\.json$/i, ""));
+        if (typeof s.notes === "string") setSceneNotes(s.notes);
+        return;
+      }
+      await scenesApi.importPerspective(file, mode);
+    } catch (e) {
+      scene.setMsg(e instanceof Error ? `Import failed: ${e.message}` : "Import failed");
+    }
+  };
+
+  /** Open the relationship naming prompt at the midpoint of the two nodes
+   *  instead of parking it at the bottom of the canvas. */
+  const openRelPrompt = useCallback((source: string, target: string) => {
+    const pos = scene.graph.current?.getPositions([source, target]) ?? {};
+    const a = pos[source], b = pos[target], view = scene.graph.current?.getView();
+    let x = 160, y = 160;
+    if (a && b && view) {
+      x = ((a.x + b.x) / 2) * view.k + view.x;
+      y = ((a.y + b.y) / 2) * view.k + view.y;
+    }
+    setRelPrompt({ source, target, x, y });
+    setRelName(drafts.newRel);
+    setRelErr("");
+  }, [scene, drafts.newRel]);
+
+  const submitRel = useCallback(() => {
+    if (!relPrompt) return;
+    const pred = relName.trim();
+    if (!pred) { setRelErr("Name the relationship"); return; }
+    const r = drafts.connectNodes(relPrompt.source, relPrompt.target, pred);
+    if (!r.ok) { setRelErr(r.error ?? "Could not add relationship"); return; }
+    setRelPrompt(null); setRelName(""); setRelErr("");
+  }, [relPrompt, relName, drafts]);
 
   const [stylePick, setStylePick] = useState<{ kind: "icon" | "labels"; type: string } | null>(null);
   const [seed, setSeed] = useState({ q: "", n: 0 });
@@ -206,7 +263,7 @@ export function Explorer({ store, storage, projects, mcpTransport, fs, auth, onL
     };
   }, []);
   const importFileRef = useRef<(file: File) => void>(() => {});
-  importFileRef.current = (file: File) => void scenesApi.importPerspective(file);
+  importFileRef.current = (file: File) => void importSceneFile(file);
   useEffect(() => {
     const onFile = (e: Event) => {
       const d = (e as CustomEvent).detail as { name?: string; text?: string } | undefined;
@@ -429,7 +486,7 @@ export function Explorer({ store, storage, projects, mcpTransport, fs, auth, onL
           onSelect={scene.setSelected}
           onSelection={(s) => scene.setSel(new Set(s))}
           onAddNode={drafts.addNode}
-          onConnect={drafts.connectNodes}
+          onConnect={openRelPrompt}
           onOpenDetails={(kind, id) => {
             if (kind === "node") scene.openInspector(id, drafts.clickPos.current);
             else { const e = derived.edgeById.get(id); if (e) scene.openEdgePanel({ source: e.source, target: e.target, pred: e.label ?? "" }, drafts.clickPos.current); }
@@ -541,7 +598,7 @@ export function Explorer({ store, storage, projects, mcpTransport, fs, auth, onL
                 )}
               >
                   {theme.panel === "layout" && <LayoutPanel layout={ui.layout} onLayout={(k: LayoutKind) => { ui.setLayout(k); scene.graph.current?.applyLayout(k); }} geoCount={geoCount} total={derived.nodeInputs.length} basemap={ui.basemap} setBasemap={ui.setBasemap} />}
-                  {theme.panel === "focus" && <FocusPanel hops={ui.hops} setHops={ui.setHops} hide={ui.hideOthers} setHide={ui.setHideOthers} hasNode={!!scene.selected} selCount={sel.size} onNeighbours={cmds.selectNeighbours} onInvert={cmds.invertSel} onClear={() => scene.graph.current?.selectNode(null)} onKeep={() => cmds.act("Keep selected only")} />}
+                  {theme.panel === "focus" && <FocusPanel hops={ui.hops} setHops={ui.setHops} hide={ui.hideOthers} setHide={ui.setHideOthers} hasNode={!!scene.selected} selCount={sel.size} onNeighbours={cmds.selectNeighbours} onInvert={cmds.invertSel} onClear={() => scene.graph.current?.selectNode(null)} onKeep={() => cmds.act("Keep selected only")} onDelete={() => cmds.deleteNodes([...sel])} />}
                   {theme.panel === "analyze" && analyzePanel}
                   {theme.panel === "time" && <TimePanel keys={derived.timeKeys} time={derived.time} setTime={derived.setTime} playing={derived.playing} setPlaying={derived.setPlaying} />}
                   {theme.panel === "groups" && (
@@ -565,7 +622,7 @@ export function Explorer({ store, storage, projects, mcpTransport, fs, auth, onL
                       onLoad={(s) => { const full = scenesApi.sceneList.find((x) => x.name === s.name); if (full) scenesApi.loadScene(full); }}
                       onDelete={(s) => { const n = scenesApi.sceneList.filter((x) => x.name !== s.name); scenesApi.setSceneList(n); scenesApi.saveScenes(n); }}
                       canExport={derived.derived.nodes.length > 0} onPNG={scenesApi.exportPNG} onSVG={scenesApi.exportSVG}
-                      onExportPerspective={() => setExportOpen(true)} onImportPerspective={scenesApi.importPerspective}
+                      onExportPerspective={() => setExportOpen(true)} onImportPerspective={importSceneFile}
                       onImport={importer ? () => setImportOpen(true) : undefined}
                     />
                   )}
@@ -625,6 +682,31 @@ export function Explorer({ store, storage, projects, mcpTransport, fs, auth, onL
             </PanelModal>
           )}
         </div>
+        {relPrompt && (() => {
+          const w = scene.sceneRef.current?.clientWidth ?? 900;
+          const h = scene.sceneRef.current?.clientHeight ?? 700;
+          const left = Math.max(12, Math.min(relPrompt.x - 150, w - 312));
+          const top = Math.max(12, Math.min(relPrompt.y - 72, h - 170));
+          return (
+            <div className="rel-prompt" style={{ left, top }} onPointerDown={(e) => e.stopPropagation()}>
+              <div className="rel-prompt-title">New relationship</div>
+              <input
+                autoFocus className="field" aria-label="Relationship type" placeholder="e.g. ACTED_IN"
+                value={relName} onChange={(e) => { setRelName(e.target.value); setRelErr(""); }}
+                onKeyDown={(e) => {
+                  e.stopPropagation();
+                  if (e.key === "Enter") { e.preventDefault(); submitRel(); }
+                  else if (e.key === "Escape") { e.preventDefault(); setRelPrompt(null); setRelErr(""); }
+                }}
+              />
+              {relErr && <p className="hint">{relErr}</p>}
+              <div className="row">
+                <button className="btn primary" disabled={!relName.trim()} onClick={submitRel}>Connect</button>
+                <button className="btn" onClick={() => { setRelPrompt(null); setRelErr(""); }}>Cancel</button>
+              </div>
+            </div>
+          );
+        })()}
         {ctx && (
           <ContextMenu
             ctx={ctx} selNodes={selNodes} two={two} ends={algo.ends} act={cmds.act} setCtx={setCtx}

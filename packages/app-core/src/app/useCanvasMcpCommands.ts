@@ -368,12 +368,32 @@ function buildCommands(ref: { current: CanvasMcpDeps }): Partial<CanvasCommands>
     exportPerspective: (name) => name ? findPerspective(name) : p().scenesApi.buildScene(),
     importPerspective: (input) => {
       const d = p();
-      const s = input.scene as { ids?: unknown; name?: unknown } | null;
+      const s = input.scene as {
+        ids?: unknown; name?: unknown; notes?: unknown; snapshot?: { nodes?: unknown[] }; selection?: string[];
+        groups?: { nodeIds?: string[]; [k: string]: unknown }[]; pos?: Record<string, [number, number]>;
+      } | null;
       if (!s || !Array.isArray(s.ids)) throw new Error("invalid_perspective: scene.ids[] is required");
       const name = typeof s.name === "string" && s.name.trim() ? s.name.trim() : "Imported perspective";
+      if (s.snapshot?.nodes?.length && input.asDrafts !== false) {
+        const r = d.drafts.importSceneAsDrafts(s as never, input.mode ?? "replace");
+        if (!r.ok) throw new Error(`invalid_perspective: ${r.error}`);
+        const mapped = {
+          ...s,
+          name,
+          ids: r.ids,
+          pos: r.pos,
+          snapshot: undefined,
+          selection: (s.selection ?? []).map((id) => r.map.get(id) ?? id),
+          groups: (s.groups ?? []).map((g) => ({ ...g, nodeIds: (g.nodeIds ?? []).map((id) => r.map.get(id) ?? id) })),
+        };
+        d.scenesApi.loadScene(mapped as never);
+        d.scenesApi.setSceneName(name);
+        d.setNotes(typeof s.notes === "string" ? s.notes : "");
+        return { loaded: name, nodes: r.ids.length, drafts: r.nodes, edges: r.edges };
+      }
       d.scenesApi.loadScene({ ...(s as object), name } as never);
       d.scenesApi.setSceneName(name);
-      d.setNotes(typeof (s as { notes?: unknown }).notes === "string" ? (s as { notes: string }).notes : "");
+      d.setNotes(typeof s.notes === "string" ? s.notes : "");
       return { loaded: name, nodes: (s.ids as unknown[]).length };
     },
 
@@ -407,6 +427,7 @@ function buildCommands(ref: { current: CanvasMcpDeps }): Partial<CanvasCommands>
       }
       return d.cmds.deleteNodeNow(input.id);
     },
+    deleteNodes: async (ids) => p().cmds.deleteNodesNow(ids),
     createEdge: (input) => {
       const r = p().drafts.connectNodes(input.source, input.target, input.pred);
       if (!r.ok) throw new Error(r.error ?? "edge_failed");
@@ -420,6 +441,7 @@ function buildCommands(ref: { current: CanvasMcpDeps }): Partial<CanvasCommands>
       if (!exists) throw new Error(`unknown_edge: ${input.source} -[${input.pred}]-> ${input.target}`);
       return d.cmds.deleteEdgeNow(input.source, input.target, input.pred);
     },
+    deleteEdges: async (edges) => p().cmds.deleteEdgesNow(edges),
     syncDrafts: (input) => p().drafts.syncForAgent(!!input?.applySchema),
     getDrafts: () => {
       const d = p();

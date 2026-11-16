@@ -17,7 +17,12 @@ export const PERSPECTIVE_TOOLS: Record<string, ToolDef> = {
     (a) => ({ name: a.name, confirm: a.confirm }), { destructive: true }),
   export_perspective: read("Export a perspective as JSON text (saved name, or the current scene when omitted).", "exportPerspective",
     { name: z.string().optional().describe("Perspective name; omit for the current scene.") }, (a) => a.name),
-  import_perspective: write("Load a perspective object into the live canvas (replaces the current scene).", "importPerspective",
-    { scene: z.record(z.string(), z.unknown()).describe("Perspective JSON with an ids[] array."), base_rev: baseRev },
-    (a) => ({ scene: a.scene })),
+  import_perspective: write("Load a perspective object. Embedded snapshot nodes/edges become drafts by default (sync_drafts writes them to the database); mode merge dedupes against nodes already on the canvas.", "importPerspective",
+    {
+      scene: z.record(z.string(), z.unknown()).describe("Perspective JSON with an ids[] array."),
+      mode: z.enum(["replace", "merge"]).optional().describe("replace (default) or merge with the current scene."),
+      asDrafts: z.boolean().optional().describe("Default true when the scene has embedded node data; false loads the view only."),
+      base_rev: baseRev,
+    },
+    (a) => ({ scene: a.scene, mode: a.mode, asDrafts: a.asDrafts })),
 };

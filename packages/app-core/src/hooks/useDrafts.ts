@@ -166,6 +166,84 @@ export function useDrafts(
     return { ok: true };
   };
 
+  /** Turn a scene file's snapshot into draft nodes/edges so Sync writes it
+   *  into the project database (and Schema/Legend can see the new types). */
+  const importSceneAsDrafts = (scene: Scene, mode: "replace" | "merge" = "replace"): {
+    ok: boolean; error?: string; nodes: number; edges: number; ids: string[];
+    pos: Record<string, [number, number]>; map: Map<string, string>;
+  } => {
+    const snap = scene.snapshot;
+    if (!snap?.nodes?.length) return { ok: false, error: "Scene has no embedded node data", nodes: 0, edges: 0, ids: [], pos: {}, map: new Map() };
+    const keyOf = (cat: string, props: Record<string, any>) => {
+      const label = String(props.name ?? props.title ?? "").trim().toLowerCase();
+      return label ? `${cat}\u0000${label}` : "";
+    };
+    // Reuse existing scene/draft nodes by id or by category+caption. Merge
+    // must not clone nodes that are already on the canvas (or in the DB).
+    const existingByKey = new Map<string, string>();
+    for (const n of [...p.nodes, ...addedNodes]) {
+      const k = keyOf(n.cat, n.props);
+      if (k) existingByKey.set(k, n.id);
+    }
+    const map = new Map<string, string>();
+    const nodes: GNode[] = [];
+    const pos: Record<string, [number, number]> = {};
+    let n = nodeCounter.current;
+    for (const sn of snap.nodes) {
+      const type = String(sn.cat || "Node").trim();
+      if (!validSchemaName(type)) continue;
+      const props = { ...(sn.props ?? {}) };
+      if (typeof props.name !== "string" || !props.name) {
+        props.name = typeof props.title === "string" && props.title ? props.title : `${type} ${n}`;
+      }
+      const k = keyOf(type, props);
+      const reuse = (p.ids.includes(sn.id) || addedNodes.some((x) => x.id === sn.id) ? sn.id : undefined)
+        ?? (k ? existingByKey.get(k) : undefined);
+      if (reuse) { map.set(sn.id, reuse); continue; }
+      const id = store.makeTempId(`bloom${Date.now().toString(36)}${n++}`);
+      const pt = scene.pos?.[sn.id];
+      const node: GNode = { id, cat: type, labels: sn.labels, props, ...(pt ? { x: pt[0], y: pt[1] } : {}) };
+      p.pos.current?.set(id, node);
+      if (pt) pos[id] = [pt[0], pt[1]];
+      if (k) existingByKey.set(k, id);
+      map.set(sn.id, id);
+      nodes.push(node);
+    }
+    if (!map.size) return { ok: false, error: "No importable nodes in the scene", nodes: 0, edges: 0, ids: [], pos: {}, map };
+    const newSet = new Set(nodes.map((x) => x.id));
+    const hasEdge = (source: string, target: string, pred: string) =>
+      p.links.some((l) => l.source === source && l.target === target && l.pred === pred) ||
+      addedEdges.some((e) => e.source === source && e.target === target && e.pred === pred);
+    const edges: GLink[] = [];
+    for (const se of snap.edges ?? []) {
+      const source = map.get(se.source), target = map.get(se.target);
+      if (!source || !target) continue;
+      if (hasEdge(source, target, se.pred)) continue;
+      // Both endpoints already exist: the relationship is already in the
+      // database even if it is not on the current canvas. Do not duplicate it.
+      if (!newSet.has(source) && !newSet.has(target)) continue;
+      edges.push({ source, target, pred: se.pred, ...(se.facets ? { facets: { ...se.facets } } : {}) });
+    }
+    nodeCounter.current = n;
+    const newIds = nodes.map((x) => x.id);
+    const mappedIds = [...new Set(map.values())];
+    if (mode === "replace") {
+      setAddedNodes(nodes);
+      setAddedEdges(edges);
+      p.commit(mappedIds);
+    } else {
+      setAddedNodes((a) => [...a, ...nodes]);
+      setAddedEdges((e) => [...e, ...edges]);
+      p.commit([...p.ids, ...newIds]);
+    }
+    p.setSel(new Set(newIds.length ? newIds : mappedIds));
+    p.setMsg(nodes.length
+      ? `Imported ${nodes.length} new nodes and ${edges.length} relationships as drafts — sync to save`
+      : "Scene already matches the canvas — nothing new to sync");
+    const ids = mode === "merge" ? [...p.ids, ...newIds] : mappedIds;
+    return { ok: true, nodes: nodes.length, edges: edges.length, ids, pos, map };
+  };
+
   const remapIds = (map: Map<string, string>) => {
     const R = (id: string) => map.get(id) ?? id;
     const np = new Map<string, GNode>();
@@ -405,7 +483,7 @@ export function useDrafts(
 
   return {
     newRel, setNewRel, pendingCreate, setPendingCreate, schemaReview, setSchemaReview,
-    clickPos, addNode, saveCreated, createDraftNode, connectNodes, remapIds,
+    clickPos, addNode, saveCreated, createDraftNode, connectNodes, importSceneAsDrafts, remapIds,
     sync, doSync, syncForAgent, applySchemaReview, syncThen, cancelAfterSync,
     setNodeProp, delNodeProp, curEdgeFacets, setEdgeFacet, delEdgeFacet, discardDraft, discardDraftNow, dirtyCount,
   };

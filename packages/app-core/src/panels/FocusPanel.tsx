@@ -9,6 +9,7 @@ export function FocusPanel(p: {
   onInvert: () => void;
   onClear: () => void;
   onKeep: () => void;
+  onDelete: () => void;
 }) {
   return (
     <>
@@ -50,6 +51,7 @@ export function FocusPanel(p: {
         <button className="btn" onClick={p.onInvert}>Invert</button>
         <button className="btn" disabled={!p.selCount} onClick={p.onClear}>Clear</button>
         <button className="btn" disabled={!p.selCount} onClick={p.onKeep}>Keep only</button>
+        <button className="btn danger" disabled={!p.selCount} onClick={p.onDelete}>Delete selected…</button>
       </div>
       <p className="hint">{p.selCount} selected</p>
     </>

@@ -32,12 +32,14 @@ export function ContextMenu(p: {
         <button onClick={() => p.setEnd(!p.ends.from || (p.ends.from && p.ends.to) ? "from" : "to", ctx.id!)}>Set as path {(!p.ends.from || (p.ends.from && p.ends.to)) ? "start" : "end"}</button>
         <button onClick={() => p.act("Dismiss")}>Remove from canvas</button><button onClick={() => p.act("Keep selected only")}>Keep only selected (clear the rest)</button>
         <button onClick={() => { const id = ctx.id!; p.setCtx(null); p.deleteNode(id); }}>Delete permanently…</button>
+        {p.selNodes.length > 0 && <button onClick={() => { p.setCtx(null); p.act("Delete selected permanently"); }}>Delete selected permanently…</button>}
       </> : ctx.edge ? <>
         <button onClick={() => p.openEdgePanel(ctx.edge!, { x: ctx.x, y: ctx.y })}>Inspect relationship</button>
         <button onClick={() => { const e = ctx.edge!; p.setCtx(null); p.onHideRel(e.pred); }}>Hide all {ctx.edge!.pred || "relationships"}</button>
         <button onClick={() => { const e = ctx.edge!; p.setCtx(null); p.deleteEdge(e.source, e.target, e.pred); }}>Delete permanently…</button>
       </> : <>
         {p.selNodes.length > 0 && <button onClick={() => p.act("Keep selected only")}>Keep selected only (clear the rest)</button>}
+        {p.selNodes.length > 0 && <button onClick={() => p.act("Delete selected permanently")}>Delete selected permanently…</button>}
         {[["Select all", "Select all"], ["Invert selection", "Invert selection"], ["Dismiss single nodes", "Remove single nodes"], ["Fit to selection", "Fit to selection"], ["Undo", "Undo"], ["Redo", "Redo"], ["Refresh Data", "Refresh Data"], ["Clear Scene", "Clear Scene"]].map(([a, label]) => <button key={a} onClick={() => p.act(a)}>{label}</button>)}
       </>}
     </div>

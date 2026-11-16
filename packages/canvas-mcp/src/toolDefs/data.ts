@@ -44,6 +44,16 @@ export const DATA_TOOLS: Record<string, ToolDef> = {
       base_rev: baseRev,
     },
     (a) => ({ source: a.source, target: a.target, pred: a.pred })),
+  delete_nodes: write("Delete several nodes and their incident relationships from the database. Requires confirm: true.", "deleteNodes",
+    { ids: z.array(z.string()).min(1), confirm: z.literal(true).describe("Must be true; destructive and irreversible."), base_rev: baseRev },
+    (a) => a.ids, { destructive: true }),
+  delete_edges: write("Delete several relationships from the database. Requires confirm: true.", "deleteEdges",
+    {
+      edges: z.array(z.object({ source: z.string(), target: z.string(), pred: z.string() })).min(1),
+      confirm: z.literal(true).describe("Must be true; destructive and irreversible."),
+      base_rev: baseRev,
+    },
+    (a) => a.edges, { destructive: true }),
   delete_edge: write("Delete a relationship from the database. Requires confirm: true.", "deleteEdge",
     {
       source: z.string(), target: z.string(), pred: z.string(),

@@ -173,12 +173,16 @@ export function useScenes(p: {
   const loadScene = (s: Scene) => {
     setSceneName(s.name);
     Object.entries(s.pos || {}).forEach(([id, [x, y]]) => p.pos.current?.set(id, { id, cat: "Node", props: {}, x, y }));
-    if (p.snapshotRef) p.snapshotRef.current = s.snapshot ?? null;
+    // Clear any old snapshot before the empty-scene flush; the new one must
+    // survive until the imported ids are set, otherwise a project whose DB
+    // lacks those ids hydrates bare ids instead of the file's snapshot.
+    if (p.snapshotRef) p.snapshotRef.current = null;
     p.applyViewState(s);
     // drop first so the engine re-adds every node at its saved position
     p.setPast((past) => [...past, { ids: p.ids, drafts: null }]); p.setFuture([]);
     p.setIds([]);
     setTimeout(() => {
+      if (p.snapshotRef) p.snapshotRef.current = s.snapshot ?? null;
       p.setIds(s.ids || []);
       if (s.layout) p.graph.current?.applyLayout(s.layout as LayoutKind);
       setTimeout(() => {

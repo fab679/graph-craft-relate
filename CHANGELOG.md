@@ -1,5 +1,33 @@
 # Changelog
 
+## 0.1.7 — 2026-11-16
+
+- Scene import no longer filters the native file chooser to JSON MIME types.
+  The chooser now shows `.graphcraftrelate` files (and JSON); the import still
+  validates the selected file's content.
+- Importing a scene with embedded snapshot data now creates **draft** nodes and
+  relationships, so the Sync button appears and Sync writes them into the
+  project database (Schema/Legend then reflect the new types). Files without a
+  snapshot keep the view-only path.
+- Merge dedupes against nodes already on the canvas by id or category+caption,
+  and skips relationships already present. Importing the same subgraph twice no
+  longer clones it.
+- The canvas MCP `import_perspective` accepts `mode: "merge"` and `asDrafts`;
+  embedded data becomes drafts by default.
+- Add bulk permanent delete: selected nodes (with their relationships) from the
+  Focus panel/context menu, plus `delete_nodes` / `delete_edges` MCP tools.
+- The relationship-naming prompt now appears at the midpoint of the two nodes
+  being connected instead of at the bottom of the canvas.
+- Fix the Save perspective button: React passed the click event as the scene
+  name, so `buildScene` threw and nothing happened. The handler now passes no
+  argument and ignores non-string names.
+- Omarchy Super/Win combinations pass through to the window manager; the canvas
+  no longer swallows modifier+Arrow/0/±/Enter.
+- Scene file export shows “Choose where to save…” and uses an absolute default
+  path for the native dialog.
+- The Scenes panel explains why Save/PNG/SVG/Scene file are disabled on an
+  empty canvas.
+
 ## 0.1.6 — 2026-11-16
 
 - Omarchy keybindings no longer collide with the app: Super/Win combinations
