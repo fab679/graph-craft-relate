@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.5 — 2026-11-16
+
+- **Keep only selected** clears every unselected node from the scene in one
+  step. It is in the node context menu and background menu, the Focus panel
+  (“Keep only”), and each group’s “Only” button (show just that group).
+- The Omarchy mark now uses the supplied Omarchy logo and takes the active
+  theme accent, including in the dock and on the Projects page.
+
 ## 0.1.4 — 2026-11-16
 
 - Search is case-insensitive: `interstellar`, `Interstellar` and

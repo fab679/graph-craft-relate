@@ -17,6 +17,7 @@ export function GroupsPanel(p: {
   onCycleVis: (id: string) => void;
   onDelete: (id: string) => void;
   onSelect: (g: GroupInput) => void;
+  onOnly: (g: GroupInput) => void;
   onToggle: (g: GroupInput) => void;
 }) {
   const hiddenCount = p.groups.filter((g) => p.vis[g.id] === "hidden").length;
@@ -44,6 +45,7 @@ export function GroupsPanel(p: {
                 <Icon name={eye.icon} size={15} strokeWidth={1.8} />
               </button>
               <button className="btn sm" onClick={() => p.onSelect(g)}>Select</button>
+              <button className="btn sm" onClick={() => p.onOnly(g)}>Only</button>
               <button className="btn sm" onClick={() => p.onToggle(g)}>{isCollapsed ? "Expand" : "Collapse"}</button>
               <button className="x" aria-label="Delete group" onClick={() => p.onDelete(g.id)}><Icon name="close" size={14} strokeWidth={1.8} /></button>
             </div>

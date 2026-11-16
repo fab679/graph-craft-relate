@@ -541,7 +541,7 @@ export function Explorer({ store, storage, projects, mcpTransport, fs, auth, onL
                 )}
               >
                   {theme.panel === "layout" && <LayoutPanel layout={ui.layout} onLayout={(k: LayoutKind) => { ui.setLayout(k); scene.graph.current?.applyLayout(k); }} geoCount={geoCount} total={derived.nodeInputs.length} basemap={ui.basemap} setBasemap={ui.setBasemap} />}
-                  {theme.panel === "focus" && <FocusPanel hops={ui.hops} setHops={ui.setHops} hide={ui.hideOthers} setHide={ui.setHideOthers} hasNode={!!scene.selected} selCount={sel.size} onNeighbours={cmds.selectNeighbours} onInvert={cmds.invertSel} onClear={() => scene.graph.current?.selectNode(null)} />}
+                  {theme.panel === "focus" && <FocusPanel hops={ui.hops} setHops={ui.setHops} hide={ui.hideOthers} setHide={ui.setHideOthers} hasNode={!!scene.selected} selCount={sel.size} onNeighbours={cmds.selectNeighbours} onInvert={cmds.invertSel} onClear={() => scene.graph.current?.selectNode(null)} onKeep={() => cmds.act("Keep selected only")} />}
                   {theme.panel === "analyze" && analyzePanel}
                   {theme.panel === "time" && <TimePanel keys={derived.timeKeys} time={derived.time} setTime={derived.setTime} playing={derived.playing} setPlaying={derived.setPlaying} />}
                   {theme.panel === "groups" && (
@@ -553,7 +553,7 @@ export function Explorer({ store, storage, projects, mcpTransport, fs, auth, onL
                       onDescribe={(id, description) => groups.setGroups((gs) => gs.map((g) => (g.id === id ? { ...g, description } : g)))}
                       onCycleVis={groups.cycleGroupVis}
                       onDelete={(id) => { groups.setGroupVis((vis) => { const { [id]: _v, ...rest } = vis; return rest; }); groups.setGroups((gs) => gs.filter((g) => g.id !== id)); groups.setCollapsed((cc) => { const { [id]: _x, ...rest } = cc; return rest; }); }}
-                      onSelect={(g) => cmds.selectIds(g.nodeIds)}
+                      onSelect={(g) => cmds.selectIds(g.nodeIds)} onOnly={(g) => { const keep = new Set(g.nodeIds); const next = ids.filter((id) => keep.has(id)); if (!next.length) scene.setMsg("That group has no nodes on the canvas"); else scene.commit(next); }}
                       onToggle={(g) => (g.id in groups.collapsed ? groups.expandGroup(g.id) : groups.collapseGroup(g))}
                     />
                   )}

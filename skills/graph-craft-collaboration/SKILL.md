@@ -41,6 +41,15 @@ selection.
 - If the answer requires data not loaded, `get_node` can read from the DB;
   `add_to_scene`/`expand` can show neighbours.
 
+## Isolate a selection or group
+
+- Human: select nodes (select tool or group **Select**), then **Keep only
+  selected (clear the rest)** in the node/background context menu, **Keep only**
+  in the Focus panel, or **Only** on a group row.
+- Agent: `get_selection` then `remove_from_scene` with the ids to drop; or
+  `add_to_scene` the keep set after confirming. This changes the scene, not the
+  database.
+
 ## Answer questions about a whole graph
 
 Each project is an isolated graph, and the canvas MCP reads the **open**

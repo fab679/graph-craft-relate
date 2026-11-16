@@ -41,7 +41,10 @@ For production, choose one:
 - **Object storage/CDN** (S3, R2, Cloudflare): upload signed artifacts and
   `latest.json`; use an HTTPS endpoint.
 - **GitHub Pages**: fine for small beta bundles; respect Pages size limits and
-  keep the manifest public.
+  keep the manifest public. Pages rejects files over 100 MB, so the Linux
+  AppImage is attached to a release on the public Pages repository and
+  `updates/latest.json` points at that release asset. The manifest itself is
+  small and lives on Pages.
 
 Never put a GitHub token in the app to read private release assets.
 

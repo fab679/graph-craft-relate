@@ -1454,7 +1454,7 @@ dependencies = [
 
 [[package]]
 name = "graph-craft-relate"
-version = "0.1.4"
+version = "0.1.5"
 dependencies = [
  "notify",
  "regex",

@@ -189,8 +189,14 @@ export function useExplorerCommands(p: {
     else if (a === "Expand selection") scene.expand(s);
     else if (a === "Select related nodes") scene.related();
     else if (a === "Shortest path") scene.findPath();
-    else if (a === "Dismiss") scene.commit(ids.filter((i) => !sel.has(i)));
-    else if (a === "Dismiss others") scene.commit(ids.filter((i) => sel.has(i)));
+    else if (a === "Dismiss") {
+      if (!s.length) scene.setMsg("Select nodes to remove");
+      else scene.commit(ids.filter((i) => !sel.has(i)));
+    }
+    else if (a === "Dismiss others" || a === "Keep selected only") {
+      if (!s.length) scene.setMsg("Select nodes to keep");
+      else scene.commit(ids.filter((i) => sel.has(i)));
+    }
     else if (a === "Dismiss single nodes") { const c = new Set(p.links.flatMap((l: any) => [l.source, l.target])); scene.commit(ids.filter((i) => c.has(i))); }
     else if (a === "Invert selection") scene.setSel(new Set(ids.filter((i) => !sel.has(i))));
     else if (a === "Select all") scene.setSel(new Set(ids));
