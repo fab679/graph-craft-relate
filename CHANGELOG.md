@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.8 — 2026-11-16
+
+- Add a **Default project folder** setting. New projects and MCP
+  `create_project` calls create under this folder without opening a native
+  folder picker. It defaults to `~/Documents/GraphCraftRelate`; existing
+  installs already using that folder are seeded automatically.
+- Settings → Default project folder has a path field and a **Choose…** button.
+
 ## 0.1.7 — 2026-11-16
 
 - Scene import no longer filters the native file chooser to JSON MIME types.

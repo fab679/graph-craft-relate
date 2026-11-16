@@ -26,7 +26,7 @@ export { edgeKeyOf, inferValueType, parseTypedValue, parseValue, strVal, validSc
 export type { TypedValue } from "./values";
 export { createStorage, migrateLegacyKeys, GLOBAL_KEYS } from "./storage";
 export type { Storage } from "./storage";
-export { OPEN_PROJECT_KEY, PROJECTS_KEY, clearScope, projectLabel, shouldLandOnProjects } from "./projects";
+export { DEFAULT_PROJECT_DIR_KEY, OPEN_PROJECT_KEY, PROJECTS_KEY, clearScope, projectLabel, shouldLandOnProjects } from "./projects";
 export type {
   Neo4jImportInput, Neo4jImportResult, ProjectCaps, ProjectEntry, ProjectKind, ProjectRef, ProjectStore,
 } from "./projects";

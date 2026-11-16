@@ -116,7 +116,7 @@ Search forms: natural (`Person acted in Movie`, `Person name "Tom Cruise" ACTED_
 | `list_projects` | R | — | id, kind, label, detail, current. |
 | `get_project` | R | `id?` | Ref, current, DB info (nodes/rels/bytes). Omit id for the open project. |
 | `open_project` | W | `id` | Registry-validated; switches project/canvas. |
-| `create_project` | W | `label` | Starts empty. Desktop asks the human for a folder; may time out. |
+| `create_project` | W | `label` | Starts empty. Creates under the configured default project folder (Settings → Default project folder); no native folder picker. |
 | `rename_project` | W | `id`, `label` | Path projects change id; re-list. |
 | `duplicate_project` | W | `id`, `label` | Desktop only. |
 | `delete_project` | D | `id`, `name` (exact label) | Switches away from the open project first; only-project refused. |

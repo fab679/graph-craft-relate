@@ -72,7 +72,14 @@ export interface ProjectStore {
   /** Switch project (persists, retargets the store, reloads). */
   open(id: string): Promise<void>;
   /** Create a project. New projects always start empty (never seeded). */
-  create(input: { label: string }): Promise<ProjectRef>;
+  create(input: { label: string; parentDir?: string }): Promise<ProjectRef>;
+  /** Default parent folder for new projects (desktop only). */
+  defaultDir?(): string | null;
+  setDefaultDir?(dir: string): void;
+  /** Ask the user for a default folder and persist it. */
+  chooseDefaultDir?(): Promise<string | null>;
+  /** Return the default folder, creating ~/Documents/GraphCraftRelate on first use. */
+  ensureDefaultDir?(): Promise<string>;
   rename(id: string, label: string): Promise<void>;
   duplicate(id: string, label: string): Promise<ProjectRef>;
   remove(id: string): Promise<void>;
@@ -88,6 +95,7 @@ export interface ProjectStore {
 /** Global (unscoped) keys for the project registry + open id. */
 export const PROJECTS_KEY = "projects";
 export const OPEN_PROJECT_KEY = "open-project";
+export const DEFAULT_PROJECT_DIR_KEY = "default-project-dir";
 
 export interface ProjectEntry {
   id: string;

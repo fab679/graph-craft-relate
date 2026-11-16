@@ -110,7 +110,10 @@ export function App(p: { store: GraphStore; storage: Storage; projects: ProjectS
       },
       openProject: async (id) => { await known(id); await p.projects.open(id); return { opened: id }; },
       createProject: async (input) => {
-        const ref = await p.projects.create({ label: input?.label?.trim() || "Untitled" });
+        // Agents create into the configured default folder; only a first-run
+        // user without a setting is asked once.
+        const parentDir = p.projects.ensureDefaultDir ? await p.projects.ensureDefaultDir() : undefined;
+        const ref = await p.projects.create({ label: input?.label?.trim() || "Untitled", parentDir });
         window.dispatchEvent(new Event(PROJECTS_CHANGED_EVENT));
         return ref;
       },
@@ -195,10 +198,10 @@ export function App(p: { store: GraphStore; storage: Storage; projects: ProjectS
           />
         )
         : route === "settings"
-          ? <SettingsPage transport={p.mcpTransport} store={p.store} storage={scoped} projectLabel={openLabel} onBack={goProjects} omarchy={p.omarchy} version={p.version} />
+          ? <SettingsPage transport={p.mcpTransport} store={p.store} storage={scoped} projects={p.projects} projectLabel={openLabel} onBack={goProjects} omarchy={p.omarchy} version={p.version} />
           : route === "projects"
             ? <ProjectsPage projects={p.projects} storage={p.storage} fs={p.fs} mcpTransport={p.mcpTransport} store={p.store} onBack={goExplorer} onLogout={p.auth ? doLogout : undefined} />
-            : <Explorer store={p.store} storage={scoped} projects={p.projects} mcpTransport={p.mcpTransport} auth={p.auth} onLogout={p.auth ? doLogout : undefined} />}
+            : <Explorer store={p.store} storage={scoped} projects={p.projects} mcpTransport={p.mcpTransport} fs={p.fs} auth={p.auth} onLogout={p.auth ? doLogout : undefined} />}
     </StoreProvider>
   );
 }

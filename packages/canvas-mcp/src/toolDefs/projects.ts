@@ -8,7 +8,7 @@ export const PROJECT_TOOLS: Record<string, ToolDef> = {
     { id: z.string().optional().describe("Project id; omit for the open project.") }, (a) => a.id),
   open_project: write("Open a registered project by id (switches the canvas to it). Unknown ids are rejected.", "openProject",
     { id: z.string().describe("Project id."), base_rev: baseRev }, (a) => a.id),
-  create_project: write("Create an empty project and open it. On desktop this asks the human to pick a folder; if they cancel, the call reports needs_human.", "createProject",
+  create_project: write("Create an empty project and open it under the configured default project folder (Settings → Default project folder). No native folder picker.", "createProject",
     { label: z.string().describe("Project name."), base_rev: baseRev }, (a) => ({ label: a.label })),
   rename_project: write("Rename a registered project.", "renameProject",
     { id: z.string(), label: z.string().describe("New name."), base_rev: baseRev },

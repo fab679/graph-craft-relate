@@ -5,7 +5,7 @@
  * open project is always the store's current target.
  */
 import {
-  OPEN_PROJECT_KEY, PROJECTS_KEY, PROJECT_CHANGED_EVENT, clearScope, projectLabel,
+  DEFAULT_PROJECT_DIR_KEY, OPEN_PROJECT_KEY, PROJECTS_KEY, PROJECT_CHANGED_EVENT, clearScope, projectLabel,
   type Neo4jImportInput, type Neo4jImportResult, type ProjectCaps, type ProjectEntry,
   type ProjectKind, type ProjectRef, type ProjectStore, type Storage,
 } from "@graph-craft/core";
@@ -180,6 +180,13 @@ export class RelateProjectStore implements ProjectStore {
 
   /** Load the mirror; imports the legacy localStorage registry once. */
   async init(): Promise<void> {
+    // Seed the default folder for existing installs that already keep
+    // projects in the conventional place; fresh installs create it on the
+    // first project instead of asking an agent to open a picker.
+    if (this.desktop && !this.defaultDir()) {
+      const conventional = await join(await homeDir(), "Documents", "GraphCraftRelate");
+      if (await exists(conventional).catch(() => false)) this.setDefaultDir(conventional);
+    }
     const rows = await this.system.listProjects();
     if (rows.length) {
       this.mirror = rows.map((r) => ({
@@ -306,8 +313,47 @@ export class RelateProjectStore implements ProjectStore {
     if (!hasManifest && !hasGraph) throw new Error(`Refusing to ${op} ${id}: not a Graph Craft project folder`);
   }
 
-  async create(input: { label: string }): Promise<ProjectRef> {
-    if (this.desktop) return this.createDir(input.label.trim() || "graph");
+  /** Default parent folder for new projects. */
+  defaultDir(): string | null {
+    if (!this.desktop) return null;
+    const saved = this.storage.loadRaw(DEFAULT_PROJECT_DIR_KEY);
+    return saved?.trim() || null;
+  }
+
+  setDefaultDir(dir: string): void {
+    const clean = dir.trim();
+    if (clean) this.storage.saveRaw(DEFAULT_PROJECT_DIR_KEY, clean);
+    else this.storage.remove(DEFAULT_PROJECT_DIR_KEY);
+  }
+
+  async chooseDefaultDir(): Promise<string | null> {
+    const picked = await pickOpen({
+      directory: true,
+      title: "Choose the default folder for new projects",
+      defaultPath: this.defaultDir() ?? await homeDir(),
+    });
+    if (typeof picked !== "string") return null;
+    await mkdir(picked, { recursive: true }).catch(() => {});
+    this.setDefaultDir(picked);
+    return picked;
+  }
+
+  async ensureDefaultDir(): Promise<string> {
+    const saved = this.defaultDir();
+    if (saved) {
+      await mkdir(saved, { recursive: true }).catch(() => {});
+      return saved;
+    }
+    // First run: a predictable folder under Documents, so agents can create
+    // projects without opening a native picker.
+    const dir = await join(await homeDir(), "Documents", "GraphCraftRelate");
+    await mkdir(dir, { recursive: true }).catch(() => {});
+    this.setDefaultDir(dir);
+    return dir;
+  }
+
+  async create(input: { label: string; parentDir?: string }): Promise<ProjectRef> {
+    if (this.desktop) return this.createDir(input.label.trim() || "graph", input.parentDir);
     const base = safeName(input.label);
     const taken = new Set(this.entries().map((e) => e.id.replace(/^opfs:/, "")));
     const id = `opfs:${uniqueName(taken, base)}`;
@@ -320,9 +366,19 @@ export class RelateProjectStore implements ProjectStore {
     return { id, kind: "opfs", label: input.label.trim() || name, detail: id };
   }
 
-  private async createDir(label: string): Promise<ProjectRef> {
-    const parent = await pickOpen({ directory: true, title: "Choose where to keep the project", defaultPath: await homeDir() });
-    if (typeof parent !== "string") throw new Error("No folder chosen");
+  private async createDir(label: string, parentArg?: string): Promise<ProjectRef> {
+    let parent = parentArg?.trim() || this.defaultDir();
+    if (!parent) {
+      const picked = await pickOpen({
+        directory: true,
+        title: "Choose where to keep new projects",
+        defaultPath: await join(await homeDir(), "Documents", "GraphCraftRelate"),
+      });
+      if (typeof picked !== "string") throw new Error("No folder chosen");
+      parent = picked;
+      this.setDefaultDir(parent);
+    }
+    await mkdir(parent, { recursive: true }).catch(() => {});
     const dir = await uniqueDir(parent, dirSafe(label));
     await mkdir(dir, { recursive: true });
     await mkdir(await join(dir, "files"), { recursive: true });

@@ -169,3 +169,9 @@ Most common:
 | `timeout` | The app is busy (picker/analysis/export); wait or poll. |
 | Tools missing | Check `--scope read`; remove it for editor agents. |
 | `401` | App restarted/rotated; the server retries once; re-copy if persistent. |
+
+## Default project folder
+
+Settings → **Default project folder** sets where `create_project` and the New
+project button create folders. It defaults to `~/Documents/GraphCraftRelate`;
+agents use it without opening a native folder picker.
