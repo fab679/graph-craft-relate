@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.9 — 2026-11-18
+
+- Node and relationship hover tooltips stay inside the canvas: width is capped
+  to the viewport, long titles/properties are ellipsized, rows are limited to
+  the available height, and the bubble is clamped to an 8px margin.
+- Reviewed the open bug reports: the `dirty_board` response is the expected
+  stale-revision guard (re-read the returned patch and rebase), and
+  `bridge_unavailable` means the desktop app was not running. No code change
+  needed for either; the tooltip issue is fixed and recorded in `BUG_REPORT.md`.
+
 ## 0.1.8 — 2026-11-16
 
 - Add a **Default project folder** setting. New projects and MCP

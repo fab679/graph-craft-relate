@@ -483,20 +483,40 @@ export function badge(st: EngineState, text: string, n: N, color: string) {
 export function tip(st: EngineState, title: string, sub: string, props: Record<string, string> | undefined, color: string) {
     const ctx = st.ctx;
     const th = THEME[st.theme];
-    const rows = Object.entries(props ?? {}).slice(0, 7);
+    const margin = 8;
+    // Keep the bubble inside the canvas: cap its width to the viewport and
+    // trim long property values with an ellipsis before drawing.
+    const maxW = Math.max(160, st.w - margin * 2);
+    const maxTextW = Math.max(120, maxW - 24);
+    const rows = Object.entries(props ?? {}).slice(0, Math.max(1, Math.min(7, Math.floor((st.h - 40 - margin * 2) / 15))));
+    const fit = (text: string, font: string) => {
+      ctx.font = font;
+      if (ctx.measureText(text).width <= maxTextW) return text;
+      let lo = 0, hi = text.length;
+      while (lo < hi) {
+        const mid = Math.ceil((lo + hi) / 2);
+        if (ctx.measureText(text.slice(0, mid) + "…").width <= maxTextW) lo = mid; else hi = mid - 1;
+      }
+      return text.slice(0, lo) + "…";
+    };
+    const titleText = fit(title, "600 12px ui-sans-serif, system-ui, sans-serif");
+    const subText = fit(sub, "400 11px ui-sans-serif, system-ui, sans-serif");
+    const rowText = rows.map(([a, b]) => fit(`${a}: ${b}`, "400 11px ui-sans-serif, system-ui, sans-serif"));
     ctx.save();
     ctx.font = "400 11px ui-sans-serif, system-ui, sans-serif";
-    let wMax = ctx.measureText(sub).width;
+    let wMax = ctx.measureText(subText).width;
     ctx.font = "600 12px ui-sans-serif, system-ui, sans-serif";
-    wMax = Math.max(wMax, ctx.measureText(title).width);
+    wMax = Math.max(wMax, ctx.measureText(titleText).width);
     ctx.font = "400 11px ui-sans-serif, system-ui, sans-serif";
-    for (const [a, b] of rows) wMax = Math.max(wMax, ctx.measureText(`${a}: ${b}`).width);
-    const w = wMax + 24;
-    const h = 40 + rows.length * 15;
+    for (const t of rowText) wMax = Math.max(wMax, ctx.measureText(t).width);
+    const w = Math.min(wMax + 24, maxW);
+    const h = 40 + rowText.length * 15;
     let x = st.mouse.x + 16;
     let y = st.mouse.y + 16;
-    if (x + w > st.w - 8) x = st.mouse.x - w - 12;
-    if (y + h > st.h - 8) y = st.mouse.y - h - 12;
+    if (x + w > st.w - margin) x = st.mouse.x - w - 12;
+    if (y + h > st.h - margin) y = st.mouse.y - h - 12;
+    x = Math.max(margin, Math.min(x, st.w - w - margin));
+    y = Math.max(margin, Math.min(y, st.h - h - margin));
     ctx.fillStyle = th.panel;
     ctx.strokeStyle = th.border;
     ctx.lineWidth = 1;
@@ -510,13 +530,13 @@ export function tip(st: EngineState, title: string, sub: string, props: Record<s
     ctx.textBaseline = "top";
     ctx.fillStyle = th.label;
     ctx.font = "600 12px ui-sans-serif, system-ui, sans-serif";
-    ctx.fillText(title, x + 12, y + 8);
+    ctx.fillText(titleText, x + 12, y + 8);
     ctx.fillStyle = th.muted;
     ctx.font = "400 11px ui-sans-serif, system-ui, sans-serif";
-    ctx.fillText(sub, x + 12, y + 24);
-    rows.forEach(([a, b], j) => {
+    ctx.fillText(subText, x + 12, y + 24);
+    rowText.forEach((t, j) => {
       ctx.fillStyle = th.label;
-      ctx.fillText(`${a}: ${b}`, x + 12, y + 42 + j * 15);
+      ctx.fillText(t, x + 12, y + 42 + j * 15);
     });
     ctx.restore();
   }
