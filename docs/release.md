@@ -142,3 +142,34 @@ manifest contract is the same.
 - [ ] `graph-craft-relate-skills` packs and installs from npm.
 - [ ] The GitHub Pages install page matches the release asset names.
 - [ ] No private key, token, `.env`, or personal data in the repo.
+
+## Cross-build a Windows installer from Linux
+
+Tauri can produce a Windows NSIS installer from Linux (the macOS and Windows
+GitHub runners remain the normal path):
+
+```bash
+rustup target add x86_64-w64-mingw32 2>/dev/null || true
+rustup target add x86_64-pc-windows-msvc
+cargo install --locked cargo-xwin
+
+# GTK/WebView are not needed for Windows; LLVM + NSIS are.
+# On Arch, extract the Debian nsis/nsis-common packages if nsis is unavailable:
+#   ar x nsis_3.11-1_amd64.deb && tar -xf data.tar.xz -C ~/.local/nsis
+#   ar x nsis-common_3.11-1_all.deb && tar -xf data.tar.xz -C ~/.local/nsis
+export PATH="$HOME/.local/nsis/usr/bin:$HOME/.local/bin:$PATH"
+export NSISDIR="$HOME/.local/nsis/usr/share/nsis"
+export XWIN_CACHE_DIR="$HOME/.cache/xwin"
+
+# lld-link is rust-lld under another name
+ln -sfn ~/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/x86_64-unknown-linux-gnu/bin/rust-lld ~/.local/bin/lld-link
+
+cd apps/graph-craft-relate
+TARGET_TRIPLE=x86_64-pc-windows-msvc ./src-tauri/fetch-binaries.sh
+pnpm exec tauri build --runner cargo-xwin \
+  --target x86_64-pc-windows-msvc --bundles nsis
+```
+
+Output: `src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/`.
+The installer is unsigned unless a Windows code-signing certificate is
+configured; SmartScreen will warn on first run.
