@@ -116,5 +116,5 @@ ready. Path analyses need their ends to be visible to re-run.
 - K/all path enumeration for weighted multi-path cases is not fully
   equivalent to constrained unweighted modes.
 - Distance weighting requires coordinates on both ends.
-- The canvas is capped at ~1000 nodes; larger graphs need a narrower scene or
+- The canvas is capped at 10,000 nodes; larger graphs need a narrower scene or
   the database MCP.

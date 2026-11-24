@@ -7,7 +7,7 @@ import type { GraphCanvasHandle } from "@graph-craft/canvas";
 import type { EdgeEdit, GLink, GNode, GraphStore, Inspection, NodeEdit, SchemaView, Storage } from "../store";
 import type { Scene } from "../app/constants";
 import { strVal } from "../store";
-import { GROUP_PREFIX } from "../app/constants";
+import { GROUP_PREFIX, MAX_SCENE_NODES } from "../app/constants";
 import type { Pattern } from "../search/parse";
 
 export interface DraftLists {
@@ -175,7 +175,7 @@ export function useScene(store: GraphStore, storage: Storage, drafts: DraftLists
   };
   const fit = () => graph.current?.fit();
   const show = (f: Iterable<string>, select = false) => {
-    const add = [...f]; commit([...new Set([...ids, ...add])].slice(0, 1000)); if (select) setSel(new Set(add)); fit();
+    const add = [...f]; commit([...new Set([...ids, ...add])].slice(0, Math.min(cfg.limit, MAX_SCENE_NODES))); if (select) setSel(new Set(add)); fit();
   };
   const zoom = (f: number) => { zoomK.current = Math.min(8, Math.max(0.05, zoomK.current * f)); graph.current?.setZoom(zoomK.current); };
   const fitSelection = () => {
@@ -220,7 +220,7 @@ export function useScene(store: GraphStore, storage: Storage, drafts: DraftLists
     const clean = list.filter((i) => !i.startsWith(GROUP_PREFIX) && !store.isTempId(i));
     if (!v || !clean.length) return;
     const all = new Set(ids); (await Promise.all(clean.map((i) => store.neighbors(i, cfg.per, only)))).flat().forEach((i) => all.add(i));
-    commit([...all].slice(0, 1000)); fit();
+    commit([...all].slice(0, Math.min(cfg.limit, MAX_SCENE_NODES))); fit();
   };
   const openInspector = async (id: string, at?: { x: number; y: number }) => {
     if (!v || id.startsWith(GROUP_PREFIX)) return;

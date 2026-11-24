@@ -1,4 +1,4 @@
-# Canvas MCP tool reference (84 tools)
+# Canvas MCP tool reference (85 tools)
 
 Legend: **R** read-only, **W** write, **D** destructive (explicit confirmation).
 `base_rev` is accepted on most writes and triggers `dirty_board` on mismatch.
@@ -14,7 +14,7 @@ Legend: **R** read-only, **W** write, **D** destructive (explicit confirmation).
 | `get_settings` | R | — | theme, themeChoice, accent, panel, target, displayName, syncLabel, searchLimits. |
 | `set_theme` | W | `theme: light\|dark\|system` | Theme choice. |
 | `set_accent` | W | `accent: indigo\|forest\|sunset` | Accent. |
-| `set_search_limits` | W | `limit` (10–1000), `per` (1–100) | Search/pattern result cap and neighbours-per-expand cap. |
+| `set_search_limits` | W | `limit` (10–10,000), `per` (1–100) | Search/pattern result cap and neighbours-per-expand cap. |
 | `set_panel` | W | `panel`: `layout`, `focus`, `analyze`, `time`, `groups`, `scenes`, `settings`, `help`, `schema`, `agents`, `layers`, or `null` | Open/close a dock panel. |
 | `set_status` | W | `message` (≤500 chars) | Status line message. |
 | `get_schema` | R | — | types, props, edges, fields, caps (scalarTypes, hiddenTypes, edgeType, typeNoun, propNoun). |
@@ -89,10 +89,11 @@ Legend: **R** read-only, **W** write, **D** destructive (explicit confirmation).
 
 | Tool | R/W | Args | Notes |
 |---|---|---|---|
-| `get_scene` | R | `limit?` (default 1000, max 5000), `offset?`, `includeProps?`, `includePositions?` | nodes (id, label, cat, labels, degree, optional props/positions) + edges (source, target, pred, optional facets) + totals + truncated. `cat` is the most specific label for multi-label nodes. |
+| `get_scene` | R | `limit?` (default 1000, max 10000), `offset?`, `includeProps?`, `includePositions?` | nodes (id, label, cat, labels, degree, optional props/positions) + edges (source, target, pred, optional facets) + totals + truncated. `cat` is the most specific label for multi-label nodes. |
 | `get_node` | R | `id` | label, caption, cat, labels, props, degree, neighbours, groups, visible. |
 | `get_drafts` | R | — | addedNodes, addedEdges, nodeEdits, edgeEdits, dirtyCount, schemaReview. |
 | `create_node` | W | `type`, `label?`, `props?`, `rels?` (`{pred,target,dir?}`), `x?`, `y?` | Stages a draft; returns `{ok,id,label}` with a temp id. |
+| `bulk_create` | W | `nodes[]`, `edges[]?`, `sync?`, `applySchema?`, `limit?` | Stages many nodes/relationships as drafts in one call; edges resolve by key/name/id; dedupes against the canvas. `limit` caps this import (default 10,000; pass a smaller subset if needed); `sync:true` writes immediately. |
 | `update_node` | W | `id`, `set?`, `del?`, `types?` | Stages property edits. |
 | `create_edge` | W | `source`, `target`, `pred` | Stages a relationship; both endpoints must be on the canvas. |
 | `delete_node` | D | `id`, `confirm` (caption or label) | Immediate DB delete. |
@@ -102,7 +103,7 @@ Legend: **R** read-only, **W** write, **D** destructive (explicit confirmation).
 | `sync_drafts` | W | `applySchema?` | Writes staged work. Returns `{ok,nodes,edges,edits,remap}` or `schema_review_required` + `schema`. |
 | `discard_drafts` | D | `confirm: true` | Drops staged work. |
 | `load_sample` | W | — | Shows a sample; seeds the sample graph if the DB is empty. |
-| `run_search` | W | `query`, `limit?` (≤1000) | Parses the app query syntax and adds matches to the scene. Text is case-insensitive; terms work in structural patterns. |
+| `run_search` | W | `query`, `limit?` (≤10,000) | Parses the app query syntax and adds matches to the scene. Text is case-insensitive; terms work in structural patterns. |
 | `add_to_scene` | W | `ids` | Scene membership only. |
 | `remove_from_scene` | W | `ids` | Scene membership only. |
 | `keep_only` | W | `ids?` | Keeps the given ids (or the current selection) and removes every other node from the scene; data is untouched. |

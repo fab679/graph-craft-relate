@@ -6,7 +6,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { CanvasStateSnapshot } from "../canvasCommands";
 import { useCanvasMcpCommands } from "./useCanvasMcpCommands";
-import { CLOSE_REQUESTED_EVENT, EMPTY_PINNED, GROUP_PREFIX, OPEN_FILE_EVENT, PANEL_TITLES, QUIT_APPROVED_EVENT, STORE_RELOAD_EVENT, ACTIONS, type Ctx, type Scene } from "./constants";
+import { CLOSE_REQUESTED_EVENT, EMPTY_PINNED, GROUP_PREFIX, MAX_SCENE_NODES, OPEN_FILE_EVENT, PANEL_TITLES, QUIT_APPROVED_EVENT, STORE_RELOAD_EVENT, ACTIONS, type Ctx, type Scene } from "./constants";
 import { buildDockGroups, compactGroupMeta, footerStatus, toolHintFor } from "./dock-config";
 import { edgeKeyOf, inferValueType, type GraphStore, type ProjectStore, type Storage } from "../store";
 import { parse } from "../search/parse";
@@ -294,7 +294,7 @@ export function Explorer({ store, storage, projects, mcpTransport, fs, auth, onL
   useEffect(() => {
     if (!v) return;
     const u = new URLSearchParams(location.search), s = u.get("search"), i = u.get("ids"), sc = u.get("scene");
-    if (i) scene.commit(i.split(",").filter(Boolean).slice(0, 1000));
+    if (i) scene.commit(i.split(",").filter(Boolean).slice(0, Math.min(scene.cfg.limit, MAX_SCENE_NODES)));
     if (sc) { const x = scenesApi.sceneList.find((z) => z.name === sc); if (x) scenesApi.loadScene(x); }
     if (s) { setSeed({ q: s, n: 1 }); if (u.get("run") === "true") { const ps = parse(s, v); scene.runPatterns(ps.length ? [ps[0]] : [{ slots: [{ filters: [{ text: s }] }], hops: [] }]); } else scene.openSearch(); }
   }, [v]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -734,7 +734,7 @@ export function Explorer({ store, storage, projects, mcpTransport, fs, auth, onL
               setImportOpen(false);
               if (!imported.length) return;
               if (mode === "open") {
-                scene.commit(imported.slice(0, 1000));
+                scene.commit(imported.slice(0, Math.min(scene.cfg.limit, MAX_SCENE_NODES)));
                 setTimeout(() => scene.fit(), 60);
               } else {
                 scene.show(imported);

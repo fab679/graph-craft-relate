@@ -214,6 +214,21 @@ export class RelateStore implements GraphStore {
     };
   };
 
+  /** Live counts from the open store. `relate info` opens a second process
+   *  against the on-disk checkpoint, so it can lag behind a running server's
+   *  writes (BUG_REPORT #4). */
+  liveCounts = async (): Promise<{ nodes: number; rels: number } | null> => {
+    try {
+      const [n, r] = await Promise.all([
+        this.q<{ c: unknown }>(Q.countAll().statement),
+        this.q<{ c: unknown }>("MATCH ()-[r]->() RETURN count(r) AS c"),
+      ]);
+      return { nodes: Number(n[0]?.c) || 0, rels: Number(r[0]?.c) || 0 };
+    } catch {
+      return null;
+    }
+  };
+
   private async q<T = Record<string, unknown>>(statement: string, params?: Record<string, unknown>): Promise<T[]> {
     const r = await this.runner.run(statement, params);
     return r.rows as T[];
@@ -333,7 +348,7 @@ export class RelateStore implements GraphStore {
 
   async neighbors(id: string, limit = 15, only?: { pred: string; back: boolean }): Promise<string[]> {
     const relCount = this.schema?.props.filter((p) => p.type === EDGE).length ?? 1;
-    const lim = only ? limit : Math.min(600, limit * Math.max(1, relCount));
+    const lim = only ? limit : Math.min(10000, limit * Math.max(1, relCount));
     const { statement, params } = Q.neighbors(id, lim, only);
     const rows = await this.q<{ id: unknown }>(statement, params);
     return [...new Set(rows.map((r) => str(r.id)).filter((x) => x && x !== id))];

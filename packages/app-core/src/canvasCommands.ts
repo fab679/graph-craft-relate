@@ -116,6 +116,7 @@ export type CanvasCommands = {
   exportPerspective: (name?: string) => unknown;
   importPerspective: (input: { scene: unknown; mode?: "replace" | "merge"; asDrafts?: boolean }) => { loaded: string; nodes: number; drafts?: number; edges?: number };
   createNode: (input: CreateNodeInput) => { ok: boolean; id?: string; label?: string; error?: string };
+  bulkCreate: (input: { nodes: import("./hooks/useDrafts").BulkNodeInput[]; edges?: import("./hooks/useDrafts").BulkEdgeInput[]; sync?: boolean; applySchema?: boolean; limit?: number }) => Promise<unknown>;
   updateNode: (input: { id: string; set?: Record<string, unknown>; del?: string[]; types?: Record<string, string> }) => { ok: boolean; dirty?: number; error?: string };
   deleteNode: (input: { id: string; confirm: string }) => Promise<{ deleted: string }>;
   deleteNodes: (ids: string[]) => Promise<{ deleted: number; failed: { id: string; error: string }[] }>;

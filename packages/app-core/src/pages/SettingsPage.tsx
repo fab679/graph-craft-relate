@@ -118,9 +118,9 @@ export function SettingsPage(p: { transport?: McpTransport; store: GraphStore; s
           <label className="pj-fieldwrap">
             <span className="pj-label">Max nodes per search</span>
             <input
-              className="pj-field" type="number" min={10} max={1000}
+              className="pj-field" type="number" min={10} max={10000}
               value={cfg.limit}
-              onChange={(e) => saveCfg({ ...cfg, limit: Math.max(10, Math.min(1000, Math.round(+e.target.value || 1000))) })}
+              onChange={(e) => saveCfg({ ...cfg, limit: Math.max(10, Math.min(10000, Math.round(+e.target.value || 1000))) })}
             />
           </label>
           <label className="pj-fieldwrap">
@@ -132,8 +132,12 @@ export function SettingsPage(p: { transport?: McpTransport; store: GraphStore; s
             />
           </label>
         </div>
+        <div className="row" style={{ marginTop: 6 }}>
+          <button type="button" className="pj-pill" onClick={() => saveCfg({ ...cfg, limit: 10000 })}>All (10k)</button>
+          <button type="button" className="pj-pill" onClick={() => saveCfg({ ...cfg, limit: 1000 })}>Subset (1k)</button>
+        </div>
         <p className="pj-help">
-          Caps pattern/search results and neighbour expansion. The canvas scene itself is capped at 1000 nodes.
+          Caps pattern/search results and neighbour expansion. The scene can render up to 10,000 nodes; use the All (10k) button for a full small graph, or a lower value for a subset.
         </p>
 
         <h2 className="pj-sub">Agent access (MCP)</h2>

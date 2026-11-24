@@ -60,7 +60,7 @@ project id) before driving the canvas.
 - **Timeouts can mean applied.** Before retrying a create/sync, read
   `get_canvas_state`/`get_drafts`/`get_view_state`. For long analysis, poll
   `get_analysis` instead of re-running.
-- **Large graphs / context.** The scene is capped at ~1000 nodes; the database
+- **Large graphs / context.** The scene is capped at 10,000 nodes; the database
   can be larger. Never dump the DB into context: use `get_project` counts,
   small `run_search` limits, paginated `get_scene` without props/positions,
   `get_focus`/`get_node`, analysis summaries, and aggregates. See
@@ -134,7 +134,7 @@ human wants the previous view, `list_perspectives` → `open_perspective`.
 ## Reading the graph
 
 - `get_scene` — nodes (id, label, cat, degree; opt-in props/positions) and
-  edges (source, target, pred; opt-in facets). Default limit 500, max 5000.
+  edges (source, target, pred; opt-in facets). Default limit 1000, max 10000.
   `truncated` tells you there is more.
 - `get_node` — one node with label, caption, category, props, degree,
   neighbours, groups, and whether it is on the canvas.
@@ -144,7 +144,7 @@ human wants the previous view, `list_perspectives` → `open_perspective`.
   current perspective, group count, analysis summary.
 - `get_settings` — theme/accent/panel, target, display name, sync label,
   search limits.
-- `set_search_limits` — cap search/pattern results (10–1000 nodes) and
+- `set_search_limits` — cap search/pattern results (10–10,000 nodes) and
   neighbours per expand (1–100). The same controls live in Settings and the
   dock Settings panel.
 - `get_history` — undo/redo availability and depth.
@@ -218,19 +218,22 @@ very large graphs can still hit the ~12s MCP timeout. If that happens, poll
 
 ## Data writes: draft-first
 
-1. `create_node` — `type`, optional `label`, `props`, `rels` to existing scene
+1. `bulk_create` — arrays of `nodes` (`key`, `type`, `label`, `props`, `x`, `y`)
+   and `edges` (`from`, `to`, `pred`, `facets`). One call stages many drafts,
+   resolves endpoints by key/name/id, and dedupes. Use it for CSV/JSON imports.
+2. `create_node` — `type`, optional `label`, `props`, `rels` to existing scene
    nodes, optional `x`/`y`. Returns a temp id (`tmp:…`).
-2. `update_node` — `set` / `del` props (optional scalar `types`).
-3. `create_edge` — `source`, `target`, `pred` (both nodes must be on canvas).
-4. `get_drafts` — inspect staged work and `dirtyCount`.
-5. `sync_drafts` — writes everything. If schema changes are needed it returns
+3. `update_node` — `set` / `del` props (optional scalar `types`).
+4. `create_edge` — `source`, `target`, `pred` (both nodes must be on canvas).
+5. `get_drafts` — inspect staged work and `dirtyCount`.
+6. `sync_drafts` — writes everything. If schema changes are needed it returns
    `schema_review_required` with the draft; re-call with `applySchema: true`
    only after the human approves. The result includes counts and a `remap`
    from temp ids to real ids.
-6. `discard_drafts({confirm:true})` — drop staged work.
-7. `delete_node({id, confirm})` — immediate DB delete; `confirm` must equal
+7. `discard_drafts({confirm:true})` — drop staged work.
+8. `delete_node({id, confirm})` — immediate DB delete; `confirm` must equal
    the node's caption or label.
-8. `delete_edge({source,target,pred,confirm:true})` — immediate DB delete.
+9. `delete_edge({source,target,pred,confirm:true})` — immediate DB delete.
 
 **After sync, temp ids are gone.** Use the `remap` or re-read the scene. Scene
 history is cleared by sync.
@@ -330,7 +333,7 @@ should be kept).
 
 ## Limits and performance
 
-- `get_scene` defaults to 500 items (max 5000); `get_viewport.visible` can be
+- `get_scene` defaults to 1000 items (max 10000); `get_viewport.visible` can be
   large on big scenes.
 - `get_analysis` returns the full overlay; prefer `info`/`last`/`groups` when
   the full color map is not needed.
@@ -338,7 +341,7 @@ should be kept).
   app keeps running. Poll `get_analysis`.
 - `create_project` and bundle/project export/import use native pickers; an
   agent call may need a human and can time out.
-- The canvas scene is capped at ~1000 nodes by the app.
+- The canvas scene is capped at 10,000 nodes by the app.
 
 ## Companion skills (same canvas, different jobs)
 

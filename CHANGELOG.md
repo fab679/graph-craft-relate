@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.1.10 — 2026-11-24
+
+- Hover tooltips are capped at 420px (or the viewport on narrow screens) with
+  ellipsis, so long property values no longer span a wide screen.
+- Add `bulk_create` to the canvas MCP: many nodes and relationships in one
+  draft-first call, with key/name/id edge resolution, dedupe, optional sync,
+  and up to 10,000 nodes per call.
+- The scene can render up to 10,000 nodes. Settings has **All (10k)** and
+  **Subset (1k)** shortcuts; search, scene caps, and MCP limits follow.
+- `get_project` reports live node/relationship counts for the open project
+  instead of a pre-sync on-disk checkpoint.
+- `bulk_create` renders up to the full 10,000-node scene cap by default; pass
+  a smaller `limit` to import a subset. It waits briefly for a just-created
+  project's schema instead of failing with “Schema not loaded”, and dedupes on
+  category + name so a Person and a City called “Paris” both import.
+- `dirty_board` responses now include `retryable` and a rebase hint; stale
+  bridge files are removed with a clear “start Graph Craft Relate” message.
+- Expanded the data-modeling skill with practical modeling rules, temporal and
+  provenance patterns, anti-patterns, use-case shapes, and CSV/JSON bulk-import
+  recipes with sources.
+
 ## 0.1.9 — 2026-11-18
 
 - Node and relationship hover tooltips stay inside the canvas: width is capped

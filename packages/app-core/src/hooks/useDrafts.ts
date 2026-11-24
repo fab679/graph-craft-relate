@@ -11,6 +11,32 @@ import type { SceneHistoryEntry } from "./useScene";
 import type { Scene } from "../app/constants";
 import { buildSchemaDraft, edgeKeyOf, parseTypedValue, parseValue, validSchemaName, type EdgeEdit, type GLink, type GNode, type GraphStore, type Inspection, type NodeEdit, type SchemaDraft, type SchemaView, type Storage } from "../store";
 import { EDGE } from "../store";
+import { MAX_SCENE_NODES } from "../app/constants";
+
+export interface BulkNodeInput {
+  key?: string;
+  type: string;
+  label?: string;
+  props?: Record<string, unknown>;
+  x?: number;
+  y?: number;
+}
+
+export interface BulkEdgeInput {
+  from: string;
+  to: string;
+  pred: string;
+  facets?: Record<string, unknown>;
+}
+
+export interface BulkCreateResult {
+  ok: boolean;
+  error?: string;
+  nodes: number;
+  edges: number;
+  ids: string[];
+  skipped: string[];
+}
 
 /** The four draft lists with persistence (split out: the scene hydrates from them). */
 export function useDraftState(storage: Storage) {
@@ -164,6 +190,87 @@ export function useDrafts(
     setAddedEdges((e) => [...e, { source, target, pred }]);
     p.setMsg(known ? `Added ${pred} — save to sync` : `New relationship "${pred}" — schema will update on sync`);
     return { ok: true };
+  };
+
+  /** Bulk draft import for agents: many nodes/edges in one call, with key
+   *  references and dedupe against what is already on the canvas. */
+  const bulkCreate = (input: { nodes: BulkNodeInput[]; edges?: BulkEdgeInput[]; limit?: number }): BulkCreateResult => {
+    if (!p.v) return { ok: false, error: "Schema not loaded", nodes: 0, edges: 0, ids: [], skipped: [] };
+    const skipped: string[] = [];
+    const keyOf = (cat: string, props: Record<string, any>) => {
+      const label = String(props.name ?? props.title ?? "").trim().toLowerCase();
+      return label ? `${cat}\u0000${label}` : "";
+    };
+    const existing = new Map<string, string>();
+    const byName = new Map<string, string>();
+    for (const n of [...p.nodes, ...addedNodes]) {
+      const k = keyOf(n.cat, n.props);
+      if (k) existing.set(k, n.id);
+      const name = String(n.props.name ?? n.props.title ?? "").trim().toLowerCase();
+      if (name) byName.set(name, n.id);
+    }
+    const map = new Map<string, string>();
+    const nodes: GNode[] = [];
+    const cap = Math.max(1, Math.min(input.limit ?? MAX_SCENE_NODES, MAX_SCENE_NODES));
+    const capacity = Math.max(0, cap - p.ids.length);
+    let n = nodeCounter.current;
+    for (const item of input.nodes) {
+      if (nodes.length >= capacity) { skipped.push("scene node cap reached"); break; }
+      const type = String(item.type ?? "").trim();
+      if (!validSchemaName(type)) { skipped.push(`invalid type "${type}"`); continue; }
+      const props: Record<string, any> = { ...(item.props ?? {}) };
+      if ((!props.name || typeof props.name !== "string") && item.label) props.name = item.label;
+      if (!props.name || typeof props.name !== "string") props.name = `${type} ${n}`;
+      const key = item.key?.trim();
+      const k = keyOf(type, props);
+      // Dedupe on category+name only: a Person and a City can share a name.
+      const reuse = (key && (p.ids.includes(key) || addedNodes.some((x) => x.id === key)) ? key : undefined)
+        ?? (k ? existing.get(k) : undefined);
+      if (reuse) {
+        map.set(key ?? String(props.name), reuse);
+        map.set(String(props.name).trim().toLowerCase(), reuse);
+        continue;
+      }
+      const id = store.makeTempId(`bloom${Date.now().toString(36)}${n++}`);
+      const node: GNode = { id, cat: type, props, ...(item.x !== undefined ? { x: item.x } : {}), ...(item.y !== undefined ? { y: item.y } : {}) };
+      p.pos.current?.set(id, node);
+      if (key) map.set(key, id);
+      map.set(String(props.name).trim().toLowerCase(), id);
+      map.set(id, id);
+      if (k) existing.set(k, id);
+      byName.set(String(props.name).trim().toLowerCase(), id);
+      nodes.push(node);
+    }
+    const newSet = new Set(nodes.map((x) => x.id));
+    const resolve = (ref: string) =>
+      map.get(ref) ?? map.get(ref.trim().toLowerCase())
+      ?? byName.get(ref.trim().toLowerCase())
+      ?? (p.ids.includes(ref) ? ref : undefined);
+    const hasEdge = (source: string, target: string, pred: string) =>
+      p.links.some((l) => l.source === source && l.target === target && l.pred === pred) ||
+      addedEdges.some((e) => e.source === source && e.target === target && e.pred === pred);
+    const edges: GLink[] = [];
+    for (const item of input.edges ?? []) {
+      const pred = String(item.pred ?? "").trim();
+      if (!validSchemaName(pred)) { skipped.push(`invalid relationship "${pred}"`); continue; }
+      const source = resolve(String(item.from ?? ""));
+      const target = resolve(String(item.to ?? ""));
+      if (!source || !target) { skipped.push(`unresolved relationship ${item.from} -[${pred}]-> ${item.to}`); continue; }
+      if (hasEdge(source, target, pred)) continue;
+      edges.push({ source, target, pred, ...(item.facets ? { facets: { ...item.facets } } : {}) });
+    }
+    nodeCounter.current = n;
+    if (!nodes.length && !edges.length) {
+      return { ok: true, nodes: 0, edges: 0, ids: [...p.ids], skipped };
+    }
+    setAddedNodes((a) => [...a, ...nodes]);
+    setAddedEdges((e) => [...e, ...edges]);
+    const newIds = nodes.map((x) => x.id);
+    const allIds = [...new Set([...p.ids, ...newIds])].slice(0, cap);
+    p.commit(allIds);
+    p.setSel(new Set(newIds));
+    p.setMsg(`Added ${nodes.length} nodes and ${edges.length} relationships as drafts — sync to save`);
+    return { ok: true, nodes: nodes.length, edges: edges.length, ids: allIds, skipped };
   };
 
   /** Turn a scene file's snapshot into draft nodes/edges so Sync writes it
@@ -483,7 +590,7 @@ export function useDrafts(
 
   return {
     newRel, setNewRel, pendingCreate, setPendingCreate, schemaReview, setSchemaReview,
-    clickPos, addNode, saveCreated, createDraftNode, connectNodes, importSceneAsDrafts, remapIds,
+    clickPos, addNode, saveCreated, createDraftNode, bulkCreate, connectNodes, importSceneAsDrafts, remapIds,
     sync, doSync, syncForAgent, applySchemaReview, syncThen, cancelAfterSync,
     setNodeProp, delNodeProp, curEdgeFacets, setEdgeFacet, delEdgeFacet, discardDraft, discardDraftNow, dirtyCount,
   };

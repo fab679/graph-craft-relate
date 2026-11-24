@@ -61,7 +61,7 @@ export function SettingsPanel(p: {
         </div>
       )}
       <h3 className="sub">Search result limit</h3>
-      <input className="field" type="number" min={1} max={1000} aria-label="Search result limit" value={p.limit} onChange={(e) => p.setLimit(Math.max(1, +e.target.value || 1))} />
+      <input className="field" type="number" min={1} max={10000} aria-label="Search result limit" value={p.limit} onChange={(e) => p.setLimit(Math.max(1, +e.target.value || 1))} />
       <h3 className="sub">Neighbours per relationship (expand)</h3>
       <input className="field" type="number" min={1} max={200} aria-label="Neighbours per relationship" value={p.per} onChange={(e) => p.setPer(Math.max(1, +e.target.value || 1))} />
     </>

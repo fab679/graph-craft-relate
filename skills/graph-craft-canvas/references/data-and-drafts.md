@@ -132,20 +132,23 @@ Choose names once and reuse them across the graph:
 `get_scene` is the current view; `get_project`/`info` reports database counts.
 They can differ. `add_to_scene`/`remove_from_scene` change display membership
 only; `keep_only({ids})` clears the rest of the scene (or pass no ids to keep
-the current selection); `create_node`/`create_edge` stage data and `sync_drafts` writes it;
+the current selection). Importing a scene with embedded snapshot data creates
+draft nodes/edges, so `sync_drafts` writes them into the database; merge mode
+dedupes against nodes already on the canvas. `delete_nodes`/`delete_edges`
+remove data permanently after `confirm: true`; `create_node`/`create_edge` stage data and `sync_drafts` writes it;
 `delete_node`/`delete_edge` delete data immediately. If data seems missing,
 check scene membership, filters, pagination (`truncated`), and the project
 before assuming deletion.
 
 ## Limits
 
-- `get_scene` default 1000 items, max 5000. Use `offset` to page.
-- `run_search` limit max 1000 by default.
-- The scene itself is capped at ~1000 nodes by the app.
+- `get_scene` default 1000 items, max 10000. Use `offset` to page.
+- `run_search` limit max 10000.
+- The scene itself is capped at 10,000 nodes by the app.
 - Bulk imports belong in the Import dialog/worker, not thousands of
   `create_node` calls. The import tools are only available while the dialog
   is open (`get_import_model`, `propose_import_model`).
-- Chunk large reads/writes; the scene is capped at ~1000 nodes and analysis
+- Chunk large reads/writes; the scene is capped at 10,000 nodes and analysis
   overlays can be large.
 - A timeout on a mutation may mean the app applied it after the MCP stopped
   waiting. Re-read `get_drafts`/`get_canvas_state`/`get_scene` before retrying

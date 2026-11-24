@@ -12,7 +12,7 @@ import { registerCanvasCommands, type CanvasCommands } from "../canvasCommands";
 import { analysisOf, cleanIds, fitIds, sceneOf, selectInApp, tick, viewStateOf } from "./canvasCommandHandlers";
 import { parse } from "../search/parse";
 import { ALGOS, DEFAULT_ALGO_OPTS, type Algo, type AlgoOpts } from "../panels";
-import { GROUP_PREFIX, PANEL_TITLES, type Panel } from "./constants";
+import { GROUP_PREFIX, MAX_SCENE_NODES, PANEL_TITLES, type Panel } from "./constants";
 import type { GraphStore } from "../store";
 import type { SceneApi } from "../hooks/useScene";
 import type { DerivedApi } from "../hooks/useDerived";
@@ -169,7 +169,7 @@ function buildCommands(ref: { current: CanvasMcpDeps }): Partial<CanvasCommands>
       return { theme: p().theme.theme, accent };
     },
     setSearchLimits: (input) => {
-      const limit = Math.max(10, Math.min(1000, Math.round(Number(input?.limit) || 1000)));
+      const limit = Math.max(10, Math.min(MAX_SCENE_NODES, Math.round(Number(input?.limit) || p().scene.cfg.limit)));
       const per = Math.max(1, Math.min(100, Math.round(Number(input?.per) || 15)));
       p().scene.setCfg((c) => ({ ...c, limit, per }));
       return { limit, per };
@@ -398,6 +398,26 @@ function buildCommands(ref: { current: CanvasMcpDeps }): Partial<CanvasCommands>
     },
 
     // ---- draft-first data writes ----
+    bulkCreate: async (input) => {
+      // Bulk import defaults to the full scene cap (10k), not the smaller
+      // search limit: agents importing a dataset expect all of it on canvas.
+      const run = () => p().drafts.bulkCreate({ nodes: input.nodes, edges: input.edges, limit: input.limit ?? MAX_SCENE_NODES });
+      let r = run();
+      // create_project returns before the remounted Explorer has loaded the
+      // new project's schema; a follow-up bulk_create in the same script would
+      // otherwise fail with "Schema not loaded". Wait briefly for it.
+      for (let i = 0; !r.ok && r.error === "Schema not loaded" && i < 40; i++) {
+        await new Promise((res) => setTimeout(res, 120));
+        r = run();
+      }
+      if (!r.ok) throw new Error(r.error ?? "bulk_create_failed");
+      const d = p();
+      if (input.sync) {
+        const sync = await d.drafts.syncForAgent(!!input.applySchema);
+        return { ...r, sync };
+      }
+      return r;
+    },
     createNode: (input) => {
       const d = p();
       if (!input?.type) return { ok: false, error: "type is required" };
@@ -481,7 +501,7 @@ function buildCommands(ref: { current: CanvasMcpDeps }): Partial<CanvasCommands>
     addToScene: (ids) => {
       const d = p();
       const before = new Set(d.scene.ids);
-      const next = [...new Set([...d.scene.ids, ...cleanIds(ids)])].slice(0, 1000);
+      const next = [...new Set([...d.scene.ids, ...cleanIds(ids)])].slice(0, Math.min(d.scene.cfg.limit, MAX_SCENE_NODES));
       d.scene.commit(next);
       d.scene.graph.current?.fit();
       return { added: next.filter((id) => !before.has(id)).length, total: next.length };

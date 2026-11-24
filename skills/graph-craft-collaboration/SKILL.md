@@ -49,6 +49,9 @@ selection.
 - Agent: `keep_only()` keeps the current selection and clears the rest;
   `keep_only({ids:[...]})` keeps an explicit set. `remove_from_scene` drops
   named ids instead. This changes the scene, not the database.
+- Permanent bulk delete: Focus → **Delete selected…** (or the context menu),
+  or MCP `delete_nodes({ids, confirm:true})` / `delete_edges({edges,
+  confirm:true})`. This deletes database data and cannot be undone.
 
 ## Answer questions about a whole graph
 

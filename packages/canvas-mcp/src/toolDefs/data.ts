@@ -14,6 +14,25 @@ export const DATA_TOOLS: Record<string, ToolDef> = {
   get_node: read("Read one node: category, props, degree, neighbours, group membership, and whether it is on the canvas.", "getNode",
     { id: z.string() }, (a) => a.id),
   get_drafts: read("Read unsynced drafts: added nodes/edges, node/edge edits, dirty count, and any pending schema review.", "getDrafts"),
+  bulk_create: write("Create many nodes and relationships in one call as drafts. Nodes can carry a key; edges reference from/to by key, name, temp id, or existing id. Set sync:true to write immediately.", "bulkCreate",
+    {
+      nodes: z.array(z.object({
+        key: z.string().optional().describe("Stable key used by edges."),
+        type: z.string().describe("Node category/type."),
+        label: z.string().optional(),
+        props: z.record(z.string(), z.unknown()).optional(),
+        x: z.number().optional(), y: z.number().optional(),
+      })).min(1).max(10000),
+      edges: z.array(z.object({
+        from: z.string(), to: z.string(), pred: z.string(),
+        facets: z.record(z.string(), z.unknown()).optional(),
+      })).optional(),
+      sync: z.boolean().optional().describe("Write drafts to the database immediately."),
+      applySchema: z.boolean().optional().describe("With sync: apply schema changes without a review prompt."),
+      limit: z.number().int().min(1).max(10000).optional().describe("Render cap for this import; defaults to the full 10,000 scene cap. Pass a smaller number to import a subset."),
+      base_rev: baseRev,
+    },
+    (a) => ({ nodes: a.nodes, edges: a.edges, sync: a.sync, applySchema: a.applySchema, limit: a.limit })),
   create_node: write("Stage a new node (draft; nothing is written until sync_drafts). Returns its temp id.", "createNode",
     {
       type: z.string().describe("Node category/type."),
@@ -74,7 +93,7 @@ export const DATA_TOOLS: Record<string, ToolDef> = {
   run_search: write("Search the graph and show matches on the canvas. Text is case-insensitive. Forms: natural (Person acted in Movie), structural ((any)-(any)-(any), (Person)-[:ACTED_IN]->(Movie)), terms ((Tom Cruise)-(ACTED_IN)-movies).", "runSearch",
     {
       query: z.string().describe("Search query."),
-      limit: z.number().int().min(1).max(1000).optional().describe("Cap on matched nodes."),
+      limit: z.number().int().min(1).max(10000).optional().describe("Cap on matched nodes (up to 10,000)."),
       base_rev: baseRev,
     },
     (a) => ({ query: a.query, limit: a.limit })),

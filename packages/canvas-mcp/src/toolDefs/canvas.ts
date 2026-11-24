@@ -57,9 +57,9 @@ export const CANVAS_TOOLS: Record<string, ToolDef> = {
     { theme: z.enum(["light", "dark", "system"]), base_rev: baseRev }, (a) => a.theme),
   set_accent: write("Set the accent colour.", "setAccent",
     { accent: z.enum(["indigo", "forest", "sunset"]), base_rev: baseRev }, (a) => a.accent),
-  set_search_limits: write("Set the search/pattern result cap and neighbours-per-expand cap (10–1000 nodes, 1–100 neighbours).", "setSearchLimits",
+  set_search_limits: write("Set the search/pattern result cap and neighbours-per-expand cap (10–10,000 nodes, 1–100 neighbours).", "setSearchLimits",
     {
-      limit: z.number().int().min(10).max(1000).describe("Max nodes per search/pattern."),
+      limit: z.number().int().min(10).max(10000).describe("Max nodes per search/pattern."),
       per: z.number().int().min(1).max(100).describe("Neighbours per relationship when expanding."),
       base_rev: baseRev,
     },

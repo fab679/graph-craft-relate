@@ -62,7 +62,7 @@ review/visualization.
 
 ## Limits
 
-- Canvas scene cap ~1000 nodes; use limits/pagination.
+- Canvas scene cap 10,000 nodes; use limits/pagination or a focused subset.
 - Import worker for large files; don't stage thousands of nodes individually.
 - `get_import_model`/`propose_import_model` only while the dialog is open
   (`import_not_open` otherwise).

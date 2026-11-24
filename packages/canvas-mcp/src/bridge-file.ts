@@ -3,7 +3,7 @@
  * shell publishes (`{port, token, pid, version}`), rejecting stale files
  * whose process is gone.
  */
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, unlinkSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 
@@ -52,7 +52,8 @@ export function readBridge(appId: string, override?: string): BridgeRef {
     throw new Error(`Bridge file malformed (${file})`);
   }
   if (typeof j.pid === "number" && !alive(j.pid)) {
-    throw new Error("Desktop app not running (stale bridge file)");
+    try { unlinkSync(file); } catch { /* best effort */ }
+    throw new Error("Desktop app is not running; start Graph Craft Relate (stale bridge file removed)");
   }
   return { port: j.port, token: j.token, pid: typeof j.pid === "number" ? j.pid : 0 };
 }

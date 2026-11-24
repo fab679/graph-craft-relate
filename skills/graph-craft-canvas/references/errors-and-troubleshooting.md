@@ -84,9 +84,9 @@ canvas.
 - Scene membership is not persisted across project switches/reloads. Open a
   perspective to restore it.
 - After `sync_drafts`, temp ids are gone; use `remap` or re-read.
-- `get_scene` is paginated (default 1000, max 5000); `truncated: true` means
+- `get_scene` is paginated (default 1000, max 10000); `truncated: true` means
   there is more.
-- The canvas is capped at ~1000 nodes.
+- The canvas is capped at 10,000 nodes.
 - `remove_from_scene` changes membership, not data; `delete_node` deletes data.
 - Hidden types/relationships and filters change the visible graph, so
   algorithms run on the filtered graph.

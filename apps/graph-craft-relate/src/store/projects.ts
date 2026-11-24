@@ -671,12 +671,19 @@ export class RelateProjectStore implements ProjectStore {
     if (kind !== "path" && kind !== "bundle") throw new Error("Local info only");
     const store = await storePathOf(id);
     if (kind === "path" && !(await exists(store))) throw new Error("Unopened project");
+    // For the project the app has open, the live store is authoritative: a
+    // separate `relate info` process reads the on-disk checkpoint and can
+    // report pre-sync counts while the server still holds recent writes.
+    const live = id === relateStore.getTarget() ? await relateStore.liveCounts() : null;
     const r = await runSidecar(["info", "--database", store, "--json"]);
-    if (r.code !== 0) throw new Error(r.stderr.trim() || "info failed");
+    if (r.code !== 0) {
+      if (live) return live;
+      throw new Error(r.stderr.trim() || "info failed");
+    }
     const j = JSON.parse(r.stdout) as { node_count?: number; rel_count?: number; total_bytes?: number };
     return {
-      nodes: typeof j.node_count === "number" ? j.node_count : undefined,
-      rels: typeof j.rel_count === "number" ? j.rel_count : undefined,
+      nodes: live?.nodes ?? (typeof j.node_count === "number" ? j.node_count : undefined),
+      rels: live?.rels ?? (typeof j.rel_count === "number" ? j.rel_count : undefined),
       bytes: typeof j.total_bytes === "number" ? j.total_bytes : undefined,
     };
   }

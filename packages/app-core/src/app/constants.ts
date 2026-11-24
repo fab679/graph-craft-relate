@@ -8,6 +8,8 @@ export const GROUP_COLORS = ["#6366f1", "#f97316", "#10b981", "#ec4899", "#8b5cf
 
 export const uid = (p: string) => `${p}_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
 export const EMPTY_PINNED: string[] = [];
+/** Hard ceiling for a rendered scene; larger graphs need a subset/search. */
+export const MAX_SCENE_NODES = 10000;
 
 export type Ctx = { x: number; y: number; id?: string; groups?: Inspection["groups"]; edge?: { source: string; target: string; pred: string } };
 /** Saved perspective: scene data + view state (v1/v2 extend v0 ids/pos). */

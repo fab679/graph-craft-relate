@@ -129,7 +129,9 @@ export function createServer(opts: ServerOpts): McpServer {
               ? "import_not_open" : "canvas_unavailable";
             return errorResult(`${code}: ${missing} is not registered (is the canvas board open?)`);
           }
-          return errorResult(err, err === "dirty_board" ? { patch: out.result } : {});
+          return errorResult(err, err === "dirty_board"
+            ? { patch: out.result, retryable: true, hint: "Board changed; re-read get_canvas_state/get_drafts and retry with the new rev." }
+            : {});
         }
 
         if (name === "export_png") {

@@ -17,7 +17,7 @@ export const baseRev = z.string().optional().describe(
 );
 
 export const limit = (def = 1000) =>
-  z.number().int().min(1).max(5000).optional().describe(`Maximum items to return (default ${def}).`);
+  z.number().int().min(1).max(10000).optional().describe(`Maximum items to return (default ${def}).`);
 
 export function read(
   description: string,

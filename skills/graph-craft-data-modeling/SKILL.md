@@ -20,8 +20,8 @@ Create a **new project** for each dataset/domain:
 - `Scratch — <topic>` for temporary analysis.
 
 Never import a new dataset into an existing project without explicit consent;
-never mix datasets in one graph. Use `create_project` (desktop asks the human
-for a folder) or an existing dataset project.
+never mix datasets in one graph. Use `create_project` (it creates under the
+configured default project folder) or an existing dataset project.
 
 ## The approval workflow
 
@@ -58,9 +58,12 @@ for a folder) or an existing dataset project.
   `propose_import_model` work only while the dialog is open. Ask the human to
   open Import and attach files; propose the model; the human previews and
   runs the import. The agent cannot attach files through these tools.
-- **Agent-driven writes:** for approved models, stage `create_node` /
-  `create_edge` and `sync_drafts({applySchema:true})`. This is suitable for
-  small/medium datasets; use the import worker for large files.
+- **Agent-driven bulk writes:** after approval, call `bulk_create({nodes,
+  edges})` with arrays of nodes/relationships. It stages everything as drafts
+  in one call, resolves edge endpoints by key/name/id, dedupes against the
+  canvas, and optionally syncs. Use it for CSV/JSON imports up to 10,000 nodes
+  per call. For larger datasets, query/import a subset or use the import
+  worker/Neo4j portal. See [`references/bulk-import.md`](references/bulk-import.md).
 - **Neo4j / Aura (human-driven):** use the desktop portal **Projects → New
   project → Import from Neo4j**. It runs the engine's `relate pull` against
   Neo4j's HTTP Query API v2 into a **new** project, reports counts, and opens
@@ -92,6 +95,14 @@ for a folder) or an existing dataset project.
   ambiguous joins, orphan rows, type mismatches.
 - Keep evidence (counts, sample values) but redact sensitive values.
 
+## Rendering a large graph
+
+The canvas renders up to 10,000 nodes. Settings → Search and scene limits has
+**All (10k)** and **Subset (1k)** shortcuts plus a numeric cap. For graphs
+larger than 10,000, render a focused subset: a type, a time window, a radius,
+or a seed neighbourhood, then save that perspective. Do not try to force a
+huge graph into one scene.
+
 ## Human edits and reconciliation
 
 The user can edit the model or imported data on the canvas (rename types,
@@ -116,6 +127,9 @@ acting:
 ## References
 
 - [`references/model-schema.md`](references/model-schema.md) — entity/relationship/attribute schema and examples.
+- [`references/modeling-best-practices.md`](references/modeling-best-practices.md) — entities vs relationships, naming, direction, temporal/provenance, supernodes, anti-patterns, checklist, sources.
+- [`references/use-cases.md`](references/use-cases.md) — investigation, supply chain, knowledge graph, code architecture, lineage, recommendations, IoT, agent memory.
+- [`references/bulk-import.md`](references/bulk-import.md) — `bulk_create`, CSV→JSON recipes, 10k limits, chunking, sync, quality checks.
 - [`references/import-workflow.md`](references/import-workflow.md) — profile → propose → display → approve → import.
 - [`references/reconciliation.md`](references/reconciliation.md) — user edits, dirty-board, merge/ask rules.
 - [`references/neo4j-import.md`](references/neo4j-import.md) — Neo4j/Aura HTTP Query API import, portal, query presets, security, limitations.

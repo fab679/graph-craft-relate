@@ -486,7 +486,7 @@ export function tip(st: EngineState, title: string, sub: string, props: Record<s
     const margin = 8;
     // Keep the bubble inside the canvas: cap its width to the viewport and
     // trim long property values with an ellipsis before drawing.
-    const maxW = Math.max(160, st.w - margin * 2);
+    const maxW = Math.min(420, Math.max(160, st.w - margin * 2));
     const maxTextW = Math.max(120, maxW - 24);
     const rows = Object.entries(props ?? {}).slice(0, Math.max(1, Math.min(7, Math.floor((st.h - 40 - margin * 2) / 15))));
     const fit = (text: string, font: string) => {
