@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.11 — 2026-11-27
+
+- Dark-mode geo basemaps now draw the Esri Dark Gray **Reference** layer on top
+  of the base tiles, restoring place labels, roads, and borders that the base
+  layer intentionally omits. The dark base also draws at full opacity so its
+  coastlines and roads stay visible. Light mode keeps OSM tiles.
+
 ## 0.1.10 — 2026-11-24
 
 - Hover tooltips are capped at 420px (or the viewport on narrow screens) with

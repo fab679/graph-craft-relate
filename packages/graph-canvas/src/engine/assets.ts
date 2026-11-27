@@ -4,19 +4,28 @@ import type { Theme } from "../model/types";
 import { ICONS } from "../style/theme";
 import { invalidate } from "./render";
 
-const TILE_SOURCES: Record<Theme, (z: number, x: number, y: number) => string> = {
-  light: (z, x, y) => `https://tile.openstreetmap.org/${z}/${x}/${y}.png`,
+type TileUrl = (z: number, x: number, y: number) => string;
+type TileLayer = "base" | "labels";
+const TILE_SOURCES: Record<Theme, { base: TileUrl; labels?: TileUrl }> = {
+  light: { base: (z, x, y) => `https://tile.openstreetmap.org/${z}/${x}/${y}.png` },
   // Esri's keyless dark-grey canvas (REST order is z/y/x). A native dark layer:
   // the old invert() filter crushed OSM tiles to near-black, and CARTO's
-  // dark_all needs an API key since August 2026.
-  dark: (z, x, y) => `https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/${z}/${y}/${x}`,
+  // dark_all needs an API key since August 2026. The base alone is deliberately
+  // sparse, so the transparent Reference layer adds the labels/roads that make
+  // OSM legible in light mode.
+  dark: {
+    base: (z, x, y) => `https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/${z}/${y}/${x}`,
+    labels: (z, x, y) => `https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/${z}/${y}/${x}`,
+  },
 };
 
-export function getTile(st: EngineState, z: number, x: number, y: number, theme: Theme): HTMLImageElement | null {
-    const key = `${theme}:${z}/${x}/${y}`;
+export function getTile(st: EngineState, z: number, x: number, y: number, theme: Theme, layer: TileLayer = "base"): HTMLImageElement | null {
+    const src = layer === "labels" ? TILE_SOURCES[theme].labels : TILE_SOURCES[theme].base;
+    if (!src) return null;
+    const key = `${theme}:${layer}:${z}/${x}/${y}`;
     const hit = st.tiles.get(key);
     if (hit !== undefined) return hit && hit.complete && hit.naturalWidth ? hit : null;
-    if (st.tilesLoading >= 16) return null;
+    if (st.tilesLoading >= 24) return null;
     const img = new Image();
     img.crossOrigin = "anonymous";
     st.tilesLoading++;
@@ -37,7 +46,7 @@ export function getTile(st: EngineState, z: number, x: number, y: number, theme:
       done();
       st.tiles.set(key, null);
     };
-    img.src = TILE_SOURCES[theme](z, x, y);
+    img.src = src(z, x, y);
     return null;
   }
 
@@ -52,16 +61,22 @@ export function drawTiles(st: EngineState, ctx: CanvasRenderingContext2D) {
     const ty0 = Math.floor(toV(-vy / k) * n), ty1 = Math.floor(toV((st.h - vy) / k) * n);
     if ((tx1 - tx0 + 1) * (ty1 - ty0 + 1) > 80) return;
     ctx.save();
-    ctx.globalAlpha = 0.85;
     const size = (g.scale / n) * k;
-    for (let ty = ty0; ty <= ty1; ty++) {
-      if (ty < 0 || ty >= n) continue;
-      for (let tx = tx0; tx <= tx1; tx++) {
-        const img = getTile(st, z, ((tx % n) + n) % n, ty, st.theme);
-        if (!img) continue;
-        ctx.drawImage(img, (tx / n - g.cu) * g.scale * k + vx, (ty / n - g.cv) * g.scale * k + vy, size + 0.6, size + 0.6);
+    const layer = (name: TileLayer, alpha: number) => {
+      ctx.globalAlpha = alpha;
+      for (let ty = ty0; ty <= ty1; ty++) {
+        if (ty < 0 || ty >= n) continue;
+        for (let tx = tx0; tx <= tx1; tx++) {
+          const img = getTile(st, z, ((tx % n) + n) % n, ty, st.theme, name);
+          if (!img) continue;
+          ctx.drawImage(img, (tx / n - g.cu) * g.scale * k + vx, (ty / n - g.cv) * g.scale * k + vy, size + 0.6, size + 0.6);
+        }
       }
-    }
+    };
+    // The dark base is already low-contrast; draw it at full opacity so its
+    // roads/coastlines survive, and let the Reference layer carry the labels.
+    layer("base", st.theme === "dark" ? 1 : 0.85);
+    if (TILE_SOURCES[st.theme].labels) layer("labels", 0.95);
     ctx.restore();
   }
 
