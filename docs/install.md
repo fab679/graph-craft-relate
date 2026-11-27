@@ -15,6 +15,11 @@ Private-beta builds are signed. Pick the bundle that matches your platform.
 | Windows x64 | `.exe` (NSIS), `.msi` | WebView2 bootstrapper; code-signed production builds |
 | Arch Linux | AUR `graph-craft-relate-bin` | The reference environment; AppImage fallback |
 
+The bundle a given beta attaches depends on which runners built it. The
+v0.1.10 beta attaches Linux x86_64 and Windows x64 bundles; macOS `.dmg`
+bundles come from the macOS runners (see `docs/release.md`) and may be absent
+from a specific beta — build from source on macOS in that case.
+
 Every release also ships `SHA256SUMS` and updater signatures. Verify before
 installing:
 

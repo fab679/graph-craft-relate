@@ -157,7 +157,9 @@ cargo install --locked cargo-xwin
 # On Arch, extract the Debian nsis/nsis-common packages if nsis is unavailable:
 #   ar x nsis_3.11-1_amd64.deb && tar -xf data.tar.xz -C ~/.local/nsis
 #   ar x nsis-common_3.11-1_all.deb && tar -xf data.tar.xz -C ~/.local/nsis
-export PATH="$HOME/.local/nsis/usr/bin:$HOME/.local/bin:$PATH"
+# Put ~/.local/bin first so the makensis wrapper (which exports NSISDIR)
+# is used instead of the Debian binary's /usr/share/nsis default.
+export PATH="$HOME/.local/bin:$HOME/.local/nsis/usr/bin:$PATH"
 export NSISDIR="$HOME/.local/nsis/usr/share/nsis"
 export XWIN_CACHE_DIR="$HOME/.cache/xwin"
 
@@ -173,3 +175,31 @@ pnpm exec tauri build --runner cargo-xwin \
 Output: `src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/`.
 The installer is unsigned unless a Windows code-signing certificate is
 configured; SmartScreen will warn on first run.
+
+## Build a macOS bundle
+
+macOS bundles must be built on macOS (cross-compiling and notarization are not
+supported from Linux). The GitHub Actions matrix builds both architectures on
+macOS runners; the same steps work locally:
+
+```bash
+xcode-select --install           # Xcode Command Line Tools
+pnpm install
+
+cd apps/graph-craft-relate
+./src-tauri/fetch-binaries.sh    # aarch64 on Apple Silicon, x86_64 on Intel
+pnpm exec tauri build --bundles app,dmg
+```
+
+Output: `src-tauri/target/release/bundle/dmg/` and `.../macos/`.
+
+- Apple Silicon: run on an arm64 Mac (or add the
+  `aarch64-apple-darwin` target and pass `--target`).
+- Intel: run on an Intel Mac, or add `x86_64-apple-darwin` and pass
+  `--target`.
+- Unsigned beta builds trigger Gatekeeper; users right-click → **Open**, or
+  remove quarantine after verifying the checksum:
+  `xattr -dr com.apple.quarantine "/Applications/Graph Craft Relate.app"`.
+- Production builds need the Developer ID + notarization variables listed in
+  the signing table above (`APPLE_CERTIFICATE`, `APPLE_ID`,
+  `APPLE_TEAM_ID`, `APPLE_APP_SPECIFIC_PASSWORD`).

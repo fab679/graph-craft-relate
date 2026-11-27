@@ -40,11 +40,39 @@ uses, so an agent can show its work on the canvas instead of only describing it.
 
 ## Setup and run
 
-### Use a release
+### Install a release
 
-Download the installer for your platform from the releases page and run it.
-Linux AppImage, `.deb`, and `.rpm`, and a Windows x64 NSIS installer are
-published; the AppImage and Windows builds support signed in-place updates.
+| Platform | Bundle | Notes |
+|---|---|---|
+| Linux x86_64 | `.AppImage`, `.deb`, `.rpm` | AppImage auto-updates; deb/rpm update via the package manager |
+| Windows x64 | `.exe` (NSIS) | Per-user install; bootstraps WebView2; signed in-place updates |
+| macOS Apple Silicon | `.dmg` (`aarch64`) | Builds come from the release workflow’s macOS runners; build from source if no `.dmg` is attached |
+| macOS Intel | `.dmg` (`x86_64`) | Same |
+
+**Linux**
+
+```bash
+chmod +x Graph-Craft-Relate_*.AppImage
+./Graph-Craft-Relate_*.AppImage
+```
+
+AppImage needs FUSE 2 (`fuse2` on Arch, `libfuse2` on Debian/Ubuntu); use
+`--appimage-extract-and-run` where FUSE is unavailable. Install the `.deb` or
+`.rpm` with your package manager if you prefer a system package.
+
+**Windows**
+
+1. Run `Graph-Craft-Relate_*_x64-setup.exe`.
+2. The installer bootstraps WebView2 if it is missing.
+3. Launch from the Start menu. Beta builds are unsigned, so SmartScreen may
+   warn: **More info → Run anyway**, after verifying `SHA256SUMS`.
+
+**macOS**
+
+1. Open the `.dmg` and drag **Graph Craft Relate** into **Applications**.
+2. Launch it. Beta builds may be unnotarized; right-click → **Open** the first
+   time. If quarantined, verify the checksum first, then:
+   `xattr -dr com.apple.quarantine "/Applications/Graph Craft Relate.app"`.
 
 On first run, create a project and load the bundled sample graph, or import
 your own data. The default project folder is `~/Documents/GraphCraftRelate`
@@ -52,8 +80,13 @@ and can be changed in **Settings → Default project folder**.
 
 ### Build from source
 
-Prerequisites: Node.js 22+, pnpm, Rust (stable), and the Tauri v2 Linux system
-dependencies (`webkit2gtk-4.1`, GTK 3, appindicator, librsvg).
+Common prerequisites: Node.js 22+, pnpm, and Rust (stable).
+
+- **Linux:** Tauri v2 system dependencies (`webkit2gtk-4.1`, GTK 3,
+  appindicator, librsvg).
+- **Windows:** Visual Studio Build Tools with the C++ workload and WebView2
+  (present on Windows 11).
+- **macOS:** Xcode Command Line Tools (`xcode-select --install`).
 
 ```bash
 pnpm install
@@ -61,9 +94,13 @@ cd apps/graph-craft-relate
 ./src-tauri/fetch-binaries.sh   # pinned Relate sidecar for your target
 cd ../..
 pnpm dev:tauri                  # desktop app in development mode
-# or a production bundle:
+# or a production bundle for the host OS:
 pnpm build:tauri
 ```
+
+Cross-building a Windows NSIS installer from Linux (cargo-xwin + NSIS) is
+documented in [`docs/release.md`](docs/release.md); macOS bundles must be built
+on macOS for signing and notarization.
 
 For a browser-only run (Relate WASM, no desktop sidecar):
 
@@ -85,6 +122,11 @@ canvas MCP.
 - Portable single-file exports: `<Project>.rl` (Relate single-file mode).
 - Bundled sample data in this repo: `apps/graph-craft-relate/seed/seed.cypher`
   (and `apps/graph-craft-relate/public/seed.cypher`, the copy the app fetches).
+- App settings, updater state, and per-user caches live outside the project
+  folders:
+  - Linux: `~/.local/share/ai.graphcraft.relate`
+  - macOS: `~/Library/Application Support/ai.graphcraft.relate`
+  - Windows: `%APPDATA%\ai.graphcraft.relate`
 - No graph data is committed to this repository; only the Cypher seed scripts
   and the app source live here.
 
