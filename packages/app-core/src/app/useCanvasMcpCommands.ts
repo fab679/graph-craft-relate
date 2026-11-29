@@ -413,7 +413,17 @@ function buildCommands(ref: { current: CanvasMcpDeps }): Partial<CanvasCommands>
       if (!r.ok) throw new Error(r.error ?? "bulk_create_failed");
       const d = p();
       if (input.sync) {
-        const sync = await d.drafts.syncForAgent(!!input.applySchema);
+        // Pass the just-staged objects: the React draft state has not committed
+        // yet, so a plain sync would see "Nothing to sync" (BUG_REPORT #6).
+        const sync = await d.drafts.syncForAgent(!!input.applySchema, {
+          nodes: r.newNodes,
+          edges: r.newEdges,
+          ids: r.ids,
+        });
+        const wrote = "nodes" in sync ? sync.nodes ?? 0 : 0;
+        if (sync.ok && r.nodes > 0 && wrote === 0) {
+          throw new Error("bulk_create staged nodes but sync wrote none");
+        }
         return { ...r, sync };
       }
       return r;

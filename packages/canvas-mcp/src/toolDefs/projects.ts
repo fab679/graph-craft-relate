@@ -3,7 +3,12 @@ import { z } from "zod";
 import { baseRev, read, write, type ToolDef } from "./common.js";
 
 export const PROJECT_TOOLS: Record<string, ToolDef> = {
-  list_projects: read("List all projects (id, kind, label, target, current flag).", "listProjects"),
+  list_projects: read("List projects (id, kind, label, target, current flag). Paginated: pass limit/offset to page through large registries.", "listProjects",
+    {
+      limit: z.number().int().min(1).max(1000).optional().describe("Maximum projects to return (default 100, max 1000)."),
+      offset: z.number().int().min(0).optional().describe("Projects to skip (default 0)."),
+    },
+    (a) => ({ limit: a.limit, offset: a.offset })),
   get_project: read("Read one project (or the open project): ref, current flag, capabilities, and node/relationship/size info.", "getProjectInfo",
     { id: z.string().optional().describe("Project id; omit for the open project.") }, (a) => a.id),
   open_project: write("Open a registered project by id (switches the canvas to it). Unknown ids are rejected.", "openProject",

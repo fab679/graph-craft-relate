@@ -47,7 +47,7 @@ function bridgeError(e: unknown): Result {
 type Row = { id: unknown; label: unknown; kind?: unknown };
 
 async function listProjects(opts: BridgeCallOpts): Promise<Row[]> {
-  const out = await callCmd(opts, "listProjects");
+  const out = await callCmd(opts, "listProjects", { limit: 1000, offset: 0 });
   if (!out.ok) throw new Error(out.error ?? "list_projects failed");
   return Array.isArray(out.result) ? out.result as Row[] : [];
 }

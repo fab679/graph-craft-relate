@@ -91,9 +91,12 @@ export function App(p: { store: GraphStore; storage: Storage; projects: ProjectS
         setRoute(target);
         return { board: target };
       },
-      listProjects: async () => {
+      listProjects: async (input?: { limit?: number; offset?: number }) => {
         const current = p.projects.currentId();
-        return (await p.projects.list()).map((r) => ({ ...r, current: r.id === current }));
+        const rows = (await p.projects.list()).map((r) => ({ ...r, current: r.id === current }));
+        const offset = Math.max(0, Math.round(Number(input?.offset) || 0));
+        const limit = Math.min(1000, Math.max(1, Math.round(Number(input?.limit) || 100)));
+        return rows.slice(offset, offset + limit);
       },
       getProjectInfo: async (id) => {
         const target = id || p.projects.currentId();

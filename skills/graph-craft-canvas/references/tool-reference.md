@@ -114,7 +114,7 @@ Search forms: natural (`Person acted in Movie`, `Person name "Tom Cruise" ACTED_
 
 | Tool | R/W | Args | Notes |
 |---|---|---|---|
-| `list_projects` | R | — | id, kind, label, detail, current. |
+| `list_projects` | R | `limit?`, `offset?` | id, kind, label, detail, current. Paginated (default 100, max 1000). |
 | `get_project` | R | `id?` | Ref, current, DB info (nodes/rels/bytes). Omit id for the open project. |
 | `open_project` | W | `id` | Registry-validated; switches project/canvas. |
 | `create_project` | W | `label` | Starts empty. Creates under the configured default project folder (Settings → Default project folder); no native folder picker. |

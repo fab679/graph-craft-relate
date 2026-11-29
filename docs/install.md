@@ -2,7 +2,12 @@
 
 Graph Craft Relate is a desktop app. The webview is the same canvas as the
 development build; the Relate database and projects live on your machine.
-Private-beta builds are signed. Pick the bundle that matches your platform.
+
+**Build from source is the primary path.** Prebuilt installers are attached to a
+release only when the release pipeline is available; if a download is missing,
+follow [`README.md`](../README.md#setup-and-run) or
+[`INSTALL_PROMPT.md`](../INSTALL_PROMPT.md) to build with
+`pnpm install && ./src-tauri/fetch-binaries.sh && pnpm build:tauri`.
 
 ## Downloads
 

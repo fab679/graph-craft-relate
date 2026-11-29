@@ -4,6 +4,8 @@ A local-first graph workbench for **Relate**: search, visualize, model, and edit
 property graphs on a live canvas — and let AI agents drive the same canvas
 through MCP.
 
+![Graph Craft Relate — See the system. Share the reasoning.](docs/assets/hero-hackathon.png)
+
 ## Use case
 
 Relate is an embedded graph database, but exploring a graph still needs a UI.
@@ -40,16 +42,49 @@ uses, so an agent can show its work on the canvas instead of only describing it.
 
 ## Setup and run
 
-### Install a release
+Build from source is the primary, always-available path. Prebuilt installers
+are attached to a release when the release pipeline is available; if a
+download is missing, build from source with the steps below.
 
-| Platform | Bundle | Notes |
-|---|---|---|
-| Linux x86_64 | `.AppImage`, `.deb`, `.rpm` | AppImage auto-updates; deb/rpm update via the package manager |
-| Windows x64 | `.exe` (NSIS) | Per-user install; bootstraps WebView2; signed in-place updates |
-| macOS Apple Silicon | `.dmg` (`aarch64`) | Builds come from the release workflow’s macOS runners; build from source if no `.dmg` is attached |
-| macOS Intel | `.dmg` (`x86_64`) | Same |
+### 1. Prerequisites
 
-**Linux**
+| Platform | Install |
+|---|---|
+| All | **Node.js 22+**, **pnpm**, **Rust stable** (`rustup`) |
+| Linux | Tauri v2 dependencies: `webkit2gtk-4.1`, GTK 3, appindicator, librsvg (package names vary by distro) |
+| Windows | **Visual Studio Build Tools** with the C++ workload, WebView2 (present on Windows 11), and **Git Bash** for `fetch-binaries.sh` |
+| macOS | **Xcode Command Line Tools**: `xcode-select --install` |
+
+### 2. Get the code and the Relate sidecar
+
+```bash
+git clone https://github.com/fab679/graph-craft-relate.git
+cd graph-craft-relate
+pnpm install
+cd apps/graph-craft-relate
+./src-tauri/fetch-binaries.sh   # pinned `relate` binary for your OS/arch
+cd ../..
+```
+
+`fetch-binaries.sh` downloads the pinned Relate sidecar for Linux, macOS
+(Intel/Apple Silicon), or Windows x64. On Windows, run it from Git Bash.
+
+### 3. Run or package the desktop app
+
+```bash
+pnpm dev:tauri       # desktop app in development mode
+# or build a production bundle for the host OS:
+pnpm build:tauri
+```
+
+Bundle output:
+
+- Linux: `apps/graph-craft-relate/src-tauri/target/release/bundle/appimage/`,
+  `deb/`, `rpm/`
+- Windows: `.../bundle/nsis/`
+- macOS: `.../bundle/dmg/`
+
+**Linux install (AppImage):**
 
 ```bash
 chmod +x Graph-Craft-Relate_*.AppImage
@@ -60,58 +95,36 @@ AppImage needs FUSE 2 (`fuse2` on Arch, `libfuse2` on Debian/Ubuntu); use
 `--appimage-extract-and-run` where FUSE is unavailable. Install the `.deb` or
 `.rpm` with your package manager if you prefer a system package.
 
-**Windows**
+**Windows:** run `Graph-Craft-Relate_*_x64-setup.exe` from the NSIS bundle.
+The installer bootstraps WebView2 if it is missing. Unsigned beta builds may
+show SmartScreen: **More info → Run anyway**, after verifying `SHA256SUMS`.
 
-1. Run `Graph-Craft-Relate_*_x64-setup.exe`.
-2. The installer bootstraps WebView2 if it is missing.
-3. Launch from the Start menu. Beta builds are unsigned, so SmartScreen may
-   warn: **More info → Run anyway**, after verifying `SHA256SUMS`.
-
-**macOS**
-
-1. Open the `.dmg` and drag **Graph Craft Relate** into **Applications**.
-2. Launch it. Beta builds may be unnotarized; right-click → **Open** the first
-   time. If quarantined, verify the checksum first, then:
-   `xattr -dr com.apple.quarantine "/Applications/Graph Craft Relate.app"`.
-
-On first run, create a project and load the bundled sample graph, or import
-your own data. The default project folder is `~/Documents/GraphCraftRelate`
-and can be changed in **Settings → Default project folder**.
-
-### Build from source
-
-Common prerequisites: Node.js 22+, pnpm, and Rust (stable).
-
-- **Linux:** Tauri v2 system dependencies (`webkit2gtk-4.1`, GTK 3,
-  appindicator, librsvg).
-- **Windows:** Visual Studio Build Tools with the C++ workload and WebView2
-  (present on Windows 11).
-- **macOS:** Xcode Command Line Tools (`xcode-select --install`).
-
-```bash
-pnpm install
-cd apps/graph-craft-relate
-./src-tauri/fetch-binaries.sh   # pinned Relate sidecar for your target
-cd ../..
-pnpm dev:tauri                  # desktop app in development mode
-# or a production bundle for the host OS:
-pnpm build:tauri
-```
+**macOS:** open the `.dmg` and drag **Graph Craft Relate** into
+**Applications**. Unsigned beta builds may need right-click → **Open** the
+first time. If quarantined, verify the checksum first, then:
+`xattr -dr com.apple.quarantine "/Applications/Graph Craft Relate.app"`.
 
 Cross-building a Windows NSIS installer from Linux (cargo-xwin + NSIS) is
 documented in [`docs/release.md`](docs/release.md); macOS bundles must be built
 on macOS for signing and notarization.
 
-For a browser-only run (Relate WASM, no desktop sidecar):
+### 4. First result
+
+Launch the app, create a project, click **Load sample** (or import
+`demo/crime-investigation` via **Projects → Import project**), then search for
+`(any)-(any)` or a pattern such as `(Person)-[ACTED_IN]->(Movie)`.
+
+The default project folder is `~/Documents/GraphCraftRelate` and can be
+changed in **Settings → Default project folder**.
+
+### Browser-only run (optional)
+
+Relate runs as WASM in the browser, with no desktop sidecar:
 
 ```bash
 pnpm install
 pnpm dev:relate                 # http://localhost:5174
 ```
-
-First result: create a project, click **Load sample**, then search a pattern
-such as `(Person)-[ACTED_IN]->(Movie)` or ask an agent to run it through the
-canvas MCP.
 
 ## Where the data lives
 
@@ -150,6 +163,18 @@ canvas MCP.
   skills for canvas driving, collaboration, agent memory, code architecture,
   and data modeling.
 
+## Screens
+
+The canvas is the product: typed nodes, directed relationships, search, groups,
+and analysis on one surface.
+
+![Graph canvas with typed nodes, relationship legend, and search](docs/assets/screenshot-canvas.png)
+
+Agents drive the same canvas through MCP — here an agent is proposing a
+rollback decision while the human watches the graph.
+
+![Agent working on the canvas through MCP](docs/assets/screenshot-agent-mcp.png)
+
 ## Repository layout
 
 | Path | Package | Purpose |
@@ -169,6 +194,12 @@ canvas MCP.
   [`docs/neo4j-import.md`](docs/neo4j-import.md)
 - [`docs/relate-research.md`](docs/relate-research.md) — Relate strengths/weaknesses
 - [`docs/relate-validation.md`](docs/relate-validation.md) — engine validation results
+
+## Support
+
+If Graph Craft Relate is useful to you, you can buy me a coffee:
+
+[![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-PayPal-ffdd00?style=for-the-badge&logo=paypal&logoColor=black)](https://www.paypal.com/ncp/payment/C78QGRAHS26S8)
 
 ## Rules for contributors (human or agent)
 

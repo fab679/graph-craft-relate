@@ -46,6 +46,8 @@
 .pj-toolbar { display: flex; align-items: flex-end; flex-wrap: wrap; gap: var(--space-sm); padding-top: var(--space-lg); }
 .pj-toolbar .pj-fieldwrap { flex: 1; min-width: 0; max-width: 28rem; }
 .pj-ledger { width: 100%; border-collapse: collapse; margin-top: var(--space-md); }
+.pj-pager { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-md); padding-top: var(--space-md); flex-wrap: wrap; }
+.pj-pager-info { font-family: var(--font-outlier); font-size: var(--text-sm); color: var(--color-muted); font-variant-numeric: tabular-nums; }
 /* Projects ledger: fixed proportions so long targets never squeeze State/Actions at MD widths */
 .pj-ledger--projects { table-layout: fixed; }
 .pj-ledger--projects th:nth-child(1) { width: 30%; }

@@ -5,7 +5,8 @@
 A project is one graph database plus its scoped scenes, drafts, and view
 preferences. One project is open at a time.
 
-`list_projects` returns:
+`list_projects` is paginated (`limit` default 100, max 1000; `offset` default
+0). Page until a call returns fewer than `limit` rows. It returns:
 
 ```json
 [

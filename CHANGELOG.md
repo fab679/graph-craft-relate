@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.1.12 — 2026-11-29
+
+- Fix `bulk_create({sync:true})`: the one-shot import now passes its just-staged
+  nodes and edges into the sync instead of reading uncommitted React state, and
+  fails loudly if the nested sync writes nothing.
+- Sync now includes drafts that are no longer scene members, so reopening a
+  project with staged drafts no longer loses them.
+- `list_projects` is paginated (`limit` default 100, max 1000; `offset`).
+- The Projects page paginates at 10 rows with Previous/Next and a row range.
+- Add `INSTALL_PROMPT.md`: a copy-paste prompt to build the app from source,
+  install the six skills, and configure the canvas MCP on another machine.
+- README: hackathon hero and product screenshots, build-from-source setup, demo
+  store path, and a support link.
+
 ## 0.1.11 — 2026-11-27
 
 - Dark-mode geo basemaps now draw the Esri Dark Gray **Reference** layer on top

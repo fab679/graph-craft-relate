@@ -28,8 +28,10 @@ export function ProjectsPage(p: { projects: ProjectStore; storage: Storage; fs?:
   const api = useProjects(p.projects);
   const theme = useTheme(p.storage);
   const [filter, setFilter] = useState(readHashQuery);
+  const [page, setPage] = useState(0);
   const [setupOpen, setSetupOpen] = useState(false);
   const [neo4jOpen, setNeo4jOpen] = useState(false);
+  const PAGE_SIZE = 10;
   const canNeo4j = typeof p.projects.neo4jImport === "function";
   useEffect(() => {
     if (!setupOpen) return;
@@ -51,6 +53,7 @@ export function ProjectsPage(p: { projects: ProjectStore; storage: Storage; fs?:
   }, []);
   const setQ = (q: string) => {
     setFilter(q);
+    setPage(0);
     const h = q.trim() ? `#/projects?q=${encodeURIComponent(q.trim())}` : "#/projects";
     history.replaceState(null, "", h);
   };
@@ -58,6 +61,11 @@ export function ProjectsPage(p: { projects: ProjectStore; storage: Storage; fs?:
   const q = filter.trim().toLowerCase();
   const rows = api.list.filter((r) =>
     !q || r.label.toLowerCase().includes(q) || r.id.toLowerCase().includes(q));
+  const pageCount = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
+  const safePage = Math.min(page, pageCount - 1);
+  const pageRows = rows.slice(safePage * PAGE_SIZE, safePage * PAGE_SIZE + PAGE_SIZE);
+  const firstRow = rows.length ? safePage * PAGE_SIZE + 1 : 0;
+  const lastRow = Math.min(rows.length, (safePage + 1) * PAGE_SIZE);
   const listFailed = api.loaded && api.list.length === 0 && api.msg !== "";
   const infos = Object.values(api.infos ?? {});
   const sumNodes = infos.reduce((n, i) => n + (i.nodes ?? 0), 0);
@@ -171,11 +179,24 @@ export function ProjectsPage(p: { projects: ProjectStore; storage: Storage; fs?:
               </tr>
             </thead>
             <tbody>
-              {rows.map((r) => (
+              {pageRows.map((r) => (
                 <ProjectRow key={r.id} api={api} id={r.id} onEnter={p.onBack} />
               ))}
             </tbody>
           </table>
+        )}
+        {rows.length > PAGE_SIZE && (
+          <nav className="pj-pager" aria-label="Project pages">
+            <button type="button" className="pj-key" disabled={safePage === 0} onClick={() => setPage(safePage - 1)}>
+              Previous
+            </button>
+            <span className="pj-pager-info">
+              Page {safePage + 1} of {pageCount} · {firstRow}–{lastRow} of {rows.length}
+            </span>
+            <button type="button" className="pj-key" disabled={safePage >= pageCount - 1} onClick={() => setPage(safePage + 1)}>
+              Next
+            </button>
+          </nav>
         )}
 
         <p className="pj-status" role="status">{redactPaths(api.msg)}</p>

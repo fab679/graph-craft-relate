@@ -36,6 +36,16 @@ export interface BulkCreateResult {
   edges: number;
   ids: string[];
   skipped: string[];
+  /** Staged objects, so a one-shot sync can pass them before React commits. */
+  newNodes: GNode[];
+  newEdges: GLink[];
+}
+
+/** Explicit drafts for a sync that must not wait for the next React commit. */
+export interface PendingSync {
+  nodes: GNode[];
+  edges: GLink[];
+  ids: string[];
 }
 
 /** The four draft lists with persistence (split out: the scene hydrates from them). */
@@ -195,7 +205,7 @@ export function useDrafts(
   /** Bulk draft import for agents: many nodes/edges in one call, with key
    *  references and dedupe against what is already on the canvas. */
   const bulkCreate = (input: { nodes: BulkNodeInput[]; edges?: BulkEdgeInput[]; limit?: number }): BulkCreateResult => {
-    if (!p.v) return { ok: false, error: "Schema not loaded", nodes: 0, edges: 0, ids: [], skipped: [] };
+    if (!p.v) return { ok: false, error: "Schema not loaded", nodes: 0, edges: 0, ids: [], skipped: [], newNodes: [], newEdges: [] };
     const skipped: string[] = [];
     const keyOf = (cat: string, props: Record<string, any>) => {
       const label = String(props.name ?? props.title ?? "").trim().toLowerCase();
@@ -261,7 +271,7 @@ export function useDrafts(
     }
     nodeCounter.current = n;
     if (!nodes.length && !edges.length) {
-      return { ok: true, nodes: 0, edges: 0, ids: [...p.ids], skipped };
+      return { ok: true, nodes: 0, edges: 0, ids: [...p.ids], skipped, newNodes: [], newEdges: [] };
     }
     setAddedNodes((a) => [...a, ...nodes]);
     setAddedEdges((e) => [...e, ...edges]);
@@ -270,7 +280,7 @@ export function useDrafts(
     p.commit(allIds);
     p.setSel(new Set(newIds));
     p.setMsg(`Added ${nodes.length} nodes and ${edges.length} relationships as drafts — sync to save`);
-    return { ok: true, nodes: nodes.length, edges: edges.length, ids: allIds, skipped };
+    return { ok: true, nodes: nodes.length, edges: edges.length, ids: allIds, skipped, newNodes: nodes, newEdges: edges };
   };
 
   /** Turn a scene file's snapshot into draft nodes/edges so Sync writes it
@@ -373,17 +383,23 @@ export function useDrafts(
     p.setIds((cur) => cur.map(R));
   };
 
-  const doSync = async (): Promise<{ ok: boolean; nodes?: number; edges?: number; edits?: number; remap?: Record<string, string>; error?: string; note?: string }> => {
+  const doSync = async (pending?: PendingSync): Promise<{ ok: boolean; nodes?: number; edges?: number; edits?: number; remap?: Record<string, string>; error?: string; note?: string }> => {
     if (!p.v) return { ok: false, error: "Schema not loaded" };
     if (syncing.current) return { ok: false, error: "A sync is already running" };
-    const ln = addedNodes.filter((n) => p.ids.includes(n.id));
-    const le = addedEdges.filter((e) => p.ids.includes(e.source) && p.ids.includes(e.target));
+    // Drafts are unsynced work for THIS project: sync them even when they are
+    // not scene members (e.g. the project was reopened from saved draft state).
+    const draftNodes = [...new Map([...addedNodes, ...(pending?.nodes ?? [])].map((n) => [n.id, n])).values()];
+    const draftEdges = [...new Map([...addedEdges, ...(pending?.edges ?? [])]
+      .map((e) => [edgeKeyOf(e.source, e.target, e.pred), e])).values()];
+    const ids = new Set([...p.ids, ...(pending?.ids ?? []), ...draftNodes.map((n) => n.id)]);
+    const ln = draftNodes.filter((n) => ids.has(n.id));
+    const le = draftEdges.filter((e) => ids.has(e.source) && ids.has(e.target));
     const ne = Object.fromEntries(Object.entries(nodeEdits).filter(([id]) => p.ids.includes(id)));
     const addedKeys = new Set(le.map((e) => edgeKeyOf(e.source, e.target, e.pred)));
     const newFacets: Record<string, Record<string, any>> = {};
     const oldEdits: Record<string, EdgeEdit> = {};
     for (const [k, ed] of Object.entries(edgeEdits)) {
-      if (!p.ids.includes(ed.source) || !p.ids.includes(ed.target)) continue;
+      if (!ids.has(ed.source) || !ids.has(ed.target)) continue;
       if (addedKeys.has(k)) newFacets[k] = ed.facets;
       else oldEdits[k] = ed;
     }
@@ -422,12 +438,16 @@ export function useDrafts(
    * Agent-driven sync. Schema changes are explicit: without `applySchema`
    * the call stops at a reviewable draft instead of silently altering DDL.
    */
-  const syncForAgent = async (applySchema = false) => {
+  const syncForAgent = async (applySchema = false, pending?: PendingSync) => {
     if (!p.v) return { ok: false, error: "Schema not loaded" };
+    const draftNodes = [...new Map([...addedNodes, ...(pending?.nodes ?? [])].map((n) => [n.id, n])).values()];
+    const draftEdges = [...new Map([...addedEdges, ...(pending?.edges ?? [])]
+      .map((e) => [edgeKeyOf(e.source, e.target, e.pred), e])).values()];
+    const ids = new Set([...p.ids, ...(pending?.ids ?? []), ...draftNodes.map((n) => n.id)]);
     const draft = buildSchemaDraft(p.v, store.schemaCaps, {
       nodes: p.nodes,
-      newNodes: addedNodes.filter((n) => p.ids.includes(n.id)),
-      newEdges: addedEdges.filter((e) => p.ids.includes(e.source) && p.ids.includes(e.target)),
+      newNodes: draftNodes.filter((n) => ids.has(n.id)),
+      newEdges: draftEdges.filter((e) => ids.has(e.source) && ids.has(e.target)),
       nodeEdits: Object.fromEntries(Object.entries(nodeEdits).filter(([id]) => p.ids.includes(id))),
       propTypes: drafts.propTypes,
     });
@@ -442,7 +462,7 @@ export function useDrafts(
         return { ok: false, error: e instanceof Error ? e.message : String(e) };
       }
     }
-    return doSync();
+    return doSync(pending);
   };
   /** run sync(), then fn on success (a schema review in between is fine; a
    * failed or abandoned sync never runs it) */
