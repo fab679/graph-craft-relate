@@ -46,6 +46,12 @@ Build from source is the primary, always-available path. Prebuilt installers
 are attached to a release when the release pipeline is available; if a
 download is missing, build from source with the steps below.
 
+**Prefer to let your agent do it?** Paste
+[`INSTALL_PROMPT.md`](INSTALL_PROMPT.md) into Claude Code, Codex, Cursor,
+opencode, Muse, or Copilot. The prompt builds the app from source, installs the
+six skills, configures the canvas MCP for every agent host it finds, and
+verifies the result.
+
 ### 1. Prerequisites
 
 | Platform | Install |
