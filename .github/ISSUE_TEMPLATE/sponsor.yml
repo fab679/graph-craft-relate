@@ -1,0 +1,46 @@
+name: Sponsor listing
+description: Ask to be listed as a sponsor in the README and SPONSORS.md
+title: "[Sponsor] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for sponsoring Graph Craft Relate. Only public information is
+        used. Do not include payment details, receipts, tokens, or private
+        contact information.
+  - type: input
+    id: display_name
+    attributes:
+      label: Name or handle to display
+      placeholder: "Acme Labs / @acme"
+    validations:
+      required: true
+  - type: input
+    id: link
+    attributes:
+      label: Link (optional)
+      placeholder: "https://example.com"
+  - type: input
+    id: logo
+    attributes:
+      label: Square logo URL (optional)
+      description: HTTPS URL to a PNG or SVG logo.
+      placeholder: "https://example.com/logo.png"
+  - type: dropdown
+    id: level
+    attributes:
+      label: Listing level
+      options:
+        - Supporter — name
+        - Builder — name + link
+        - Patron — logo + link
+        - Partner — custom
+    validations:
+      required: true
+  - type: checkboxes
+    id: consent
+    attributes:
+      label: Consent
+      options:
+        - label: I want to be listed publicly and confirm I have the right to use this name/logo.
+          required: true

@@ -201,11 +201,25 @@ rollback decision while the human watches the graph.
 - [`docs/relate-research.md`](docs/relate-research.md) — Relate strengths/weaknesses
 - [`docs/relate-validation.md`](docs/relate-validation.md) — engine validation results
 
-## Support
+## Sponsors
 
-If Graph Craft Relate is useful to you, you can buy me a coffee:
+Graph Craft Relate is independent and local-first. Sponsors keep the app, docs,
+agent skills, and MCP surface moving.
 
-[![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-PayPal-ffdd00?style=for-the-badge&logo=paypal&logoColor=black)](https://www.paypal.com/ncp/payment/C78QGRAHS26S8)
+[![Sponsor Graph Craft Relate](https://img.shields.io/badge/Sponsor-Graph%20Craft%20Relate-ffdd00?style=for-the-badge&logo=paypal&logoColor=black)](https://www.paypal.com/ncp/payment/C78QGRAHS26S8)
+
+- [Become a sponsor](SPONSORS.md) — one-off or recurring via PayPal.
+- [Get listed in this README](https://github.com/fab679/graph-craft-relate/issues/new?template=sponsor.yml) — send the name, link, or logo you want shown.
+
+### Sponsor wall
+
+<!-- Keep this list in sync with SPONSORS.md. -->
+| Sponsor | Level |
+|---|---|
+| _Your name here_ | [Become the first sponsor](https://www.paypal.com/ncp/payment/C78QGRAHS26S8) |
+
+Sponsors are listed only with public information they choose to share. No
+influence over data handling, security, or privacy is for sale.
 
 ## Rules for contributors (human or agent)
 
