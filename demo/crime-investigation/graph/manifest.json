@@ -1,0 +1,401 @@
+{
+  "format_version": 5,
+  "next_node_id": 32,
+  "next_rel_id": 58,
+  "checkpoint_lsn": 64,
+  "commit_ts": 64,
+  "node_parts": [
+    {
+      "path": "nodes/0-262144-e5f52e268f17a10d54c547dae0bc6012.parquet",
+      "id_lo": 0,
+      "id_hi": 262144,
+      "rows": 29,
+      "bytes": 2850
+    }
+  ],
+  "rel_parts": [
+    {
+      "path": "relationships/0-262144-d0f6706a371f07c46cbf71fe07163f00.parquet",
+      "id_lo": 0,
+      "id_hi": 262144,
+      "rows": 55,
+      "bytes": 2050
+    }
+  ],
+  "bytes_per_node": 95.8054281423804,
+  "bytes_per_rel": 37.1272687799043,
+  "codec": "parquet",
+  "indexes": [
+    {
+      "name": "gc_Account_balance",
+      "label": "Account",
+      "property": "balance"
+    },
+    {
+      "name": "gc_Account_jurisdiction",
+      "label": "Account",
+      "property": "jurisdiction"
+    },
+    {
+      "name": "gc_Account_name",
+      "label": "Account",
+      "property": "name"
+    },
+    {
+      "name": "gc_Event_date",
+      "label": "Event",
+      "property": "date"
+    },
+    {
+      "name": "gc_Event_kind",
+      "label": "Event",
+      "property": "kind"
+    },
+    {
+      "name": "gc_Event_name",
+      "label": "Event",
+      "property": "name"
+    },
+    {
+      "name": "gc_LawEnforcement_age",
+      "label": "LawEnforcement",
+      "property": "age"
+    },
+    {
+      "name": "gc_LawEnforcement_city",
+      "label": "LawEnforcement",
+      "property": "city"
+    },
+    {
+      "name": "gc_LawEnforcement_name",
+      "label": "LawEnforcement",
+      "property": "name"
+    },
+    {
+      "name": "gc_LawEnforcement_role",
+      "label": "LawEnforcement",
+      "property": "role"
+    },
+    {
+      "name": "gc_Location_city",
+      "label": "Location",
+      "property": "city"
+    },
+    {
+      "name": "gc_Location_name",
+      "label": "Location",
+      "property": "name"
+    },
+    {
+      "name": "gc_Location_type",
+      "label": "Location",
+      "property": "type"
+    },
+    {
+      "name": "gc_Organization_founded",
+      "label": "Organization",
+      "property": "founded"
+    },
+    {
+      "name": "gc_Organization_kind",
+      "label": "Organization",
+      "property": "kind"
+    },
+    {
+      "name": "gc_Organization_name",
+      "label": "Organization",
+      "property": "name"
+    },
+    {
+      "name": "gc_Person_age",
+      "label": "Person",
+      "property": "age"
+    },
+    {
+      "name": "gc_Person_city",
+      "label": "Person",
+      "property": "city"
+    },
+    {
+      "name": "gc_Person_name",
+      "label": "Person",
+      "property": "name"
+    },
+    {
+      "name": "gc_Person_role",
+      "label": "Person",
+      "property": "role"
+    }
+  ],
+  "constraints": [],
+  "theater": {
+    "databases": {
+      "neo4j": [
+        25,
+        false
+      ],
+      "system": [
+        25,
+        false
+      ],
+      "system_ontologies": [
+        25,
+        false
+      ]
+    },
+    "index_details": {
+      "gc_Account_balance": {
+        "kind": "Range",
+        "relationship": false,
+        "labels": [
+          "Account"
+        ],
+        "properties": [
+          "balance"
+        ],
+        "with_properties": []
+      },
+      "gc_Account_jurisdiction": {
+        "kind": "Range",
+        "relationship": false,
+        "labels": [
+          "Account"
+        ],
+        "properties": [
+          "jurisdiction"
+        ],
+        "with_properties": []
+      },
+      "gc_Account_name": {
+        "kind": "Range",
+        "relationship": false,
+        "labels": [
+          "Account"
+        ],
+        "properties": [
+          "name"
+        ],
+        "with_properties": []
+      },
+      "gc_Event_date": {
+        "kind": "Range",
+        "relationship": false,
+        "labels": [
+          "Event"
+        ],
+        "properties": [
+          "date"
+        ],
+        "with_properties": []
+      },
+      "gc_Event_kind": {
+        "kind": "Range",
+        "relationship": false,
+        "labels": [
+          "Event"
+        ],
+        "properties": [
+          "kind"
+        ],
+        "with_properties": []
+      },
+      "gc_Event_name": {
+        "kind": "Range",
+        "relationship": false,
+        "labels": [
+          "Event"
+        ],
+        "properties": [
+          "name"
+        ],
+        "with_properties": []
+      },
+      "gc_LawEnforcement_age": {
+        "kind": "Range",
+        "relationship": false,
+        "labels": [
+          "LawEnforcement"
+        ],
+        "properties": [
+          "age"
+        ],
+        "with_properties": []
+      },
+      "gc_LawEnforcement_city": {
+        "kind": "Range",
+        "relationship": false,
+        "labels": [
+          "LawEnforcement"
+        ],
+        "properties": [
+          "city"
+        ],
+        "with_properties": []
+      },
+      "gc_LawEnforcement_name": {
+        "kind": "Range",
+        "relationship": false,
+        "labels": [
+          "LawEnforcement"
+        ],
+        "properties": [
+          "name"
+        ],
+        "with_properties": []
+      },
+      "gc_LawEnforcement_role": {
+        "kind": "Range",
+        "relationship": false,
+        "labels": [
+          "LawEnforcement"
+        ],
+        "properties": [
+          "role"
+        ],
+        "with_properties": []
+      },
+      "gc_Location_city": {
+        "kind": "Range",
+        "relationship": false,
+        "labels": [
+          "Location"
+        ],
+        "properties": [
+          "city"
+        ],
+        "with_properties": []
+      },
+      "gc_Location_name": {
+        "kind": "Range",
+        "relationship": false,
+        "labels": [
+          "Location"
+        ],
+        "properties": [
+          "name"
+        ],
+        "with_properties": []
+      },
+      "gc_Location_type": {
+        "kind": "Range",
+        "relationship": false,
+        "labels": [
+          "Location"
+        ],
+        "properties": [
+          "type"
+        ],
+        "with_properties": []
+      },
+      "gc_Organization_founded": {
+        "kind": "Range",
+        "relationship": false,
+        "labels": [
+          "Organization"
+        ],
+        "properties": [
+          "founded"
+        ],
+        "with_properties": []
+      },
+      "gc_Organization_kind": {
+        "kind": "Range",
+        "relationship": false,
+        "labels": [
+          "Organization"
+        ],
+        "properties": [
+          "kind"
+        ],
+        "with_properties": []
+      },
+      "gc_Organization_name": {
+        "kind": "Range",
+        "relationship": false,
+        "labels": [
+          "Organization"
+        ],
+        "properties": [
+          "name"
+        ],
+        "with_properties": []
+      },
+      "gc_Person_age": {
+        "kind": "Range",
+        "relationship": false,
+        "labels": [
+          "Person"
+        ],
+        "properties": [
+          "age"
+        ],
+        "with_properties": []
+      },
+      "gc_Person_city": {
+        "kind": "Range",
+        "relationship": false,
+        "labels": [
+          "Person"
+        ],
+        "properties": [
+          "city"
+        ],
+        "with_properties": []
+      },
+      "gc_Person_name": {
+        "kind": "Range",
+        "relationship": false,
+        "labels": [
+          "Person"
+        ],
+        "properties": [
+          "name"
+        ],
+        "with_properties": []
+      },
+      "gc_Person_role": {
+        "kind": "Range",
+        "relationship": false,
+        "labels": [
+          "Person"
+        ],
+        "properties": [
+          "role"
+        ],
+        "with_properties": []
+      }
+    },
+    "index_options": {
+      "gc_Account_balance": {},
+      "gc_Account_jurisdiction": {},
+      "gc_Account_name": {},
+      "gc_Event_date": {},
+      "gc_Event_kind": {},
+      "gc_Event_name": {},
+      "gc_LawEnforcement_age": {},
+      "gc_LawEnforcement_city": {},
+      "gc_LawEnforcement_name": {},
+      "gc_LawEnforcement_role": {},
+      "gc_Location_city": {},
+      "gc_Location_name": {},
+      "gc_Location_type": {},
+      "gc_Organization_founded": {},
+      "gc_Organization_kind": {},
+      "gc_Organization_name": {},
+      "gc_Person_age": {},
+      "gc_Person_city": {},
+      "gc_Person_name": {},
+      "gc_Person_role": {}
+    },
+    "graph_types": {},
+    "current_graph_type": {
+      "node_types": [],
+      "edge_types": [],
+      "constraints": [],
+      "drop_constraint_names": []
+    },
+    "derived_constraints": {}
+  },
+  "query_engine": "in-memory",
+  "write_engine": "local"
+}

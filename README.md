@@ -120,6 +120,10 @@ canvas MCP.
 - Persistent Relate store: `~/Documents/GraphCraftRelate/<Project>/graph/`.
 - Project metadata: `~/Documents/GraphCraftRelate/<Project>/project.json`.
 - Portable single-file exports: `<Project>.rl` (Relate single-file mode).
+- Committed demo store: [`demo/crime-investigation/graph/`](demo/crime-investigation/graph/)
+  — a 29-node / 55-relationship fictional crime-syndicate investigation, with
+  project metadata in `demo/crime-investigation/project.json`. Open it with
+  **Projects → Import project** and select the `demo/crime-investigation` folder.
 - Bundled sample data in this repo: `apps/graph-craft-relate/seed/seed.cypher`
   (and `apps/graph-craft-relate/public/seed.cypher`, the copy the app fetches).
 - App settings, updater state, and per-user caches live outside the project
