@@ -50,11 +50,19 @@ export function edgeGeom(st: EngineState, e: E, k: number, vx: number, vy: numbe
 
 /** Cheap viewport reject for the edge's bounding box (curve included). */
 export function edgeCulled(st: EngineState, e: E, k: number, vx: number, vy: number, margin = 40): boolean {
+  const s = st.nodes[e.s];
+  const t = st.nodes[e.t];
+  const ax = s.x * k + vx, ay = s.y * k + vy;
+  const bx = t.x * k + vx, by = t.y * k + vy;
+  if (!e.curve && e.s !== e.t) {
+    if (Math.max(ax, bx) + margin < 0 || Math.min(ax, bx) - margin > st.w) return true;
+    return Math.max(ay, by) + margin < 0 || Math.min(ay, by) - margin > st.h;
+  }
   const g = edgeGeom(st, e, k, vx, vy);
-  const x0 = Math.min(g.ax, g.bx, g.curved ? g.cx : g.ax) - margin;
-  const x1 = Math.max(g.ax, g.bx, g.curved ? g.cx : g.ax) + margin;
+  const x0 = Math.min(g.ax, g.bx, g.cx) - margin;
+  const x1 = Math.max(g.ax, g.bx, g.cx) + margin;
   if (x1 < 0 || x0 > st.w) return true;
-  const y0 = Math.min(g.ay, g.by, g.curved ? g.cy : g.ay) - margin;
-  const y1 = Math.max(g.ay, g.by, g.curved ? g.cy : g.ay) + margin;
+  const y0 = Math.min(g.ay, g.by, g.cy) - margin;
+  const y1 = Math.max(g.ay, g.by, g.cy) + margin;
   return y1 < 0 || y0 > st.h;
 }

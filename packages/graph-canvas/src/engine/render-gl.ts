@@ -55,12 +55,13 @@ export function drawGL(st: EngineState) {
       const a = hot ? 1 : fs ? th.dim : baseA;
       const s = ns[e.s];
       const t = ns[e.t];
-      const g = edgeGeom(st, e, 1, 0, 0);
-      if (!g.curved) {
-        L.v6(g.ax, g.ay, c[0], c[1], c[2], a);
-        L.v6(g.bx, g.by, c[0], c[1], c[2], a);
+      const straight = e.s !== e.t && !e.curve;
+      const g = straight ? null : edgeGeom(st, e, 1, 0, 0);
+      if (straight) {
+        L.v6(s.x, s.y, c[0], c[1], c[2], a);
+        L.v6(t.x, t.y, c[0], c[1], c[2], a);
       }
-      else {
+      else if (g) {
         let px = g.ax, py = g.ay;
         for (let j = 1; j <= 10; j++) {
           const u = j / 10, m = 1 - u;
@@ -73,9 +74,11 @@ export function drawGL(st: EngineState) {
       }
       if (withArrows) {
         const size = 7 / k;
-        const fx = g.curved ? g.cx : g.ax, fy = g.curved ? g.cy : g.ay;
-        const far = g.self || Math.hypot(g.bx - g.ax, g.by - g.ay) > t.r + s.r + size;
-        if (far && arrow(g.bx, g.by, fx, fy, g.self ? 2 / k : t.r, size, size * 0.45)) {
+        const bx = g ? g.bx : t.x, by = g ? g.by : t.y;
+        const fx = g ? g.cx : s.x, fy = g ? g.cy : s.y;
+        const self = !!g?.self;
+        const far = self || Math.hypot(bx - fx, by - fy) > t.r + s.r + size;
+        if (far && arrow(bx, by, fx, fy, self ? 2 / k : t.r, size, size * 0.45)) {
           T.v6(AR[0], AR[1], c[0], c[1], c[2], a);
           T.v6(AR[2], AR[3], c[0], c[1], c[2], a);
           T.v6(AR[4], AR[5], c[0], c[1], c[2], a);

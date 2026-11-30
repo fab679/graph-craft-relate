@@ -45,10 +45,17 @@ export function drawCanvas(st: EngineState) {
           for (const ei of list) {
             const e = st.edges[ei];
             if (!edgeShown(st, e) || isHot(st, e) !== (pass === 1)) continue;
-            const g = edgeGeom(st, e, k, vx, vy);
-            if (!g.self && Math.hypot(g.bx - g.ax, g.by - g.ay) < ns[e.t].r * k + ns[e.s].r * k + 9) continue;
-            const fx = g.curved ? g.cx : g.ax, fy = g.curved ? g.cy : g.ay;
-            if (!arrow(g.bx, g.by, fx, fy, g.self ? 2 : ns[e.t].r * k, 8, 3.6)) continue;
+            const s = ns[e.s], t = ns[e.t];
+            let bx = t.x * k + vx, by = t.y * k + vy;
+            let fx = s.x * k + vx, fy = s.y * k + vy;
+            const self = e.s === e.t;
+            if (self || e.curve) {
+              const g = edgeGeom(st, e, k, vx, vy);
+              bx = g.bx; by = g.by;
+              fx = g.cx; fy = g.cy;
+            }
+            if (!self && Math.hypot(bx - fx, by - fy) < t.r * k + s.r * k + 9) continue;
+            if (!arrow(bx, by, fx, fy, self ? 2 : t.r * k, 8, 3.6)) continue;
             ctx.moveTo(AR[0], AR[1]);
             ctx.lineTo(AR[2], AR[3]);
             ctx.lineTo(AR[4], AR[5]);
@@ -114,20 +121,33 @@ export function drawCanvas(st: EngineState) {
 
 export function trace(st: EngineState, ctx: CanvasRenderingContext2D, e: E) {
     const { x: vx, y: vy, k } = st.view;
+    const s = st.nodes[e.s];
+    const t = st.nodes[e.t];
+    const ax = s.x * k + vx, ay = s.y * k + vy;
+    ctx.moveTo(ax, ay);
+    // Fast path: most edges are straight. Only curves/self-loops need geometry.
+    if (e.s !== e.t && !e.curve) {
+      ctx.lineTo(t.x * k + vx, t.y * k + vy);
+      return;
+    }
     const g = edgeGeom(st, e, k, vx, vy);
-    ctx.moveTo(g.ax, g.ay);
-    if (g.curved) ctx.quadraticCurveTo(g.cx, g.cy, g.bx, g.by);
-    else ctx.lineTo(g.bx, g.by);
+    ctx.quadraticCurveTo(g.cx, g.cy, g.bx, g.by);
   }
 
   /** point along edge e (screen space), travelling from node `from`; u in 0..1 */
 export function edgePoint(st: EngineState, e: E, from: number, u: number): P {
     const { x: vx, y: vy, k } = st.view;
+    const s = st.nodes[e.s];
+    const t = st.nodes[e.t];
+    if (e.s !== e.t && !e.curve) {
+      const ax = s.x * k + vx, ay = s.y * k + vy;
+      const bx = t.x * k + vx, by = t.y * k + vy;
+      return [ax + (bx - ax) * u, ay + (by - ay) * u];
+    }
     const g = edgeGeom(st, e, k, vx, vy);
     const forward = from === e.s;
     const ax = forward ? g.ax : g.bx, ay = forward ? g.ay : g.by;
     const bx = forward ? g.bx : g.ax, by = forward ? g.by : g.ay;
-    if (!g.curved) return [ax + (bx - ax) * u, ay + (by - ay) * u];
     const m = 1 - u;
     return [m * m * ax + 2 * m * u * g.cx + u * u * bx, m * m * ay + 2 * m * u * g.cy + u * u * by];
   }
