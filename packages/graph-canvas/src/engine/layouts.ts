@@ -77,7 +77,7 @@ function relaxOverlaps(st: EngineState, passes = 4) {
         let dx = b.tx - a.tx;
         let dy = b.ty - a.ty;
         let d2 = dx * dx + dy * dy;
-        const minD = (a.r || 10) + (b.r || 10) + 8;
+        const minD = (a.r || 10) + (b.r || 10) + 14;
         if (d2 >= minD * minD) continue;
         if (d2 < 0.01) { dx = (j % 2 ? 1 : -1) * 0.5; dy = (i % 2 ? 1 : -1) * 0.5; d2 = dx * dx + dy * dy; }
         const d = Math.sqrt(d2);
@@ -119,7 +119,7 @@ export function computeLayout(st: EngineState, kind: LayoutKind) {
     const root = st.selected >= 0 ? st.selected : byDeg[0];
 
     if (kind === "circular") {
-      const R = Math.max(140, (N * 34) / (2 * Math.PI));
+      const R = Math.max(160, (N * 40) / (2 * Math.PI));
       let seq = [...byType];
       const ang = new Map<number, number>();
       for (let pass = 0; pass < 2; pass++) {
@@ -134,7 +134,7 @@ export function computeLayout(st: EngineState, kind: LayoutKind) {
       const seq = [...order, ...byType.filter((i) => !seen.has(i))];
       const cols = Math.ceil(Math.sqrt(N * 1.2));
       const rows = Math.ceil(N / cols);
-      seq.forEach((i, j) => put(i, ((j % cols) - (cols - 1) / 2) * 74, (Math.floor(j / cols) - (rows - 1) / 2) * 74));
+      seq.forEach((i, j) => put(i, ((j % cols) - (cols - 1) / 2) * 86, (Math.floor(j / cols) - (rows - 1) / 2) * 86));
     } else if (kind === "concentric") {
       let ring = 0;
       let placed = 0;
@@ -148,7 +148,7 @@ export function computeLayout(st: EngineState, kind: LayoutKind) {
         }
         members.forEach((i, j) => {
           const a = (j / members.length) * 2 * Math.PI;
-          const R = Math.max(ring * 82, (members.length * 32) / (2 * Math.PI));
+          const R = Math.max(ring * 96, (members.length * 38) / (2 * Math.PI));
           put(i, Math.cos(a) * R, Math.sin(a) * R);
         });
         placed += members.length;
@@ -165,7 +165,7 @@ export function computeLayout(st: EngineState, kind: LayoutKind) {
       let prevR = 0;
       rings.forEach((members, l) => {
         if (!members.length) return;
-        const R = l === 0 ? 0 : Math.max(prevR + 92, (members.length * 32) / (2 * Math.PI));
+        const R = l === 0 ? 0 : Math.max(prevR + 108, (members.length * 38) / (2 * Math.PI));
         prevR = R;
         // each ring inherits angles from already-placed neighbours (fans stay together)
         const seq = l <= 1 ? members : orderRing(st, members, (i) => ang.get(i) ?? null);
@@ -231,8 +231,8 @@ export function computeLayout(st: EngineState, kind: LayoutKind) {
       const horizontal = kind === "treeH";
       for (const [l, members] of rows)
         members.forEach((i, j) => {
-          const along = (j - (members.length - 1) / 2) * 66;
-          const down = (l - depth / 2) * 112;
+          const along = (j - (members.length - 1) / 2) * 80;
+          const down = (l - depth / 2) * 128;
           if (horizontal) put(i, down, along);
           else put(i, along, down);
         });
@@ -274,14 +274,14 @@ export function computeLayout(st: EngineState, kind: LayoutKind) {
     } else if (kind === "cluster") {
       const types = [...new Set(ns.map((n) => n.type))];
       const groupsOf = types.map((t) => ns.map((n, i) => (n.type === t ? i : -1)).filter((i) => i >= 0));
-      const Rc = Math.max(0, types.length > 1 ? 120 + Math.sqrt(N) * 38 : 0);
+      const Rc = Math.max(0, types.length > 1 ? 150 + Math.sqrt(N) * 44 : 0);
       groupsOf.forEach((members, ti) => {
         const a = (ti / types.length) * 2 * Math.PI - Math.PI / 2;
         const cx = Math.cos(a) * Rc;
         const cy = Math.sin(a) * Rc;
         members
           .sort((p, q) => ns[q].deg - ns[p].deg)
-          .forEach((i, j) => put(i, cx + Math.sqrt(j + 0.5) * 30 * Math.cos(j * 2.39996), cy + Math.sqrt(j + 0.5) * 30 * Math.sin(j * 2.39996)));
+          .forEach((i, j) => put(i, cx + Math.sqrt(j + 0.5) * 36 * Math.cos(j * 2.39996), cy + Math.sqrt(j + 0.5) * 36 * Math.sin(j * 2.39996)));
       });
     } else if (kind === "bipartite") {
       // Two-column layout: left = nodes with more outgoing than incoming in view, right = others; fallback split by type halves
@@ -294,10 +294,10 @@ export function computeLayout(st: EngineState, kind: LayoutKind) {
       if (!left.length || !right.length) { const mid = Math.ceil(N / 2); left = byDeg.slice(0, mid); right = byDeg.slice(mid); }
       const placeCol = (arr: number[], x: number) => {
         arr.sort((a, b) => ns[a].type.localeCompare(ns[b].type) || ns[b].deg - ns[a].deg);
-        const h = Math.max(80, (arr.length - 1) * 64);
-        arr.forEach((i, j) => put(i, x, (j - (arr.length - 1) / 2) * 64));
+        const h = Math.max(92, (arr.length - 1) * 76);
+        arr.forEach((i, j) => put(i, x, (j - (arr.length - 1) / 2) * 76));
       };
-      const sep = Math.max(220, Math.sqrt(N) * 30);
+      const sep = Math.max(260, Math.sqrt(N) * 34);
       placeCol(left, -sep / 2);
       placeCol(right, sep / 2);
     } else if (kind === "timeline") {
@@ -337,16 +337,16 @@ export function computeLayout(st: EngineState, kind: LayoutKind) {
       const buckets = new Map<string, number>();
       dated.forEach((x) => {
         const n = ns[x.i];
-        const bx = Math.round(xFor(x.t) / 40);
+        const bx = Math.round(xFor(x.t) / 52);
         const key = `${n.type}:${bx}`;
         const k = buckets.get(key) ?? 0; buckets.set(key, k + 1);
-        put(x.i, xFor(x.t), (lane.get(n.type) ?? 0) + k * 26);
+        put(x.i, xFor(x.t), (lane.get(n.type) ?? 0) + k * 30);
       });
       // undated nodes go to the right side
       const undated = times.filter((x) => x.t == null);
       undated.forEach((x, j) => {
         const n = ns[x.i];
-        put(x.i, W / 2 + 120, (lane.get(n.type) ?? 0) + j * 24);
+        put(x.i, W / 2 + 120, (lane.get(n.type) ?? 0) + j * 28);
       });
     }
   }

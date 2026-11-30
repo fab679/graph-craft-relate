@@ -183,7 +183,8 @@ export function useDrafts(
   };
   const connectNodes = (source: string, target: string, predArg?: string): { ok: boolean; error?: string } => {
     if (!p.v) return { ok: false, error: "Schema not loaded" };
-    if (source === target) { p.setMsg("Cannot link a node to itself"); return { ok: false, error: "Cannot link a node to itself" }; }
+    // Self-loops are legal graph data (A -[KNOWS]-> A) and render as a loop
+    // above the node; only collapsed groups cannot be endpoints.
     if (source.startsWith("group:") || target.startsWith("group:")) return { ok: false, error: "Groups cannot be endpoints" };
     if (!p.ids.includes(source) || !p.ids.includes(target)) return { ok: false, error: "Both nodes must be on the canvas" };
     const pred = (predArg ?? newRel).trim();

@@ -4,7 +4,7 @@ import { AR, arrow } from "../geom/geometry";
 import { FBuf, FS_LINE, FS_NODE, VS_LINE, VS_NODE, compile } from "../style/shaders";
 import { THEME, hex } from "../style/theme";
 import { edgeShown, isHot } from "./focus";
-import { ctrl } from "./render-canvas";
+import { edgeGeom } from "./edge-geom";
 
 export function initGL(st: EngineState): boolean {
     if (st.gl) return true;
@@ -55,17 +55,17 @@ export function drawGL(st: EngineState) {
       const a = hot ? 1 : fs ? th.dim : baseA;
       const s = ns[e.s];
       const t = ns[e.t];
-      const cp = ctrl(st, e, 1, 0, 0);
-      if (!cp) {
-        L.v6(s.x, s.y, c[0], c[1], c[2], a);
-        L.v6(t.x, t.y, c[0], c[1], c[2], a);
+      const g = edgeGeom(st, e, 1, 0, 0);
+      if (!g.curved) {
+        L.v6(g.ax, g.ay, c[0], c[1], c[2], a);
+        L.v6(g.bx, g.by, c[0], c[1], c[2], a);
       }
       else {
-        let px = s.x, py = s.y;
+        let px = g.ax, py = g.ay;
         for (let j = 1; j <= 10; j++) {
           const u = j / 10, m = 1 - u;
-          const qx = m * m * s.x + 2 * m * u * cp[0] + u * u * t.x;
-          const qy = m * m * s.y + 2 * m * u * cp[1] + u * u * t.y;
+          const qx = m * m * g.ax + 2 * m * u * g.cx + u * u * g.bx;
+          const qy = m * m * g.ay + 2 * m * u * g.cy + u * u * g.by;
           L.v6(px, py, c[0], c[1], c[2], a);
           L.v6(qx, qy, c[0], c[1], c[2], a);
           px = qx; py = qy;
@@ -73,7 +73,9 @@ export function drawGL(st: EngineState) {
       }
       if (withArrows) {
         const size = 7 / k;
-        if (Math.hypot(t.x - s.x, t.y - s.y) > t.r + s.r + size && arrow(t.x, t.y, cp ? cp[0] : s.x, cp ? cp[1] : s.y, t.r, size, size * 0.45)) {
+        const fx = g.curved ? g.cx : g.ax, fy = g.curved ? g.cy : g.ay;
+        const far = g.self || Math.hypot(g.bx - g.ax, g.by - g.ay) > t.r + s.r + size;
+        if (far && arrow(g.bx, g.by, fx, fy, g.self ? 2 / k : t.r, size, size * 0.45)) {
           T.v6(AR[0], AR[1], c[0], c[1], c[2], a);
           T.v6(AR[2], AR[3], c[0], c[1], c[2], a);
           T.v6(AR[4], AR[5], c[0], c[1], c[2], a);

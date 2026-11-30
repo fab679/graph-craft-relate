@@ -3,7 +3,8 @@ import type { EngineState } from "./state";
 import { AR, P, arrow, convexHull } from "../geom/geometry";
 import { ICONS, THEME, hex, onColor, validHex } from "../style/theme";
 import { edgeShown } from "./focus";
-import { ctrl, edgePoint } from "./render-canvas";
+import { edgeGeom } from "./edge-geom";
+import { edgePoint } from "./render-canvas";
 
   /** current view as a PNG (resolves null if the canvas is tainted by cross-origin photos) */
 export function exportPNG(st: EngineState): Promise<Blob | null> {
@@ -57,10 +58,10 @@ export function exportSVG(st: EngineState): string {
     for (const e of st.edges) {
       if (!edgeShown(st, e)) continue;
       const s = st.nodes[e.s], t = st.nodes[e.t];
-      const c = ctrl(st, e, k, vx, vy);
-      const sx = s.x * k + vx, sy = s.y * k + vy, tx = t.x * k + vx, ty = t.y * k + vy;
-      out.push(`<path d="M${sx},${sy}${c ? `Q${c[0]},${c[1]}` : "L"}${tx},${ty}" fill="none" stroke="${e.fc}" stroke-width="1.2" opacity="0.9"/>`);
-      if (arrow(tx, ty, c ? c[0] : sx, c ? c[1] : sy, t.r * k, 8, 3.6)) out.push(`<polygon points="${AR[0]},${AR[1]} ${AR[2]},${AR[3]} ${AR[4]},${AR[5]}" fill="${e.fc}"/>`);
+      const g = edgeGeom(st, e, k, vx, vy);
+      out.push(`<path d="M${g.ax},${g.ay}${g.curved ? `Q${g.cx},${g.cy}` : "L"}${g.bx},${g.by}" fill="none" stroke="${e.fc}" stroke-width="1.2" opacity="0.9"/>`);
+      const fx = g.curved ? g.cx : g.ax, fy = g.curved ? g.cy : g.ay;
+      if (arrow(g.bx, g.by, fx, fy, g.self ? 2 : t.r * k, 8, 3.6)) out.push(`<polygon points="${AR[0]},${AR[1]} ${AR[2]},${AR[3]} ${AR[4]},${AR[5]}" fill="${e.fc}"/>`);
     }
     // relationship labels, rotated along the edge (same rule as the canvas)
     if (k > 1.0 && st.edges.length < 900) {
@@ -68,9 +69,10 @@ export function exportSVG(st: EngineState): string {
         if (!e.label || !edgeShown(st, e)) continue;
         const s = st.nodes[e.s], t = st.nodes[e.t];
         const ax = s.x * k + vx, ay = s.y * k + vy, bx = t.x * k + vx, by = t.y * k + vy;
-        if (Math.hypot(bx - ax, by - ay) < 70) continue;
+        const self = e.s === e.t;
+        if (!self && Math.hypot(bx - ax, by - ay) < 70) continue;
         const [mx, my] = edgePoint(st, e, e.s, 0.5);
-        let ang = (Math.atan2(by - ay, bx - ax) * 180) / Math.PI;
+        let ang = self ? 0 : (Math.atan2(by - ay, bx - ax) * 180) / Math.PI;
         if (ang > 90 || ang < -90) ang += 180;
         out.push(`<g transform="translate(${mx},${my}) rotate(${ang})"><text x="0" y="-2" text-anchor="middle" font-size="9.5" font-weight="500" fill="${e.fc}" stroke="${th.halo}" stroke-width="3" paint-order="stroke">${esc(e.label)}</text></g>`);
       }

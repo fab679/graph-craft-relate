@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.1.13 — 2026-11-30
+
+- Physics: stronger repulsion, longer springs, and a grid-based collision pass
+  keep node discs apart, so edges and labels stop stacking. Damping is heavier,
+  per-tick speed is capped lower, and edits/dragging only reheat the simulation
+  gently — the graph settles instead of wandering.
+- Layout spacing increased across grid, tree, radial, concentric, circular,
+  cluster, bipartite, and timeline layouts; static overlap relaxation uses a
+  larger gap.
+- Parallel relationships fan out with wider arcs, and a shared edge-geometry
+  module keeps Canvas2D, WebGL, SVG export, and hit-testing consistent.
+- Self-loops are now supported end to end: manual linking, agent `create_edge`,
+  and `bulk_create` accept them; they render as loops above the node with an
+  arrowhead and label, and are clickable.
+- Rendering culls off-screen edges before stroking them.
+
 ## 0.1.12 — 2026-11-29
 
 - Fix `bulk_create({sync:true})`: the one-shot import now passes its just-staged

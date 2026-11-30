@@ -65,7 +65,7 @@ export function setData(st: EngineState, nodes: NodeInput[], edges: EdgeInput[])
       const a = Math.min(st.edges[list[0]].s, st.edges[list[0]].t);
       list.forEach((ei, j) => {
         const e = st.edges[ei];
-        e.curve = (j - (list.length - 1) / 2) * 34 * (e.s === a ? 1 : -1);
+        e.curve = (j - (list.length - 1) / 2) * 40 * (e.s === a ? 1 : -1);
       });
     }
 
@@ -117,7 +117,7 @@ export function setData(st: EngineState, nodes: NodeInput[], edges: EdgeInput[])
       st.autoFit = true;
       if (!simDriven(st, st.layoutKind)) computeLayout(st, st.layoutKind);
     } else if (simDriven(st, st.layoutKind) && structural) {
-      st.alpha = Math.max(st.alpha, 0.3);
+      st.alpha = Math.max(st.alpha, 0.18);
     }
     restyle(st);
     applyMode(st);

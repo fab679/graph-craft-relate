@@ -107,7 +107,7 @@ export function bind(st: EngineState) {
           const n = st.nodes[i];
           n.x += dx; n.y += dy; n.tx = n.x; n.ty = n.y;
         }
-        if (simDriven(st, st.layoutKind)) heat(st, 0.35);
+        if (simDriven(st, st.layoutKind)) heat(st, 0.18);
         if (st.worker) for (const i of drag) st.worker.postMessage({ t: "fix", i, on: true, x: st.nodes[i].x, y: st.nodes[i].y });
       } else if (mode === "lasso" && st.lasso) {
         const last = st.lasso[st.lasso.length - 1];

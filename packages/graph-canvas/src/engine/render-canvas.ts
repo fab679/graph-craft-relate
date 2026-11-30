@@ -5,6 +5,7 @@ import { E, N } from "../model/model";
 import { THEME, onColor } from "../style/theme";
 import { getImage, iconPath } from "./assets";
 import { edgeShown, isHot } from "./focus";
+import { edgeCulled, edgeGeom } from "./edge-geom";
 
 export function drawCanvas(st: EngineState) {
     const ctx = st.ctx;
@@ -22,6 +23,7 @@ export function drawCanvas(st: EngineState) {
         for (const ei of list) {
           const e = st.edges[ei];
           if (!edgeShown(st, e) || isHot(st, e) !== (pass === 1)) continue;
+          if (edgeCulled(st, e, k, vx, vy)) continue;
           trace(st, ctx, e);
           any = true;
         }
@@ -43,11 +45,10 @@ export function drawCanvas(st: EngineState) {
           for (const ei of list) {
             const e = st.edges[ei];
             if (!edgeShown(st, e) || isHot(st, e) !== (pass === 1)) continue;
-            const s = ns[e.s], t = ns[e.t];
-            const sx = s.x * k + vx, sy = s.y * k + vy, tx = t.x * k + vx, ty = t.y * k + vy;
-            if (Math.hypot(tx - sx, ty - sy) < t.r * k + s.r * k + 9) continue;
-            const c = ctrl(st, e, k, vx, vy);
-            if (!arrow(tx, ty, c ? c[0] : sx, c ? c[1] : sy, t.r * k, 8, 3.6)) continue;
+            const g = edgeGeom(st, e, k, vx, vy);
+            if (!g.self && Math.hypot(g.bx - g.ax, g.by - g.ay) < ns[e.t].r * k + ns[e.s].r * k + 9) continue;
+            const fx = g.curved ? g.cx : g.ax, fy = g.curved ? g.cy : g.ay;
+            if (!arrow(g.bx, g.by, fx, fy, g.self ? 2 : ns[e.t].r * k, 8, 3.6)) continue;
             ctx.moveTo(AR[0], AR[1]);
             ctx.lineTo(AR[2], AR[3]);
             ctx.lineTo(AR[4], AR[5]);
@@ -74,13 +75,14 @@ export function drawCanvas(st: EngineState) {
         if (!e.label || !edgeShown(st, e)) continue;
         if (fs && !isHot(st, e)) continue;
         const s = ns[e.s], t = ns[e.t];
+        const self = e.s === e.t;
         const ax = s.x * k + vx, ay = s.y * k + vy, bx = t.x * k + vx, by = t.y * k + vy;
-        if (Math.hypot(bx - ax, by - ay) < (lodDense ? 90 : 70)) continue;
+        if (!self && Math.hypot(bx - ax, by - ay) < (lodDense ? 90 : 70)) continue;
         const [mx, my] = edgePoint(st, e, e.s, 0.5);
-        let ang = Math.atan2(by - ay, bx - ax);
+        let ang = self ? 0 : Math.atan2(by - ay, bx - ax);
         if (ang > Math.PI / 2 || ang < -Math.PI / 2) ang += Math.PI;
         ctx.save();
-        ctx.translate(mx, my);
+        ctx.translate(mx, self ? my - 4 : my);
         ctx.rotate(ang);
         ctx.lineJoin = "round";
         ctx.lineWidth = 3;
@@ -112,39 +114,28 @@ export function drawCanvas(st: EngineState) {
 
 export function trace(st: EngineState, ctx: CanvasRenderingContext2D, e: E) {
     const { x: vx, y: vy, k } = st.view;
-    const s = st.nodes[e.s];
-    const t = st.nodes[e.t];
-    ctx.moveTo(s.x * k + vx, s.y * k + vy);
-    const c = ctrl(st, e, k, vx, vy);
-    if (c) ctx.quadraticCurveTo(c[0], c[1], t.x * k + vx, t.y * k + vy);
-    else ctx.lineTo(t.x * k + vx, t.y * k + vy);
+    const g = edgeGeom(st, e, k, vx, vy);
+    ctx.moveTo(g.ax, g.ay);
+    if (g.curved) ctx.quadraticCurveTo(g.cx, g.cy, g.bx, g.by);
+    else ctx.lineTo(g.bx, g.by);
   }
 
   /** point along edge e (screen space), travelling from node `from`; u in 0..1 */
 export function edgePoint(st: EngineState, e: E, from: number, u: number): P {
     const { x: vx, y: vy, k } = st.view;
-    const a = st.nodes[from === e.s ? e.s : e.t];
-    const b = st.nodes[from === e.s ? e.t : e.s];
-    const ax = a.x * k + vx, ay = a.y * k + vy, bx = b.x * k + vx, by = b.y * k + vy;
-    const c = ctrl(st, e, k, vx, vy);
-    if (!c) return [ax + (bx - ax) * u, ay + (by - ay) * u];
+    const g = edgeGeom(st, e, k, vx, vy);
+    const forward = from === e.s;
+    const ax = forward ? g.ax : g.bx, ay = forward ? g.ay : g.by;
+    const bx = forward ? g.bx : g.ax, by = forward ? g.by : g.ay;
+    if (!g.curved) return [ax + (bx - ax) * u, ay + (by - ay) * u];
     const m = 1 - u;
-    return [m * m * ax + 2 * m * u * c[0] + u * u * bx, m * m * ay + 2 * m * u * c[1] + u * u * by];
+    return [m * m * ax + 2 * m * u * g.cx + u * u * bx, m * m * ay + 2 * m * u * g.cy + u * u * by];
   }
 
   /** control point of a curved edge in either world (k=1) or screen space */
 export function ctrl(st: EngineState, e: E, k: number, vx: number, vy: number): P | null {
-    if (!e.curve && e.s !== e.t) return null;
-    const s = st.nodes[e.s];
-    const t = st.nodes[e.t];
-    const ax = s.x * k + vx, ay = s.y * k + vy, bx = t.x * k + vx, by = t.y * k + vy;
-    if (e.s === e.t) {
-      // self-loop: arc above the node; the curve sign picks a side so parallel loops fan out
-      const m = (Math.abs(e.curve) || 34) * k;
-      return [ax + (e.curve < 0 ? -m * 0.45 : m * 0.45), ay - m * 2];
-    }
-    const d = Math.hypot(bx - ax, by - ay) || 1;
-    return [(ax + bx) / 2 - ((by - ay) / d) * e.curve * 2 * k, (ay + by) / 2 + ((bx - ax) / d) * e.curve * 2 * k];
+    const g = edgeGeom(st, e, k, vx, vy);
+    return g.curved ? [g.cx, g.cy] : null;
   }
 
   /** photo (clipped to the disc) > icon; no type initial (clean discs) */

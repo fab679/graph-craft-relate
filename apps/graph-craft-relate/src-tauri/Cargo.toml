@@ -1,6 +1,6 @@
 [package]
 name = "graph-craft-relate"
-version = "0.1.12"
+version = "0.1.13"
 description = "Graph Craft Relate desktop shell (Tauri v2)"
 edition = "2021"
 

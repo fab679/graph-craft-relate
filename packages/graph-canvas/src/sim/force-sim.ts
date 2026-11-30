@@ -136,6 +136,61 @@ export class ForceSim {
     }
   }
 
+  /**
+   * Positional collision pass on a uniform grid (near O(n)). Repulsion and
+   * springs alone still let discs overlap, which stacks edges and labels; this
+   * keeps a small gap between node bodies. Fixed nodes push their neighbours.
+   */
+  private collide(strength = 0.6) {
+    const { n, x, y, r, fixed } = this;
+    if (n < 2) return;
+    const pad = 14;
+    let maxR = 8;
+    for (let i = 0; i < n; i++) if (r[i] > maxR) maxR = r[i];
+    const cell = Math.max(36, maxR * 2 + pad);
+    const grid = new Map<number, number[]>();
+    for (let i = 0; i < n; i++) {
+      const cx = Math.floor(x[i] / cell), cy = Math.floor(y[i] / cell);
+      const key = (cx * 73856093) ^ (cy * 19349663);
+      const bucket = grid.get(key);
+      if (bucket) bucket.push(i);
+      else grid.set(key, [i]);
+    }
+    for (let i = 0; i < n; i++) {
+      const cx = Math.floor(x[i] / cell), cy = Math.floor(y[i] / cell);
+      for (let gx = cx - 1; gx <= cx + 1; gx++) {
+        for (let gy = cy - 1; gy <= cy + 1; gy++) {
+          const bucket = grid.get((gx * 73856093) ^ (gy * 19349663));
+          if (!bucket) continue;
+          for (const j of bucket) {
+            if (j <= i) continue;
+            let dx = x[j] - x[i], dy = y[j] - y[i];
+            let d2 = dx * dx + dy * dy;
+            const minD = r[i] + r[j] + pad;
+            if (d2 >= minD * minD) continue;
+            if (fixed[i] && fixed[j]) continue;
+            if (d2 < 0.01) {
+              dx = (j % 2 ? 1 : -1) * 0.6;
+              dy = (i % 2 ? 1 : -1) * 0.6;
+              d2 = dx * dx + dy * dy;
+            }
+            const d = Math.sqrt(d2);
+            const push = ((minD - d) * strength) / d;
+            const px = dx * push, py = dy * push;
+            if (fixed[i]) {
+              x[j] += px; y[j] += py;
+            } else if (fixed[j]) {
+              x[i] -= px; y[i] -= py;
+            } else {
+              x[i] -= px / 2; y[i] -= py / 2;
+              x[j] += px / 2; y[j] += py / 2;
+            }
+          }
+        }
+      }
+    }
+  }
+
   /** one iteration; returns false once the layout has cooled down */
   tick(): boolean {
     const { n } = this;
@@ -143,7 +198,7 @@ export class ForceSim {
     if (this.mode === "atlas") return this.tickAtlas();
     const a = this.alpha;
     const { x, y, vx, vy } = this;
-    const K = 11000; // repulsion strength (inverse-square)
+    const K = 14000; // repulsion strength (inverse-square)
     const theta2 = 0.81;
     this.build();
     const stack = new Int32Array(256);
@@ -192,7 +247,7 @@ export class ForceSim {
       const dx = x[t] - x[s];
       const dy = y[t] - y[s];
       const d = Math.sqrt(dx * dx + dy * dy) || 1;
-      const rest = 60 + this.r[s] + this.r[t];
+      const rest = 85 + this.r[s] + this.r[t];
       // spring strength falls with degree and hubs move less (as in d3-force), which keeps big graphs stable
       const strength = 1 / Math.min(deg[s], deg[t]);
       const bias = deg[s] / (deg[s] + deg[t]);
@@ -208,17 +263,18 @@ export class ForceSim {
         vx[i] = vy[i] = 0;
         continue;
       }
-      vx[i] *= 0.78;
-      vy[i] *= 0.78;
+      vx[i] *= 0.72;
+      vy[i] *= 0.72;
       const sp = Math.hypot(vx[i], vy[i]);
-      if (sp > 40) {
-        vx[i] *= 40 / sp;
-        vy[i] *= 40 / sp;
+      if (sp > 18) {
+        vx[i] *= 18 / sp;
+        vy[i] *= 18 / sp;
       }
       x[i] += vx[i];
       y[i] += vy[i];
     }
-    this.alpha *= 0.992;
+    this.collide();
+    this.alpha *= 0.986;
     return true;
   }
 
@@ -324,17 +380,18 @@ export class ForceSim {
         vx[i] = vy[i] = 0;
         continue;
       }
-      vx[i] *= 0.78;
-      vy[i] *= 0.78;
+      vx[i] *= 0.72;
+      vy[i] *= 0.72;
       const sp = Math.hypot(vx[i], vy[i]);
-      if (sp > 40) {
-        vx[i] *= 40 / sp;
-        vy[i] *= 40 / sp;
+      if (sp > 18) {
+        vx[i] *= 18 / sp;
+        vy[i] *= 18 / sp;
       }
       x[i] += vx[i];
       y[i] += vy[i];
     }
-    this.alpha *= 0.992;
+    this.collide();
+    this.alpha *= 0.986;
     return true;
   }
 }
