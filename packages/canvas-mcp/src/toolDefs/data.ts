@@ -57,7 +57,7 @@ export const DATA_TOOLS: Record<string, ToolDef> = {
   delete_node: write("Delete a node and its relationships from the database. Requires the exact caption as confirmation.", "deleteNode",
     { id: z.string(), confirm: z.string().describe("Exact node caption/label."), base_rev: baseRev },
     (a) => ({ id: a.id, confirm: a.confirm }), { destructive: true }),
-  create_edge: write("Stage a relationship between two scene nodes (draft; sync_drafts writes it).", "createEdge",
+  create_edge: write("Stage a relationship between two scene nodes (draft; sync_drafts writes it). source and target may be the same node for a self-loop.", "createEdge",
     {
       source: z.string(), target: z.string(), pred: z.string().describe("Relationship type."),
       base_rev: baseRev,

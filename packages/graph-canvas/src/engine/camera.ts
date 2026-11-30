@@ -98,12 +98,21 @@ export function setView(st: EngineState, v: { x: number; y: number; k: number })
 export function fitTarget(st: EngineState) {
     if (!st.nodes.length) return { x: st.w / 2, y: st.h / 2, k: 1 };
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    let padNode = 0;
     for (const n of st.nodes) {
       if (n.x < x0) x0 = n.x;
       if (n.x > x1) x1 = n.x;
       if (n.y < y0) y0 = n.y;
       if (n.y > y1) y1 = n.y;
+      if (n.r > padNode) padNode = n.r;
     }
+    // include discs and the extra height of self-loop arcs so they are not clipped
+    const looped = new Set<number>();
+    for (const e of st.edges) if (e.s === e.t) looped.add(e.s);
+    let loopPad = 0;
+    for (const i of looped) loopPad = Math.max(loopPad, 46 + st.nodes[i].r * 1.6);
+    x0 -= padNode; x1 += padNode;
+    y0 -= padNode + loopPad; y1 += padNode;
     // keep nodes clear of the floating dock at the bottom and the details panel on the right (when open)
     const { l: padL, r: padR, t: padT, b: padB } = viewPads(st.w, st.panelOpen);
     const availW = Math.max(120, st.w - padL - padR);

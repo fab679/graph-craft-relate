@@ -24,15 +24,16 @@ export function edgeGeom(st: EngineState, e: E, k: number, vx: number, vy: numbe
   if (e.s === e.t) {
     const r = Math.max(6, s.r * k);
     const dir = e.curve < 0 ? -1 : 1;
-    const m = (Math.abs(e.curve) || 40) * k + r * 0.35;
-    ax = nx + dir * r * 0.55;
-    ay = ny - r * 0.75;
-    bx = nx - dir * r * 0.55;
-    by = ny - r * 0.75;
+    // A rounded loop above the disc: wide enough to read as a loop, not a spike.
+    const m = (Math.abs(e.curve) || 46) * k + r * 0.4;
+    ax = nx + dir * r * 0.7;
+    ay = ny - r * 0.5;
+    bx = nx - dir * r * 0.7;
+    by = ny - r * 0.5;
     return {
       ax, ay, bx, by,
-      cx: nx + dir * m * 0.45,
-      cy: ny - (m * 1.7 + r),
+      cx: nx + dir * m * 1.1,
+      cy: ny - (m * 1.25 + r * 0.4),
       curved: true,
       self: true,
     };

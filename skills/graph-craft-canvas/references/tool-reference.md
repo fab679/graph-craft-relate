@@ -95,7 +95,7 @@ Legend: **R** read-only, **W** write, **D** destructive (explicit confirmation).
 | `create_node` | W | `type`, `label?`, `props?`, `rels?` (`{pred,target,dir?}`), `x?`, `y?` | Stages a draft; returns `{ok,id,label}` with a temp id. |
 | `bulk_create` | W | `nodes[]`, `edges[]?`, `sync?`, `applySchema?`, `limit?` | Stages many nodes/relationships as drafts in one call; edges resolve by key/name/id; dedupes against the canvas. `limit` caps this import (default 10,000; pass a smaller subset if needed); `sync:true` writes immediately. |
 | `update_node` | W | `id`, `set?`, `del?`, `types?` | Stages property edits. |
-| `create_edge` | W | `source`, `target`, `pred` | Stages a relationship; both endpoints must be on the canvas. |
+| `create_edge` | W | `source`, `target`, `pred` | Stages a relationship; both endpoints must be on the canvas. `source` may equal `target` for a self-loop. |
 | `delete_node` | D | `id`, `confirm` (caption or label) | Immediate DB delete. |
 | `delete_nodes` | D | `ids`, `confirm: true` | Bulk DB delete; incident relationships go too. |
 | `delete_edge` | D | `source`, `target`, `pred`, `confirm: true` | Immediate DB delete. |
