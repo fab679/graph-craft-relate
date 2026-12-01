@@ -22,7 +22,7 @@ export const DATA_TOOLS: Record<string, ToolDef> = {
         label: z.string().optional(),
         props: z.record(z.string(), z.unknown()).optional(),
         x: z.number().optional(), y: z.number().optional(),
-      })).min(1).max(10000),
+      })).max(10000).describe("Nodes to stage. May be empty when adding edges between existing nodes."),
       edges: z.array(z.object({
         from: z.string(), to: z.string(), pred: z.string(),
         facets: z.record(z.string(), z.unknown()).optional(),

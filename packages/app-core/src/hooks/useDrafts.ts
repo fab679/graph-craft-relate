@@ -398,6 +398,11 @@ export function useDrafts(
     const ne = Object.fromEntries(Object.entries(nodeEdits).filter(([id]) => p.ids.includes(id)));
     const addedKeys = new Set(le.map((e) => edgeKeyOf(e.source, e.target, e.pred)));
     const newFacets: Record<string, Record<string, any>> = {};
+    // bulk_create/create_edge carry facets on the staged edge itself; store.sync
+    // reads them from edgeFacets, so copy them across (BUG_REPORT #7).
+    for (const e of le) {
+      if (e.facets && Object.keys(e.facets).length) newFacets[edgeKeyOf(e.source, e.target, e.pred)] = e.facets;
+    }
     const oldEdits: Record<string, EdgeEdit> = {};
     for (const [k, ed] of Object.entries(edgeEdits)) {
       if (!ids.has(ed.source) || !ids.has(ed.target)) continue;

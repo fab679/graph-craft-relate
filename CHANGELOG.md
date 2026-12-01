@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.14 — 2026-12-01
+
+- Fix `bulk_create` edge `facets`: staged relationship properties are copied
+  into the sync payload, so they persist to Relate and appear in `get_scene`
+  and the edge inspector (BUG_REPORT #7).
+- `bulk_create` accepts an empty `nodes` array for edge-only updates between
+  existing nodes.
+
 ## 0.1.13 — 2026-11-30
 
 - Physics: stronger repulsion, longer springs, and a grid-based collision pass
