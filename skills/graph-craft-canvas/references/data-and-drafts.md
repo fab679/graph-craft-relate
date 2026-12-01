@@ -46,9 +46,10 @@ rejected; unknown predicates are treated as new relationship types.
 - `update_node({id, set, del, types?})` — stages property sets/deletes on a
   scene node (temp or real). `types` gives scalar types for new keys.
 - `create_edge({source, target, pred})` — stages a relationship. Both
-  endpoints must be on the canvas; self-edges are rejected.
-- There is no separate edge-facet staging tool; use the UI DetailCard for
-  facets, or create the edge with facets through the database MCP.
+  endpoints must be on the canvas; `source` may equal `target` for a self-loop.
+- `update_edge({source, target, pred, set?, del?})` — stages facet edits:
+  `set` adds or updates keys, `del` removes keys, independently of the inspector.
+  Sync writes the change; no need to delete and recreate the edge.
 
 ## Relationship properties (facets)
 

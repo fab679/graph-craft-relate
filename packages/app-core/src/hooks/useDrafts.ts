@@ -582,6 +582,26 @@ export function useDrafts(
     delete facets[key];
     setEdgeEdits((e) => ({ ...e, [k]: { source: p.edgeSel!.source, target: p.edgeSel!.target, pred: p.edgeSel!.pred, facets } }));
   };
+  /**
+   * Facet edit by endpoint, independent of the inspector selection: add/update
+   * keys with `set` and remove keys with `del` in one staged change.
+   */
+  const updateEdgeFacets = (
+    source: string, target: string, pred: string,
+    set: Record<string, unknown> = {}, del: string[] = [],
+  ): { ok: boolean; error?: string; facets?: Record<string, unknown> } => {
+    if (!p.v) return { ok: false, error: "Schema not loaded" };
+    if (!p.ids.includes(source) || !p.ids.includes(target)) return { ok: false, error: "Both nodes must be on the canvas" };
+    const k = edgeKeyOf(source, target, pred);
+    const base = edgeEdits[k]?.facets
+      ?? p.links.find((x) => x.source === source && x.target === target && x.pred === pred)?.facets
+      ?? {};
+    const facets: Record<string, unknown> = { ...base, ...set };
+    for (const key of del) delete facets[key];
+    p.commit(p.ids);
+    setEdgeEdits((e) => ({ ...e, [k]: { source, target, pred, facets } }));
+    return { ok: true, facets };
+  };
   /** clear draft state without asking (callers show their own confirm first) */
   const discardDraftNow = () => {
     const drop = new Set([...addedNodes.map((n) => n.id)]);
@@ -618,7 +638,7 @@ export function useDrafts(
     newRel, setNewRel, pendingCreate, setPendingCreate, schemaReview, setSchemaReview,
     clickPos, addNode, saveCreated, createDraftNode, bulkCreate, connectNodes, importSceneAsDrafts, remapIds,
     sync, doSync, syncForAgent, applySchemaReview, syncThen, cancelAfterSync,
-    setNodeProp, delNodeProp, curEdgeFacets, setEdgeFacet, delEdgeFacet, discardDraft, discardDraftNow, dirtyCount,
+    setNodeProp, delNodeProp, curEdgeFacets, setEdgeFacet, delEdgeFacet, updateEdgeFacets, discardDraft, discardDraftNow, dirtyCount,
   };
 }
 

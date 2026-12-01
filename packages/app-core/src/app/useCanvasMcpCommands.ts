@@ -463,6 +463,11 @@ function buildCommands(ref: { current: CanvasMcpDeps }): Partial<CanvasCommands>
       if (!r.ok) throw new Error(r.error ?? "edge_failed");
       return { ok: true };
     },
+    updateEdge: (input) => {
+      const r = p().drafts.updateEdgeFacets(input.source, input.target, input.pred, input.set ?? {}, input.del ?? []);
+      if (!r.ok) throw new Error(r.error ?? "edge_update_failed");
+      return r;
+    },
     deleteEdge: async (input) => {
       const d = p();
       if (input.confirm !== true) throw new Error("confirmation_required: pass confirm: true");

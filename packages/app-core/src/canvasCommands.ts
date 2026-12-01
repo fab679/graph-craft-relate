@@ -122,6 +122,7 @@ export type CanvasCommands = {
   deleteNodes: (ids: string[]) => Promise<{ deleted: number; failed: { id: string; error: string }[] }>;
   deleteEdges: (edges: { source: string; target: string; pred: string }[]) => Promise<{ deleted: number; failed: { edge: string; error: string }[] }>;
   createEdge: (input: { source: string; target: string; pred: string }) => { ok: boolean; error?: string };
+  updateEdge: (input: { source: string; target: string; pred: string; set?: Record<string, unknown>; del?: string[] }) => { ok: boolean; facets?: Record<string, unknown>; error?: string };
   deleteEdge: (input: { source: string; target: string; pred: string; confirm: boolean }) => Promise<{ deleted: string }>;
   syncDrafts: (input?: { applySchema?: boolean }) => Promise<Record<string, unknown>>;
   getDrafts: () => Record<string, unknown>;
