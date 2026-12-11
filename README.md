@@ -14,8 +14,13 @@ through MCP.
 
 Relate is an embedded graph database, but exploring a graph still needs a UI.
 Graph Craft Relate is that UI: it turns a Relate store into an interactive
-canvas for investigations, knowledge graphs, code-architecture maps, supply
-chains, and agent memory.
+canvas for investigations, intelligence analysis, knowledge graphs,
+code-architecture maps, supply chains, and agent memory.
+
+Analysts can build intelligence graphs with an AI agent, connecting people,
+organizations, locations, events, sources, and claims while keeping every
+relationship inspectable. The same workflow works for research, due diligence,
+and other work where the connections matter as much as the records.
 
 The relationships that matter are the user's own: typed nodes and directed,
 property-carrying relationships. The app helps you find them (pattern and term
