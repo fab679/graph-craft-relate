@@ -6,6 +6,10 @@ through MCP.
 
 ![Graph Craft Relate — See the system. Share the reasoning.](docs/assets/hero-hackathon.png)
 
+## Demo
+
+[Watch the 1:53 demo](https://youtu.be/as_PdjX50Xo)
+
 ## Use case
 
 Relate is an embedded graph database, but exploring a graph still needs a UI.
@@ -41,6 +45,19 @@ uses, so an agent can show its work on the canvas instead of only describing it.
   and UNWIND-batched writes. Indexes are suggested and created per label.
 
 ## Setup and run
+
+### Fastest look
+
+To see the canvas without installing the desktop toolchain:
+
+```bash
+git clone https://github.com/fab679/graph-craft-relate.git
+cd graph-craft-relate
+pnpm install
+pnpm dev:relate
+```
+
+Open `http://localhost:5174` and choose **Load sample**. The browser build runs Relate as WASM. For the committed Relate store, use the desktop build below and import `demo/crime-investigation`.
 
 Build from source is the primary, always-available path. Prebuilt installers
 are attached to a release when the release pipeline is available; if a
@@ -150,8 +167,9 @@ pnpm dev:relate                 # http://localhost:5174
   - Linux: `~/.local/share/ai.graphcraft.relate`
   - macOS: `~/Library/Application Support/ai.graphcraft.relate`
   - Windows: `%APPDATA%\ai.graphcraft.relate`
-- No graph data is committed to this repository; only the Cypher seed scripts
-  and the app source live here.
+- Apart from the committed demo store, no user graph data is committed to this
+  repository; only the Cypher seed scripts, the demo store, and the app source
+  live here.
 
 ## What's in the box
 
