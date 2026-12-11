@@ -27,6 +27,19 @@ Agents are first-class users. The canvas MCP exposes the same projects,
 perspectives, search, layouts, analysis, drafts, and bulk import that a person
 uses, so an agent can show its work on the canvas instead of only describing it.
 
+## Built for agents
+
+Graph Craft Relate is built for coding agents, not just people. The same canvas
+is available through MCP to Claude Code, Codex, Cursor, OpenCode, Muse, Copilot,
+Windsurf, and any other stdio MCP host. Agents can search, inspect, run analysis,
+and stage changes on the same graph a person is looking at.
+
+Each agent can install the app and wire itself up. Point it at
+[`INSTALL_PROMPT.md`](INSTALL_PROMPT.md). The prompt builds the desktop app,
+installs the six Graph Craft skills, configures the canvas MCP for every host it
+detects, and verifies the connection. Recognized hosts are configured
+automatically; any other stdio MCP host can use the same launcher.
+
 ## How it uses Relate
 
 - **Mode:** **directory** — each project is a folder containing a Relate store
@@ -63,11 +76,13 @@ Build from source is the primary, always-available path. Prebuilt installers
 are attached to a release when the release pipeline is available; if a
 download is missing, build from source with the steps below.
 
-**Prefer to let your agent do it?** Paste
-[`INSTALL_PROMPT.md`](INSTALL_PROMPT.md) into Claude Code, Codex, Cursor,
-opencode, Muse, or Copilot. The prompt builds the app from source, installs the
-six skills, configures the canvas MCP for every agent host it finds, and
-verifies the result.
+### Let an agent install it
+
+Point Claude Code, Codex, Cursor, OpenCode, Muse, Copilot, Windsurf, or another
+coding agent at this repo and ask it to follow
+[`INSTALL_PROMPT.md`](INSTALL_PROMPT.md). It will build the app, install the six
+Graph Craft skills, configure the canvas MCP for each host it finds, and verify
+that the agent can read and write the live canvas.
 
 ### 1. Prerequisites
 
